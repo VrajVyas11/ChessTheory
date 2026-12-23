@@ -2,8 +2,9 @@
   <a href="https://chesstheory.vercel.app"><img src="docs/images/banner.webp" alt="Chess Theory: learn chess openings and remember them" width="100%"></a>
 </p>
 
-<h2 align="center"><a href="https://chesstheory.vercel.app">Open the app: chesstheory.vercel.app</a></h2>
-<p align="center">Free, in your browser, on computer and phone. No account needed.</p>
+<h1 align="center">Chess Theory: a free chess opening trainer</h1>
+<h3 align="center"><a href="https://chesstheory.vercel.app">Open the app: chesstheory.vercel.app</a></h3>
+<p align="center">In your browser, on computer and phone. No account needed.</p>
 
 <p align="center">
   <a href="https://github.com/VrajVyas11/ChessTheory"><img src="https://img.shields.io/github/stars/VrajVyas11/ChessTheory?style=for-the-badge&label=Stars&color=b5480f&labelColor=2b241d&logo=github&logoColor=white" alt="Stars"></a>
@@ -24,7 +25,7 @@
   <a href="#questions">Questions</a>
 </p>
 
-Chess Theory teaches you openings move by move, brings back the moves you forget, and shows you what went wrong in your own games.
+Chess Theory teaches you chess openings move by move, brings back the moves you forget with spaced repetition, and shows you what went wrong in your own Chess.com and Lichess games.
 
 <table align="center">
   <tr><th>74 openings</th><th>19,000+ lines</th><th>1,000 puzzles</th><th>Stockfish 19</th></tr>
