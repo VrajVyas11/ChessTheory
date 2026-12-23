@@ -1,6 +1,6 @@
 import { CATALOGUE } from '@/content';
 
-/** The product's name. The README says where else it stands. */
+/** The product's name. docs/DEVELOPMENT.md says where else it stands. */
 export const NAME = 'Chess Theory';
 
 export interface Head { title: string; description: string; /** Whether search engines should list the page. The rest show only the visitor's own work. */ listed: boolean }

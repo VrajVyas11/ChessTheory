@@ -1,0 +1,67 @@
+# Developer guide
+
+**A fresh clone does not build.** The opening content is private and not in this repository, and the app needs it.
+
+## Run it
+
+```
+npm install
+npm run dev
+```
+
+Then open http://localhost:5180. The app needs Node 22 or newer. If your terminal has an older version, the scripts look for a newer one installed with nvm and use it for that command only.
+
+To see Lichess game statistics in Explore, copy `.env.example` to `.env.local` and add your Lichess token. Only `api/explorer.ts` reads it, on the server, so it never reaches the browser or the built files.
+
+## Change it
+
+- [ARCHITECTURE.md](../ARCHITECTURE.md) explains the modules and where things belong.
+- `src/puzzles/puzzles.json` is generated too: `python tools/puzzles/pick.py <lichess_db_puzzle.csv.zst>` picks the puzzles from the [Lichess puzzle database](https://database.lichess.org/#puzzles), which is in the public domain (CC0). The first few megabytes of that file are enough.
+- Colours, type and radii are in `src/styles/tokens.css`. They are the default theme: burnt orange (primary) for the main button and what is selected, deep teal (secondary) for progress, links and second buttons. The other themes are in `src/theme/index.ts`, three colours each, and `src/theme/derive.ts` works out the rest, also for the themes users make in Settings; the board choices are in `src/styles/boards.css`.
+- The small piece pictures in lists (`src/board/bitmaps`) are made from `src/board/pieces.tsx` by `scripts/piece-bitmaps.mjs`. Run it again after changing a piece.
+- The photographs are rendered from real positions. Edit the scenes in `tools/art/render.py`, then run it with Blender and convert the result with `tools/art/photos.py`.
+
+## Test it
+
+```
+npm run typecheck
+npm test
+npm run test:e2e
+```
+
+The browser tests need Google Chrome.
+
+## Engine
+
+The engine is Stockfish 19, under GPL-3.0. `scripts/copy-engine.mjs` puts it into `public/engine` after every install, as separate files next to its licence. Visitors start with the small version (2 MB) on several processor cores. In Settings and in the engine panel they can download the full version (95 MB), which then stays in their browser. Several cores need the `Cross-Origin-Opener-Policy` and `Cross-Origin-Embedder-Policy` headers in `vercel.json`; without them the engine runs on one core. `src/analysis/build.ts` makes these choices. The Settings page links to the source code. Update that link in `Settings.tsx` when you update the `stockfish` package.
+
+## Put it online
+
+The site runs on Vercel: static files, and one function (`api/explorer.ts`) that asks Lichess for opening statistics.
+
+The openings are private and not on GitHub, so the site is deployed from the computer that has them, with the Vercel CLI (Node 24):
+
+1. Make a new token on [Lichess](https://lichess.org/account/oauth/token/create) without ticking any permission.
+2. `npm i -g vercel`, `vercel login`, then `vercel` for a first test deployment. If it offers to connect the GitHub repository, say no: a build from GitHub lacks the openings and fails.
+3. `vercel env add LICHESS_TOKEN production` and paste the token. Mark it as sensitive.
+4. `vercel --prod` puts the site online. Do this again after every change; pushing to GitHub doesn't update the site.
+5. When you use a domain of your own, add `SITE_URL` (for example `https://example.com`) for Production, so that search engines get the right address. Without it the build takes the project's domain from Vercel.
+6. Add the site to [Google Search Console](https://search.google.com/search-console) and send it `sitemap.xml`.
+
+`vercel.json` has the build settings and the security headers, `.vercelignore` what is not uploaded.
+
+Without a token everything works except the "Club" and "Strong" statistics in Explore.
+
+If the app has to reach another website, add it to `connect-src` in `vercel.json`. `e2e/security.spec.ts` runs the app under those headers.
+
+## The opening content is private
+
+`src/content/openings`, `src/content/catalogue.json` and `tools/content` are in `.gitignore` and never go to GitHub, not even with `git add -f`: the history would keep them. A fresh clone therefore doesn't build or pass its tests until these files are put in place. Keep a backup of them somewhere private. See [CONTENT-LICENSE.md](../CONTENT-LICENSE.md).
+
+## Search engines
+
+`npm run build` also makes an HTML file for every page (`scripts/prerender.mjs`), each with its own title, description and share picture, and writes a sitemap and `robots.txt`. The start page, the openings, Practice, Puzzles, Games and Explore are offered to search engines; pages that only show a visitor's own work, such as Insights and Settings, are left out of search results. Titles and descriptions are in `src/site.ts`. After adding an opening run `node scripts/share-pictures.mjs` while the dev server is up: it draws the picture that shows when somebody shares a link.
+
+To rename the product, change `NAME` in `src/site.ts`, `index.html`, `public/site.webmanifest` and `public/404.html`, then draw the share pictures again. Leave the names that start with `chess-theory` in the code alone: visitors' browsers keep their progress under them.
+
+The pictures in the README are screenshots of the live site, in `docs/images`.
