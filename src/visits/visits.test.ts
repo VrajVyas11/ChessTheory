@@ -20,8 +20,18 @@ describe('counting visits', () => {
     expect(publicAddress('/openings/italian', '?fen=x&utm_source=reddit')).toBe('https://chesstheory.vercel.app/openings/italian?utm_source=reddit');
     visit(location.pathname);
     expect(JSON.stringify(sent())).not.toMatch(/secret|fen/);
-    expect(sent().filter((c) => c[1] === 'page_view')).toHaveLength(1);
-    expect(sent().at(-1)![2]).toMatchObject({ page_location: 'https://chesstheory.vercel.app/games/review?utm_source=reddit' });
+    expect(sent()[0]).toEqual(['set', { page_location: 'https://chesstheory.vercel.app/games/review?utm_source=reddit', page_title: document.title }]);
+  });
+
+  it('counts every page once: Google the first one, the app the others', async () => {
+    zone('Asia/Kolkata');
+    const { visit } = await start();
+    const views = () => sent().filter((c) => c[1] === 'page_view').map((c) => (c[2] as { page_location: string }).page_location);
+    visit('/');
+    expect([sent().filter((c) => c[0] === 'config').length, views()]).toEqual([1, []]);
+    visit('/openings');
+    visit('/openings/italian');
+    expect([sent().filter((c) => c[0] === 'config').length, views()]).toEqual([1, ['https://chesstheory.vercel.app/openings', 'https://chesstheory.vercel.app/openings/italian']]);
   });
 
   it('loads nothing from Google in Europe before a yes, and nothing after a no', async () => {

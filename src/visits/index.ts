@@ -75,7 +75,8 @@ function load(): void {
   // Europeans are asked about statistics only. Google keeps age group and interests to those who allow it in their account.
   send('consent', 'default', { analytics_storage: 'granted', ad_storage: europe, ad_user_data: europe, ad_personalization: europe });
   send('js', new Date());
-  send('config', PROPERTY, { send_page_view: false });
+  // This counts the first page. `send_page_view: false` doesn't stop it, so `visit` leaves that page to it.
+  send('config', PROPERTY);
   document.head.append(Object.assign(document.createElement('script'), { async: true, crossOrigin: 'anonymous', src: `https://www.googletagmanager.com/gtag/js?id=${PROPERTY}` }));
 }
 
@@ -85,10 +86,9 @@ export function visit(pathname: string): void {
   const first = !loaded;
   // `set` so that what Google measures by itself, such as scrolling, uses the same address.
   const page = { page_location: publicAddress(pathname, first ? location.search : ''), page_title: document.title };
-  if (first) send('set', page);
-  load();
   send('set', page);
-  send('event', 'page_view', page);
+  if (first) load();
+  else send('event', 'page_view', page);
 }
 
 /** Something that shows the app is useful, such as an opening that was added. Never with the visitor's own data. */
