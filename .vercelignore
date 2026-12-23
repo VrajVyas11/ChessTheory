@@ -1,0 +1,14 @@
+# What the Vercel CLI doesn't upload. Never list src/content/openings or src/content/catalogue.json here:
+# they are kept out of GitHub (.gitignore), but the build on Vercel needs them.
+node_modules
+dist
+.env*
+/public/engine
+/tools/content
+test-results
+playwright-report
+coverage
+*.tsbuildinfo
+*.log
+*.tmp
+__pycache__

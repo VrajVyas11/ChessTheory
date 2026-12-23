@@ -1,0 +1,78 @@
+import { CATALOGUE } from '@/content';
+
+/** The product's name. The README says where else it stands. */
+export const NAME = 'Chess Theory';
+
+export interface Head { title: string; description: string; /** Whether search engines should list the page. The rest show only the visitor's own work. */ listed: boolean }
+
+/** The pages other than the start page and the openings. Those with `listed` are useful to somebody who has never been here. */
+const TOOLS: Record<string, { title: string; description: string; listed?: boolean }> = {
+  '/practice': { title: 'Practise chess openings: drills and practice games', listed: true,
+    description: 'Drill your chess openings: review moves before you forget them, learn new lines, punish common mistakes and play practice games against Stockfish.' },
+  '/puzzles': { title: '1,000 chess puzzles from real games', listed: true,
+    description: 'Solve 1,000 chess puzzles from real games. Choose a theme and a difficulty, play rated puzzles near your level, or see how many you can solve in Rush.' },
+  '/games': { title: 'Review your Chess.com and Lichess games', listed: true,
+    description: 'Import your games from Chess.com or Lichess and review them with Stockfish. Every move gets a rating from brilliant to blunder, with an explanation.' },
+  '/explore': { title: 'Chess opening explorer with Stockfish', listed: true,
+    description: 'Explore chess openings on the board: play any move, read what it does, check it with Stockfish and see what people play in the Lichess database.' },
+  '/learn': { title: 'Chapters', description: 'The chapters of your opening, each with its plans and the lines to learn.' },
+  '/lines': { title: 'All lines', description: 'Every line of your opening with a picture, search and filters.' },
+  '/train': { title: 'Training', description: 'Play the moves of your opening from memory.' },
+  '/spar': { title: 'Practice game', description: 'Play your opening against the moves people choose most often, then play on against Stockfish.' },
+  '/games/practice': { title: 'Your mistakes', description: 'Play the positions from your own games again where you went wrong.' },
+  '/insights': { title: 'Insights', description: 'The patterns across your games and what to work on next.' },
+  '/library': { title: 'Library', description: 'Create, import and back up your opening repertoires.' },
+  '/settings': { title: 'Settings', description: 'Choose the theme, the board, the engine and how much you study in a session.' },
+};
+/** Pages for one thing of the visitor's own. */
+const PARTS: Record<string, string> = { learn: 'Chapter', games: 'Game review' };
+
+/** Every address that has a file of its own on the site. The build draws them, see scripts/prerender.mjs. */
+export const PATHS = ['/', '/openings', ...CATALOGUE.map((o) => `/openings/${o.id}`), ...Object.keys(TOOLS)];
+
+/** Search results cut titles off after about 60 characters, so long names get a shorter ending. */
+function titled(name: string): string {
+  const full = `${name}: moves, plans and main lines | ${NAME}`;
+  return full.length <= 62 ? full : `${name}: plans and lines | ${NAME}`;
+}
+
+/** The first sentences that fit in a search result. */
+function brief(text: string, max = 158): string {
+  const [first = '', ...rest] = text.split(/(?<=[.!?])\s+(?=[A-Z])/);
+  let out = first;
+  for (const sentence of rest) {
+    if (`${out} ${sentence}`.length > max) break;
+    out += ` ${sentence}`;
+  }
+  return out;
+}
+
+function about({ name, color, lines, about: text, tagline }: (typeof CATALOGUE)[number]): string {
+  const side = color === 'white' ? 'White' : 'Black';
+  // Some are sets of answers rather than one opening, such as "Against 1.c4 and 1.Nf3".
+  const lead = /^(\d|Against)/.test(name) ? `${name}: ${lines} lines for ${side} with plans.` : `Learn the ${name} for ${side}: ${lines} lines with plans.`;
+  const out = brief(`${lead} ${text}`);
+  return out.length < 115 ? `${out} ${tagline}.` : out;
+}
+
+export function headOf(pathname: string): Head {
+  const path = pathname.replace(/\/+$/, '') || '/';
+  const [section = '', id = ''] = path.split('/').filter(Boolean);
+  if (!section) {
+    return { title: `${NAME}: learn chess openings and remember them`, listed: true,
+      description: `Learn chess openings line by line and practise them until you know them. ${CATALOGUE.length} openings for White and Black with plans, main lines and common mistakes.` };
+  }
+  if (path === '/openings') {
+    return { title: `Chess openings for White and Black | ${NAME}`, listed: true,
+      description: `Choose from ${CATALOGUE.length} chess openings: Italian Game, Ruy Lopez, London System, Queen's Gambit, Sicilian, Caro-Kann, French, King's Indian and more.` };
+  }
+  const opening = CATALOGUE.find((o) => path === `/openings/${o.id}`);
+  if (opening) {
+    return { title: titled(opening.name), listed: true,
+      description: about(opening) };
+  }
+  const tool = TOOLS[path];
+  if (tool) return { title: `${tool.title} | ${NAME}`, description: tool.description, listed: !!tool.listed };
+  const part = id && PARTS[section];
+  return { title: part ? `${part} | ${NAME}` : `Page not found | ${NAME}`, listed: false, description: 'Learn, practise and review your chess openings.' };
+}

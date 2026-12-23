@@ -1,0 +1,124 @@
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 7px;
+  min-height: 36px; padding: 7px 14px; border: 1px solid var(--secondary-border); border-radius: var(--r-pill);
+  background: var(--surf-1); color: var(--secondary-text); font-weight: 600; line-height: 1.2; cursor: pointer; text-decoration: none;
+  transition: background 0.12s, color 0.12s, border-color 0.12s, transform 0.08s;
+}
+.btn:hover:not(:disabled) { background: color-mix(in srgb, var(--secondary) 9%, var(--surf-1)); border-color: var(--secondary); }
+.btn:active:not(:disabled) { transform: translateY(1px); }
+.btn:disabled { background: var(--disabled-bg); color: var(--text-2); border-color: transparent; cursor: not-allowed; }
+.primary { background: var(--primary-solid); border-color: var(--primary-solid); color: var(--on-primary); }
+.primary:hover:not(:disabled) { background: var(--primary-hover); border-color: var(--primary-hover); }
+.btn:focus-visible { box-shadow: var(--focus); }
+.ghost { background: transparent; border-color: transparent; color: var(--text-2); }
+.ghost:disabled { background: transparent; color: var(--text-3); }
+.ghost:hover:not(:disabled) { background: var(--surf-overlay); color: var(--text-0); border-color: transparent; }
+.danger { color: var(--state-danger); border-color: var(--state-danger-border); }
+.danger:hover:not(:disabled) { background: var(--state-danger); border-color: var(--state-danger); color: var(--on-state); }
+.sm { min-height: 29px; padding: 4px 13px; font-size: 0.79rem; }
+.lg { min-height: 45px; padding: 10px 23px; font-size: 0.9rem; }
+.icon { padding: 0; width: 36px; flex: none; }
+.icon.sm { width: 29px; }
+
+.card { border-top: 1px solid var(--border-default); padding: 14px 0; }
+
+.badge { display: inline-flex; align-items: center; gap: 5px; padding: 3px 9px; border-radius: var(--r-pill); font-size: 0.72rem; font-weight: 600; white-space: nowrap; background: var(--surf-3); color: var(--text-2); }
+.t-plan { background: var(--state-info-bg); color: var(--state-info); }
+.t-good { background: var(--state-success-bg); color: var(--state-success); }
+.t-bad { background: var(--state-danger-bg); color: var(--state-danger); }
+.t-threat { background: var(--state-warn-bg); color: var(--state-warn); }
+.t-user { background: var(--mark-bg); color: var(--chart-3); }
+
+.seg { display: inline-flex; flex-wrap: wrap; padding: 4px; gap: 2px; background: var(--surf-0); border: 1px solid var(--border-default); border-radius: var(--r-pill); }
+.seg button { flex: auto; position: relative; border: 0; border-radius: var(--r-pill); background: none; padding: 6px 14px; min-height: 32px; cursor: pointer; font-weight: 580; color: var(--text-1); white-space: nowrap; }
+.seg button:hover { background: var(--surf-2); }
+.seg button[aria-checked='true'] { background: var(--primary-solid); color: var(--on-primary); }
+
+.meter { border-radius: var(--r-pill); height: 6px; background: var(--surf-deep); overflow: hidden; display: flex; }
+.meter > i { display: block; height: 100%; transition: width 0.24s var(--ease); }
+
+.field { display: grid; gap: 5px; font-weight: 600; font-size: 0.83rem; }
+.field > small { font-weight: 420; color: var(--text-2); }
+.input { width: 100%; padding: 7px 14px; min-height: 38px; border: 1px solid var(--border-default); border-radius: var(--r-pill); background: var(--surf-1); font-weight: 420; }
+.input:hover { border-color: var(--border-strong); }
+.input::placeholder { color: var(--text-warm-muted); }
+
+.empty { display: grid; justify-items: start; gap: 11px; padding: 36px 0; color: var(--text-2); }
+
+.dialog { border: 0; border-radius: var(--r-lg); background: var(--surf-0); color: var(--text-1); padding: 0; width: min(505px, calc(100vw - 29px)); max-height: calc(100dvh - 43px); box-shadow: var(--shadow-modal); }
+.dialog::backdrop { background: var(--backdrop); }
+.dialogHead { display: flex; align-items: center; justify-content: space-between; gap: 11px; padding: 16px 20px 0; }
+.dialogBody { padding: 13px 20px 20px; display: grid; gap: 14px; }
+.row { display: flex; align-items: center; gap: 9px; flex-wrap: wrap; }
+
+textarea.input { border-radius: var(--r-lg); padding: 11px 14px; }
+
+.select { position: relative; min-width: 0; }
+.selectLabel { display: block; margin-bottom: 5px; font-weight: 600; font-size: 0.83rem; }
+.selectButton {
+  display: flex; align-items: center; justify-content: space-between; gap: 11px; width: 100%; min-height: 38px; padding: 7px 13px 7px 16px;
+  border: 1px solid var(--border-default); border-radius: var(--r-pill); background: var(--surf-1); color: var(--text-0); font-size: 0.83rem; font-weight: 500; text-align: left; cursor: pointer;
+  transition: border-color 0.12s, background 0.12s;
+}
+.select[data-size='sm'] .selectButton { min-height: 31px; padding: 4px 9px 4px 13px; font-size: 0.77rem; }
+.selectButton > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.selectButton > svg { flex: none; color: var(--text-warm-muted); transition: rotate 0.16s var(--ease); }
+.selectButton:hover { border-color: var(--border-strong); }
+.selectButton[aria-expanded='true'] { border-color: var(--primary); }
+.selectButton[aria-expanded='true'] > svg { rotate: 180deg; color: var(--primary); }
+.selectButton:focus-visible { border-radius: var(--r-pill); }
+.selectList {
+  position: fixed; inset: auto; max-height: min(324px, var(--room, 100dvh)); margin: 0; width: max-content; max-width: min(324px, calc(100vw - 14px)); padding: 7px; overflow: hidden auto; overscroll-behavior: contain; scrollbar-width: thin;
+  border: 0; border-radius: var(--r-lg); background: var(--surf-1); color: var(--text-0); box-shadow: var(--shadow-modal); font-size: 0.83rem; font-weight: 450;
+}
+.selectGroup { padding: 11px 13px 4px; color: var(--text-warm-muted); font-size: 0.7rem; font-weight: 600; }
+.selectList > :first-child > .selectGroup { padding-top: 4px; }
+.option { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 34px; padding: 6px 13px; border-radius: var(--r-pill); cursor: pointer; }
+.option > svg { flex: none; }
+.option[data-active] { background: var(--surf-2); }
+.option[aria-selected='true'] { background: var(--primary-bg); color: var(--primary-text); font-weight: 600; }
+.option[aria-selected='true'][data-active] { background: var(--primary-bg-h); }
+@media (prefers-reduced-motion: no-preference) {
+  .selectList { animation: open-list 0.13s var(--ease); }
+  @keyframes open-list { from { opacity: 0; translate: 0 -4px; } }
+}
+
+@media (max-width: 860px) {
+  .btn { gap: 8px; min-height: 40px; padding: 8px 16px; }
+  .sm { min-height: 32px; padding: 4px 14px; font-size: 0.88rem; }
+  .lg { min-height: 50px; padding: 11px 26px; font-size: 1rem; }
+  .icon { width: 40px; padding: 0; }
+  .icon.sm { width: 32px; }
+  .card { padding: 16px 0; }
+  .badge { padding: 3px 10px; font-size: 0.8rem; }
+  .seg button { padding: 7px 16px; min-height: 36px; }
+  .meter { height: 7px; }
+  .field, .selectLabel { font-size: 0.92rem; }
+  .input { padding: 8px 16px; min-height: 42px; }
+  .empty { gap: 12px; padding: 40px 0; }
+  .dialog { width: min(560px, calc(100vw - 32px)); max-height: calc(100dvh - 48px); }
+  .dialogHead { gap: 12px; padding: 18px 22px 0; }
+  .dialogBody { padding: 14px 22px 22px; gap: 16px; }
+  .row { gap: 10px; }
+  textarea.input { padding: 12px 16px; }
+  .selectButton { gap: 12px; min-height: 42px; padding: 8px 14px 8px 18px; font-size: 0.92rem; }
+  .select[data-size='sm'] .selectButton { min-height: 34px; padding: 4px 10px 4px 14px; font-size: 0.86rem; }
+  .selectList { max-height: min(360px, var(--room, 100dvh)); max-width: min(360px, calc(100vw - 16px)); padding: 8px; font-size: 0.92rem; }
+  .selectGroup { padding: 12px 14px 4px; font-size: 0.78rem; }
+  .option { gap: 18px; min-height: 38px; padding: 7px 14px; }
+}
+@media (max-width: 560px) {
+  .seg { width: 100%; }
+  .seg button { padding: 7px 5px; font-size: .84rem; }
+}
+/* A finger needs more room than a mouse, on a tablet too. */
+@media (pointer: coarse) {
+  .btn { min-height: 40px; }
+  .sm { min-height: 32px; }
+  .lg { min-height: 50px; }
+  .icon { width: 40px; }
+  .icon.sm { width: 32px; }
+  .seg button { min-height: 36px; }
+  .input, .selectButton { min-height: 42px; }
+  .option { min-height: 44px; }
+}

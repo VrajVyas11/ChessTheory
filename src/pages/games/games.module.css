@@ -1,0 +1,120 @@
+.page { width: min(100%, 1035px); margin-inline: auto; display: grid; grid-template-columns: minmax(0,1fr); gap: 22px; }
+.head, .accountRow, .inline, .filters, .account { display: flex; align-items: center; flex-wrap: wrap; gap: 11px; }
+.head, .accountRow { justify-content: space-between; }
+.filters > div { min-width: 135px; }
+.welcome { display: grid; grid-template-columns: minmax(0,1.2fr) minmax(0,1fr); gap: clamp(20px, 5vw, 70px); align-items: center; }
+.photo { overflow: hidden; border-radius: var(--r-lg); height: clamp(315px, 60dvh, 505px); }
+.form { display: grid; gap: 16px; max-width: 405px; justify-items: start; }
+.form label { width: 100%; }
+.form p, .account p { color: var(--text-2); }
+.form :is(h1, h2) { font-size: 1.4rem; }
+.page > h1 { font-size: 1.7rem; font-weight: 600; }
+.accountRow, .card { background: var(--surf-0); border-radius: var(--r-lg); box-shadow: var(--shadow-card); padding: 14px 20px; }
+.card { min-width: 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; padding-block: 18px; }
+.account p { color: var(--text-2); font-size: .77rem; }
+.wait { color: var(--text-2); font-size: .77rem; }
+.error { color: var(--state-danger); }
+.list { list-style: none; margin: 0; padding: 0; }
+.row { display: flex; align-items: center; border-top: 1px solid var(--border-subtle); content-visibility: auto; contain-intrinsic-size: auto 108px; }
+.row > a { flex: 1; min-width: 0; }
+.game { display: grid; gap: 16px; grid-template-columns: 76px minmax(0,1.1fr) minmax(0,1.35fr) minmax(0,.7fr) minmax(0,1fr); align-items: center; padding: 13px 11px; border-radius: var(--r); text-decoration: none; color: var(--text-0); }
+.game:hover { background: var(--surf-2); }
+.game:focus-visible { box-shadow: inset 0 0 0 2px var(--primary-border); }
+.game > svg { width: 100%; border-radius: var(--r-sm); }
+.game > div { display: grid; gap: 4px; overflow-wrap: anywhere; font-size: .77rem; color: var(--text-2); }
+.game strong { color: var(--text-0); font-size: .86rem; }
+.result[data-result=win] strong { color: var(--state-success); }
+.result[data-result=loss] strong { color: var(--state-danger); }
+.classes { display: flex; flex-wrap: wrap; gap: 4px 9px; }
+.classes > span { display: inline-flex; align-items: center; gap: 4px; color: var(--text-1); font-weight: 600; font-variant-numeric: tabular-nums; }
+.search { display: flex; flex-wrap: wrap; align-items: center; gap: 11px; }
+.search > label { position: relative; flex: 1 1 234px; }
+.search > label > svg { position: absolute; left: 14px; top: 50%; translate: 0 -50%; color: var(--text-warm-muted); pointer-events: none; }
+.search > label > input { padding-left: 36px; }
+.whose { display: flex; gap: 4px; }
+.any { display: grid; gap: 13px; }
+.any textarea { resize: vertical; font-size: .79rem; line-height: 1.5; }
+.pick { list-style: none; margin: 0; padding: 0; max-height: 40dvh; overflow-y: auto; scrollbar-width: thin; border-block: 1px solid var(--border-default); }
+.pick label { display: flex; align-items: center; gap: 11px; padding: 8px 11px; cursor: pointer; border-radius: var(--r); }
+.pick label:hover { background: var(--surf-2); }
+.pick li + li { border-top: 1px solid var(--border-subtle); }
+.pick input { flex: none; width: 16px; height: 16px; accent-color: var(--primary); }
+.pick span { display: grid; gap: 2px; min-width: 0; }
+.pick small { color: var(--text-2); font-size: .76rem; }
+
+/* Choosing games to review */
+.filters { flex: 1 1 100%; }
+.batch, .pickBar { padding: 11px; border-radius: var(--r); background: var(--surf-2); }
+.batch > div { justify-content: flex-end; }
+.batch > div > :first-child { margin-right: auto; }
+.pickBar { position: sticky; z-index: 3; top: 9px; display: grid; gap: 11px; box-shadow: var(--shadow-card); }
+.pickBar p { font-size: .85rem; }
+.tick { flex: 1; min-width: 0; display: flex; align-items: center; padding-left: 11px; border-radius: var(--r); cursor: pointer; user-select: none; }
+.tick > input { flex: none; width: 17px; height: 17px; margin: 0; accent-color: var(--primary); cursor: pointer; }
+.tick > .game { flex: 1; min-width: 0; }
+.tick:hover { background: var(--surf-2); }
+.ticked, .ticked:hover { background: var(--primary-bg); }
+.tick > .game:hover { background: none; }
+.tick:has(:focus-visible) { box-shadow: inset 0 0 0 2px var(--primary-border); }
+.tick:has(:disabled) { cursor: default; }
+@media(max-width: 900px) {
+  .game { grid-template-columns: 68px minmax(0,1fr) minmax(0,1fr); gap: 8px 13px; }
+  .game > svg { grid-row: span 2; }
+}
+
+.welcome, .accountRow, .page > .form { background: var(--surf-0); border-radius: var(--r-lg); box-shadow: var(--shadow-card); padding: clamp(14px, 1.6vw, 22px); }
+.welcome { gap: 18px 5%; }
+.list li:first-child { border-top: 0; }
+
+@media (max-width: 860px) {
+  .page { gap: 24px; }
+  .head, .accountRow, .inline, .filters, .account, .search { gap: 12px; }
+  .filters > div { min-width: 150px; }
+  .photo { height: clamp(350px, 60dvh, 560px); }
+  .form { gap: 18px; max-width: 450px; }
+  .form :is(h1, h2) { font-size: 1.55rem; }
+  .page > h1 { font-size: 1.9rem; }
+  .accountRow, .card { padding: 16px 22px; }
+  .card { gap: 16px; padding-block: 20px; }
+  .account p, .wait, .game > div { font-size: .85rem; }
+  .game { padding: 14px 11px; grid-template-columns: 76px minmax(0,1fr) minmax(0,1fr); gap: 9px 14px; }
+  .game strong { font-size: .95rem; }
+  .classes { gap: 4px 10px; }
+  .search > label { flex: 1 1 260px; }
+  .search > label > svg { left: 15px; }
+  .search > label > input { padding-left: 40px; }
+  .any { gap: 14px; }
+  .any textarea { font-size: .88rem; }
+  .pick label { gap: 12px; padding: 9px 11px; }
+  .pick input { width: 18px; height: 18px; }
+  .pick small { font-size: .84rem; }
+  .welcome, .accountRow, .page > .form { padding: clamp(16px, 1.6vw, 24px); }
+  .welcome { gap: 20px 5%; }
+}
+@media(max-width: 710px) {
+  .welcome { grid-template-columns: 1fr; margin: 0; }
+  .photo { height: min(47vw, 260px); }
+  .form { gap: 12px; }
+  .filters > div { min-width: 0; }
+  .filters { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); }
+  .game { grid-template-columns: 88px minmax(0,1fr); gap: 10px; }
+  .game > svg { grid-row: auto; }
+  .opening { grid-column: span 2; }
+  .game > .accuracy { justify-items: end; }
+}
+@media(max-width: 560px) {
+  .inline { gap: 8px; }
+  /* The groups scroll away; the number selected and the buttons stay. */
+  .pickBar { gap: 9px; padding: 9px; top: -73px; }
+  .groups { gap: 6px; }
+  .groups > button { flex: 1 0 auto; padding-inline: 8px; font-size: .8rem; }
+  .pickBar .head { gap: 8px; }
+  .pickBar .go { width: 100%; justify-content: flex-end; }
+  .pickBar .wait { flex: 1 1 0; }
+  .pickBar .groups .wait { flex: 1 0 100%; }
+  .card { padding: 16px; }
+  .accountRow { padding: 14px 16px; }
+  .search .filters { width: 100%; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .search .filters > div { min-width: 0; }
+  .search > label { flex-basis: 100%; }
+}

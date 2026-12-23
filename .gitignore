@@ -1,0 +1,23 @@
+node_modules
+dist
+
+# Secrets and local settings
+.env*
+!.env.example
+.vercel
+
+# The opening content is private: it goes to Vercel with the CLI, never to GitHub
+/src/content/openings/
+/src/content/catalogue.json
+/tools/content/
+
+# Made by the build and the tests
+/public/engine/
+test-results
+playwright-report
+coverage
+*.tsbuildinfo
+*.log
+*.tmp
+__pycache__
+.DS_Store

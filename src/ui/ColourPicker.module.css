@@ -1,0 +1,28 @@
+.picker { display: grid; gap: 13px; min-width: 0; }
+.slider { display: grid; grid-template-columns: 79px minmax(0, 1fr); align-items: center; gap: 11px; font-size: .81rem; font-weight: 550; }
+.slider input { appearance: none; width: 100%; height: 25px; margin: 0; background: none; cursor: pointer; border-radius: var(--r-pill); }
+.slider input::-webkit-slider-runnable-track { height: 12px; border-radius: var(--r-pill); background: var(--track); box-shadow: inset 0 0 0 1px var(--border-strong); }
+.slider input::-moz-range-track { height: 12px; border-radius: var(--r-pill); background: var(--track); box-shadow: inset 0 0 0 1px var(--border-strong); }
+.slider input::-webkit-slider-thumb { appearance: none; width: 22px; height: 22px; margin-top: -5px; border-radius: 50%; background: var(--now); border: 3px solid var(--on-dark); box-shadow: 0 0 0 1px var(--border-strong), var(--shadow-sm); }
+.slider input::-moz-range-thumb { width: 16px; height: 16px; border-radius: 50%; background: var(--now); border: 3px solid var(--on-dark); box-shadow: 0 0 0 1px var(--border-strong), var(--shadow-sm); }
+.row { display: flex; flex-wrap: wrap; align-items: center; gap: 11px 18px; }
+.code { display: grid; grid-template-columns: 79px 108px; align-items: center; gap: 11px; font-size: .81rem; font-weight: 550; }
+.swatches { display: flex; flex-wrap: wrap; gap: 7px; }
+.swatches button { width: 27px; height: 27px; padding: 0; border: 2px solid var(--surf-0); border-radius: 50%; box-shadow: 0 0 0 1px var(--border-strong); cursor: pointer; }
+.swatches button[aria-pressed='true'] { box-shadow: 0 0 0 2.5px var(--primary); }
+.swatches button:focus-visible { box-shadow: var(--focus); }
+
+@media (max-width: 860px) {
+  .picker { gap: 14px; }
+  .slider { grid-template-columns: 88px minmax(0, 1fr); gap: 12px; font-size: .9rem; }
+  .slider input { height: 28px; }
+  .slider input::-webkit-slider-runnable-track { height: 14px; }
+  .slider input::-moz-range-track { height: 14px; }
+  .slider input::-webkit-slider-thumb { width: 24px; height: 24px; }
+  .slider input::-moz-range-thumb { width: 18px; height: 18px; }
+  .row { gap: 12px 20px; }
+  .code { grid-template-columns: 88px 120px; gap: 12px; font-size: .9rem; }
+  .swatches { gap: 8px; }
+  .swatches button { width: 30px; height: 30px; }
+}
+@media (max-width: 600px) { .slider, .code { grid-template-columns: 76px minmax(0, 1fr); } .code { width: 100%; } }

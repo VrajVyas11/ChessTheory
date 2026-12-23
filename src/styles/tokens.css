@@ -1,0 +1,119 @@
+/* The default theme, Warm paper. src/theme works out the same tokens for every other theme and for the user's own.
+   Primary (burnt orange): the main button and whatever is selected.
+   Secondary (deep teal): progress, learned moves, "you are here", links and second buttons.
+   State colours carry chess meaning and messages. Chart colours are for charts only.
+   Small text goes on a card (--surf-0 or --surf-1); on the bare page use --text-2 or darker. */
+:root {
+  color-scheme: light;
+
+  /* Backgrounds */
+  --bg-base: linear-gradient(180deg, #DAD2C6 0%, #D4CBBE 100%);
+  --bg-base-start: #DAD2C6;
+  --bg-base-end: #D4CBBE;
+  --surf-0: #ede8de;   /* card / panel */
+  --surf-1: #F4F0E8;   /* raised */
+  --surf-2: #E3DBCE;   /* inset / hover */
+  --surf-3: #DED6C9;   /* chips / pressed */
+  --surf-overlay: rgba(36, 30, 23, 0.06);
+  --surf-deep: #CFC6B8;
+
+  /* Borders */
+  --border-subtle: #E0D8CA;
+  --border-default: #C9BFB0;
+  --border-strong: #7E7263;
+  --border-primary: rgba(178, 77, 20, 0.34);
+  --border-primary-h: rgba(178, 77, 20, 0.64);
+
+  /* Primary: burnt orange */
+  --primary: #B24D14;
+  --primary-hover: #963F0E;
+  --primary-text: #93390A;
+  --primary-text-b: #7A2E06;
+  --primary-bg: rgba(178, 77, 20, 0.10);
+  --primary-bg-h: rgba(178, 77, 20, 0.16);
+  --primary-bg-act: rgba(178, 77, 20, 0.24);
+  --primary-glow: rgba(178, 77, 20, 0.08);
+  --primary-border: rgba(178, 77, 20, 0.38);
+  --primary-solid: #B24D14;   /* filled button background */
+  --on-primary: #FFFFFF;      /* label on filled button */
+
+  /* Secondary: deep teal */
+  --secondary: #0F6E63;
+  --secondary-text: #0A574E;
+  --secondary-bg: rgba(15, 110, 99, 0.09);
+  --secondary-border: rgba(15, 110, 99, 0.30);
+  --on-secondary: #FFFFFF;
+
+  /* Text */
+  --text-0: #241E17;
+  --text-1: #352D24;
+  --text-2: #564C40;
+  --text-3: #857A6B;   /* large or disabled text only */
+  --text-primary: #93390A;
+  --text-warm: #2E261D;
+  --text-warm-muted: #6B5F51;
+  --text-label: #564C40;
+
+  /* State */
+  --state-success: #16703F;
+  --state-success-bg: rgba(22, 112, 63, 0.09);
+  --state-success-border: rgba(22, 112, 63, 0.30);
+  --state-warn: #8A5200;
+  --state-warn-bg: rgba(138, 82, 0, 0.09);
+  --state-warn-border: rgba(138, 82, 0, 0.32);
+  --state-danger: #B42323;
+  --state-danger-bg: rgba(180, 35, 35, 0.08);
+  --state-danger-border: rgba(180, 35, 35, 0.34);
+  --state-info: #1D5FBF;
+  --state-info-bg: rgba(29, 95, 191, 0.08);
+  --state-info-border: rgba(29, 95, 191, 0.28);
+
+  --on-state: #FFFFFF;        /* on a filled state or move class colour */
+
+  /* These mean the same in every theme, also in a dark one, where the text is light and the cards are dark. */
+  --side-white: #F4F0E8;      /* White's pieces, score and share of a bar */
+  --side-black: #241E17;
+  --marker: #B24D14;          /* the main colour, but always visible on --side-white */
+  --piece-edge: none;         /* a light edge where black pieces stand on a dark card */
+  --on-dark: #FFFFFF;         /* on photographs and dark squares */
+  --on-dark-2: #E3DBCE;
+
+  /* Charts */
+  --chart-1: #0E7C8F;
+  --chart-2: #C2571A;
+  --chart-3: #6B4FD0;
+  --chart-4: #0E7A48;
+  --chart-5: #C2365A;
+
+  /* Misc */
+  --disabled-text: rgba(86, 76, 64, 0.45);
+  --disabled-bg: #DED6C9;
+  --scroll-track: #D2C9BB;
+  --scroll-thumb: rgba(126, 114, 99, 0.50);
+  --scroll-thumb-h: rgba(178, 77, 20, 0.60);
+  --navbar-bg: rgb(237, 232, 222);
+  --navbar-border: rgba(36, 30, 23, 0.10);
+  --shadow-sm: 0 1px 4px rgba(36, 30, 23, 0.10), 0 0 0 1px rgba(36, 30, 23, 0.04);
+  --shadow-card: 0 2px 10px rgba(36, 30, 23, 0.10), 0 1px 2px rgba(36, 30, 23, 0.06), 0 0 0 1px rgba(36, 30, 23, 0.05);
+  --shadow-panel: 0 4px 20px rgba(36, 30, 23, 0.12), 0 1px 4px rgba(36, 30, 23, 0.07), 0 0 0 1px rgba(36, 30, 23, 0.04);
+  --shadow-modal: 0 12px 48px rgba(36, 30, 23, 0.18), 0 2px 8px rgba(36, 30, 23, 0.10);
+
+  /* Shape and type */
+  --font-body: 'Sora Variable', 'Segoe UI', system-ui, sans-serif;
+  --font-display: var(--font-body);
+  --r-pill: 999px;
+  --r-sm: 7px;
+  --r: 12px;
+  --r-lg: 18px;
+  --focus: 0 0 0 2px var(--surf-0), 0 0 0 4px var(--primary);
+  --backdrop: rgba(36, 30, 23, 0.55);
+  --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --bar: 54px;
+
+  /* Behind text about the user's own drawings, which are drawn in --chart-3 */
+  --mark-bg: rgba(107, 79, 208, 0.10);
+}
+
+@media (max-width: 860px) {
+  :root { --r-sm: 8px; --r: 13px; --r-lg: 20px; }
+}

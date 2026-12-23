@@ -1,0 +1,18 @@
+.graph { position: relative; height: 56px; border-radius: var(--r-sm); background: var(--surf-3); }
+.graph[data-tall] { height: 108px; }
+.graph svg { display: block; width: 100%; height: 100%; border-radius: inherit; }
+.black { fill: var(--side-black); }
+.white { fill: var(--side-white); }
+.middle { stroke: var(--text-3); stroke-dasharray: 3 4; }
+.dot { position: absolute; width: 9px; height: 9px; translate: -50% -50%; border-radius: 50%; box-shadow: 0 0 0 1.5px var(--surf-1); pointer-events: none; }
+.now { position: absolute; top: 0; bottom: 0; width: 2px; translate: -50% 0; background: var(--marker); pointer-events: none; }
+.graph input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; appearance: none; touch-action: pan-y; }
+.graph input::-webkit-slider-thumb { appearance: none; width: 1px; height: 100%; }
+.graph input::-moz-range-thumb { width: 1px; height: 100%; border: 0; }
+.graph:has(input:focus-visible) { box-shadow: var(--focus); }
+
+@media (max-width: 860px) {
+  .graph { height: 62px; }
+  .graph[data-tall] { height: 120px; }
+  .dot { width: 10px; height: 10px; }
+}

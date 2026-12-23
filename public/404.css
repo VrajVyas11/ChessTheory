@@ -1,0 +1,4 @@
+body { margin: 0; min-height: 100vh; display: grid; place-content: center; padding: 24px; background: #dad2c6; color: #241e17; font: 16px/1.5 system-ui, sans-serif; text-align: center; }
+h1 { margin: 16px 0 4px; font-size: 1.6rem; }
+p { margin: 4px 0; }
+a { color: #0a574e; }

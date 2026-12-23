@@ -1,0 +1,90 @@
+/* ---- State of a line or position ---- */
+.state { display: inline-flex; align-items: center; gap: 5px; font-size: 0.76rem; color: var(--text-2); white-space: nowrap; }
+.state-new { color: var(--text-2); }
+.ring { flex: none; display: block; fill: none; stroke-width: 2.4; }
+.ringTrack { stroke: var(--border-default); }
+.state-new .ringTrack { stroke: var(--border-strong); }
+.ringValue { stroke: var(--secondary); stroke-linecap: round; transition: stroke-dasharray 0.3s var(--ease); }
+.ringFull .ringTrack { fill: var(--secondary); stroke: var(--secondary); }
+.ringCheck { stroke: var(--surf-0); stroke-linecap: round; stroke-linejoin: round; }
+.key { display: flex; flex-wrap: wrap; gap: 5px 14px; max-width: none; }
+.starOn { fill: var(--state-warn); color: var(--state-warn); }
+.levelName { display: inline-flex; align-items: baseline; gap: 5px; }
+.levelName small { font-size: 0.82em; font-weight: 450; opacity: 0.78; font-variant-numeric: tabular-nums; }
+
+/* ---- Moves ---- */
+.move, .dim, .strong { white-space: nowrap; font-variant-numeric: tabular-nums; }
+.dim { color: var(--text-2); }
+.strong { color: var(--text-0); font-weight: 600; }
+.num { color: var(--text-2); font-weight: 400; margin-right: 1px; }
+
+/* ---- Pictures of lines ---- */
+.thumb { display: block; flex: none; width: 76px; aspect-ratio: 1; border-radius: var(--r-sm); background: var(--surf-deep); overflow: hidden; }
+.thumb > svg { display: block; width: 100%; height: 100%; border-radius: 0; box-shadow: none; }
+.line { display: flex; align-items: center; gap: 13px; min-width: 0; color: var(--text-0); text-decoration: none; }
+.lineText { display: grid; gap: 3px; min-width: 0; }
+.lineText strong { font-weight: 600; line-height: 1.25; text-wrap: balance; }
+a.line:hover strong { text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1px; }
+.lineMoves { font-size: 0.79rem; color: var(--text-2); line-height: 1.4; }
+.lineMeta { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 11px; font-size: 0.76rem; color: var(--text-2); }
+
+/* ---- Steps ---- */
+.steps { list-style: none; margin: 0; padding: 0; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); }
+.step { position: relative; min-width: 0; color: var(--text-2); font-size: 0.77rem; line-height: 1.25; }
+/* Room for two lines, so that what is below doesn't move when a label wraps. */
+.stepLabel { min-height: 2.5em; }
+/* The line to the next step runs between the circles. */
+.step:not(:last-child)::after { content: ''; position: absolute; top: 11px; left: calc(50% + 17px); right: calc(-50% + 17px); height: 2px; border-radius: 1px; background: var(--border-default); }
+.stepDone:not(:last-child)::after { background: var(--secondary); }
+.step button, .stepBody { display: grid; justify-items: center; gap: 5px; width: 100%; padding: 0 2px; border: 0; background: none; color: inherit; font: inherit; line-height: inherit; text-align: center; }
+.step button { cursor: pointer; border-radius: var(--r-sm); }
+.step button:hover .stepLabel { text-decoration: underline; text-underline-offset: 3px; }
+.stepNo { display: grid; place-items: center; width: 24px; height: 24px; border: 1px solid var(--border-strong); border-radius: 50%; background: var(--surf-0); font-size: 0.76rem; font-weight: 600; font-variant-numeric: tabular-nums; }
+.stepDone { color: var(--text-2); }
+.stepDone .stepNo { border-color: transparent; background: var(--secondary-bg); color: var(--secondary-text); }
+.stepNow { color: var(--text-0); font-weight: 600; }
+.stepNow .stepNo { background: var(--secondary); border-color: var(--secondary); color: var(--on-secondary); }
+
+/* ---- Scoresheet ---- */
+.sheet { position: relative; list-style: none; margin: 0; padding: 0; width: 100%; max-height: 100%; overflow-y: auto; scrollbar-width: thin; font-variant-numeric: tabular-nums; }
+.sheet li { display: grid; grid-template-columns: 31px 1fr 1fr; align-items: center; gap: 2px; }
+.sheetNo { color: var(--text-2); font-size: 0.79rem; }
+.cell { min-height: 27px; padding: 4px 9px; border: 0; border-radius: var(--r-sm); background: none; text-align: left; font-size: 0.87rem; font-weight: 500; line-height: 1.4; }
+button.cell { cursor: pointer; }
+button.cell:hover { background: var(--surf-2); }
+.cellAhead { color: var(--text-2); font-weight: 450; }
+.cellNow, button.cellNow:hover { background: var(--primary-bg); color: var(--primary-text); font-weight: 600; }
+
+/* ---- One mark per position ---- */
+.squares { display: flex; flex-wrap: wrap; gap: 3px; }
+.squares i { width: 13px; height: 4px; border-radius: 2px; background: var(--surf-deep); }
+.squares i[data-s='learning'] { background: color-mix(in oklab, var(--secondary) 38%, var(--surf-deep)); }
+.squares i[data-s='known'] { background: color-mix(in oklab, var(--secondary) 68%, var(--surf-deep)); }
+.squares i[data-s='mastered'] { background: var(--secondary); }
+
+@media (max-width: 860px) {
+  .state { gap: 6px; font-size: 0.84rem; }
+  .key { gap: 6px 16px; }
+  .levelName { gap: 6px; }
+  .levelName small { font-size: 0.8em; }
+  .thumb { width: 84px; }
+  .line { gap: 14px; }
+  .lineMoves, .sheetNo { font-size: 0.88rem; }
+  .lineMeta { gap: 4px 12px; font-size: 0.84rem; }
+  .step { font-size: 0.86rem; }
+  .step:not(:last-child)::after { top: 12px; left: calc(50% + 19px); right: calc(-50% + 19px); }
+  .stepNo { width: 26px; height: 26px; font-size: 0.84rem; }
+  .sheet li { grid-template-columns: 34px 1fr 1fr; }
+  .cell { min-height: 30px; padding: 4px 10px; font-size: 0.97rem; }
+  .squares i { width: 14px; }
+}
+@media (max-width: 600px) {
+  /* Only the current step is spelled out; the others keep their number. */
+  .steps { display: flex; gap: 8px; }
+  .step { flex: none; }
+  .step:not(:last-child)::after { display: none; }
+  .step button, .stepBody { display: flex; align-items: center; gap: 8px; min-height: 32px; padding: 0; }
+  .stepLabel { min-height: 0; }
+  .step:not(.stepNow) .stepLabel { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+}
+@media (max-width: 560px) { .levelName { flex-direction: column; align-items: center; gap: 0; line-height: 1.2; } }

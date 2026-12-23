@@ -1,0 +1,14 @@
+/* Colours of the move classes. As text on a card (--surf-0) each has a contrast of at least 4.7; white on them has more. */
+:root {
+  --cls-brilliant: #0A6F78;
+  --cls-great: #2B5FA5;
+  --cls-best: #2E6B1F;
+  --cls-excellent: #476A14;
+  --cls-good: #5A6A3A;
+  --cls-book: #7A5230;
+  --cls-forced: #5E564C;
+  --cls-inaccuracy: #855800;
+  --cls-mistake: #A8480A;
+  --cls-miss: #B03052;
+  --cls-blunder: #B42323;
+}

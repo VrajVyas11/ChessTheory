@@ -1,0 +1,18 @@
+/* "Your mistakes": a board with a card beside it. */
+.page { --height: calc(100dvh - var(--bar) - 101px); display: grid; gap: 14px 40px; grid-template-columns: min(55%,var(--height) - 50px) minmax(0,505px); justify-content: center; align-items: start; }
+.head { grid-column: 1 / -1; display: flex; align-items: center; gap: 7px 13px; flex-wrap: wrap; min-height: 38px; color: var(--text-2); }
+.head h1 { font-size: 1.35rem; line-height: 1; color: var(--text-0); }
+.head span:last-child { margin-left: auto; }
+.coach { background: var(--surf-0); border-radius: var(--r-lg); box-shadow: var(--shadow-card); padding: clamp(14px, 1.6vw, 22px); display: grid; gap: 13px; align-content: start; }
+.coach h2 { font-size: 1.26rem; }
+.coach [role=status] { display: grid; gap: 9px; }
+.coach button { justify-self: start; }
+
+@media (max-width: 860px) {
+  .page { gap: 16px 44px; grid-template-columns: minmax(0, 600px); }
+  .head { gap: 8px 14px; min-height: 42px; font-size: .83rem; }
+  .coach { padding: clamp(16px, 1.6vw, 24px); gap: 14px; }
+  .coach h2 { font-size: 1.4rem; }
+  .coach [role=status] { gap: 10px; }
+  .head h1 { font-size: 1.15rem; }
+}

@@ -1,0 +1,61 @@
+.section { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; background: var(--surf-0); border-radius: var(--r-lg); box-shadow: var(--shadow-card); padding: clamp(14px, 1.6vw, 22px); }
+.section > header { display: grid; gap: 4px; }
+.section h2 { font-size: 1.07rem; letter-spacing: -.01em; }
+.section p { font-size: .81rem; color: var(--text-1); }
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(119px, 1fr)); gap: 14px 13px; }
+.theme, .make { display: grid; gap: 7px; align-content: start; min-width: 0; padding: 0; border: 0; background: none; text-align: center; cursor: pointer; font-size: .79rem; }
+.theme strong, .make strong { font-weight: 550; overflow-wrap: anywhere; }
+.theme:has(:checked) strong { font-weight: 650; color: var(--primary-text); }
+
+.thumb, .make > span { height: 76px; border-radius: var(--r); box-shadow: 0 0 0 1px var(--border-default); }
+.thumb { display: grid; grid-template-columns: 26% minmax(0, 1fr); overflow: hidden; background: var(--bg-base-start); }
+.theme:hover .thumb, .make:hover > span { box-shadow: 0 0 0 1.5px var(--border-strong); }
+/* The ring belongs to the page around it, so it is drawn on the label and not in the thumb's own colours. */
+.theme { position: relative; }
+.theme:has(:checked)::before { content: ''; position: absolute; inset: -4px -4px auto; height: 84px; border: 2.5px solid var(--primary); border-radius: 16px; pointer-events: none; }
+.theme:has(:focus-visible)::before { content: ''; position: absolute; inset: -4px -4px auto; height: 84px; border-radius: 16px; box-shadow: var(--focus); }
+.rail { display: grid; align-content: start; gap: 5px; padding: 11px 7px; background: var(--navbar-bg); border-right: 1px solid var(--border-default); }
+.rail b { height: 5px; border-radius: 3px; background: var(--text-3); }
+.rail b:first-child { background: var(--primary); }
+.card { display: grid; align-content: start; justify-items: start; gap: 5px; margin: 9px; padding: 8px; border-radius: 7px; background: var(--surf-0); box-shadow: var(--shadow-sm); }
+.card b { width: 70%; height: 5px; border-radius: 3px; background: var(--text-0); }
+.card b + b { width: 100%; background: var(--text-2); opacity: .6; }
+.card em { width: 31px; height: 12px; border-radius: 6px; background: var(--primary-solid); }
+.card u { width: 64%; height: 5px; border-radius: 3px; background: var(--secondary); }
+
+.make > span { display: grid; place-items: center; color: var(--secondary-text); background: var(--secondary-bg); }
+.make:focus-visible { box-shadow: none; }
+.make:focus-visible > span { box-shadow: var(--focus); }
+
+.editor { display: grid; gap: 14px; padding-top: 18px; border-top: 1px solid var(--border-subtle); }
+.editor > label { max-width: 306px; }
+.parts { display: flex; flex-wrap: wrap; gap: 7px; }
+.parts label { display: flex; align-items: center; gap: 9px; min-height: 38px; padding: 5px 16px 5px 6px; border: 1px solid var(--border-default); border-radius: var(--r-pill); background: var(--surf-1); font-size: .83rem; font-weight: 600; cursor: pointer; }
+.parts label:hover { border-color: var(--border-strong); }
+.parts label:has(:checked) { border-color: var(--primary); background: var(--primary-bg); color: var(--primary-text); box-shadow: inset 0 0 0 1px var(--primary); }
+.parts label:has(:focus-visible) { box-shadow: var(--focus); }
+.parts i { width: 25px; height: 25px; border-radius: 50%; box-shadow: inset 0 0 0 1px var(--border-strong); }
+.actions { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 9px; }
+
+@media (max-width: 860px) {
+  .section { gap: 18px; padding: clamp(16px, 1.6vw, 24px); }
+  .section h2 { font-size: 1.19rem; }
+  .section p { font-size: .9rem; }
+  .grid { grid-template-columns: repeat(auto-fill, minmax(132px, 1fr)); gap: 16px 14px; }
+  .theme, .make { gap: 8px; font-size: .88rem; }
+  .thumb, .make > span { height: 84px; }
+  .theme:has(:checked)::before, .theme:has(:focus-visible)::before { height: 92px; border-radius: 17px; }
+  .rail { gap: 6px; padding: 12px 8px; }
+  .card { gap: 6px; margin: 10px; padding: 9px; border-radius: 8px; }
+  .card em { width: 34px; height: 13px; border-radius: 7px; }
+  .editor { gap: 16px; padding-top: 20px; }
+  .editor > label { max-width: 340px; }
+  .parts { gap: 8px; }
+  .parts label { gap: 10px; min-height: 42px; padding: 5px 18px 5px 7px; font-size: .92rem; }
+  .parts i { width: 28px; height: 28px; }
+  .actions { gap: 10px; }
+}
+@media (max-width: 600px) {
+  .grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px 12px; }
+  .parts label { flex: 1; justify-content: center; padding: 5px 10px 5px 6px; gap: 7px; font-size: .84rem; }
+}

@@ -1,0 +1,47 @@
+import type { Color } from '@/domain/types';
+import { bookKey, fenBefore } from './replay';
+import { isMistake } from './judge';
+import type { Game, GameReview, MoveReview } from './types';
+
+/** One position in "My mistakes": the user finds the move they missed in their own game. */
+export interface MistakeTask {
+  gameId: string;
+  ply: number;
+  /** The position before the mistake. */
+  fen: string;
+  color: Color;
+  played: { uci: string; san: string };
+  better: { uci: string; san: string; line: string[] };
+  /** UCI of every move that is about as good as the best one. */
+  accepts: string[];
+  why: string;
+}
+
+/** Fresh mistakes are worth more: after this many days one counts half. */
+const HALF_LIFE_DAYS = 60;
+const DAY = 24 * 3600 * 1000;
+
+/** Most useful first: big and recent mistakes, each position once. A single game keeps the order of its moves. */
+export function mistakeTasks(
+  games: Game[], reviews: Record<string, GameReview>, options: { gameId?: string; ply?: number; limit?: number } = {},
+): MistakeTask[] {
+  const { gameId, ply, limit } = options;
+  const newest = Math.max(0, ...games.map((g) => g.playedAt));
+  const worth = (g: Game, m: MoveReview) => m.loss * 0.5 ** ((newest - g.playedAt) / DAY / HALF_LIFE_DAYS);
+  const found = games.filter((g) => !g.foreign && (!gameId || g.id === gameId)).flatMap((game) =>
+    (reviews[game.id]?.moves ?? []).filter((m) => isMistake(m.judgement) && (ply === undefined || m.ply === ply)).map((m) => ({ game, m, worth: worth(game, m) })));
+  if (!gameId) found.sort((a, b) => b.worth - a.worth);
+  const seen = new Set<string>();
+  const tasks: MistakeTask[] = [];
+  for (const { game, m } of found) {
+    if (tasks.length === limit) break;
+    const fen = fenBefore(game, m.ply);
+    if (seen.has(bookKey(fen))) continue;
+    seen.add(bookKey(fen));
+    tasks.push({
+      gameId: game.id, ply: m.ply, fen, color: game.color, played: { uci: game.ucis[m.ply - 1]!, san: game.sans[m.ply - 1]! },
+      better: m.best, accepts: [...new Set([m.best.uci, ...(m.accepts ?? [])])], why: m.why,
+    });
+  }
+  return tasks;
+}

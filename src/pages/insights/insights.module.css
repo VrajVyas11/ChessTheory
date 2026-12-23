@@ -1,0 +1,54 @@
+.example, .pattern, .charts, .openings > div { display: grid; gap: 22px; align-items: center; }
+.example { grid-template-columns: minmax(0, 414px) minmax(0, 405px); gap: 6%; margin-top: 3vh; justify-content: center; }
+.example svg, .examples svg { width: 100%; border-radius: var(--r-lg); }
+.example > div, .pattern > div:first-child { display: grid; gap: 13px; justify-items: start; }
+.example h2 { font-size: 1.44rem; }
+.example p, .pattern p { color: var(--text-1); }
+.example span, .charts p, .charts span, .openings p, .openings span { color: var(--text-2); font-size: .77rem; }
+.pattern { border-top: 1px solid var(--border-default); margin-top: 14px; padding: 16px 0; grid-template-columns: minmax(0,1fr) minmax(0, 42%); }
+.pattern > div:first-child { gap: 7px; }
+.pattern .advice { color: var(--text-0); font-weight: 500; }
+.pattern a { font-weight: 550; }
+.examples { display: grid; gap: 11px; grid-template-columns: repeat(3, minmax(0,1fr)); }
+.examples a { display: grid; gap: 5px; text-align: center; font-size: .77rem; text-decoration: none; }
+.examples svg { border-radius: var(--r-sm); }
+.charts { grid-template-columns: repeat(2, minmax(0,1fr)); align-items: start; gap: 5%; }
+.charts section, .openings { padding: 16px 0; border-top: 1px solid var(--border-default); display: grid; gap: 11px; }
+.phase { display: grid; align-items: center; grid-template-columns: 99px 1fr 50px; gap: 7px; text-transform: capitalize; }
+.phase strong { text-align: right; }
+.trend { min-width: 0; display: flex; gap: 4px; height: 99px; align-items: stretch; overflow-x: auto; background: var(--surf-2); }
+.trend a { flex: 1 0 9px; max-width: 40px; display: grid; align-items: end; }
+.trend i { background: var(--chart-1); border-radius: var(--r-sm) var(--r-sm) 0 0; min-height: 2px; }
+.trend a:hover i, .trend a:focus-visible i { background: var(--chart-2); }
+.openings > div { grid-template-columns: minmax(0, 1fr) minmax(171px, .8fr) 126px; padding: 9px 0; border-bottom: 1px solid var(--border-subtle); }
+
+.example, .patterns, .charts section, .openings { background: var(--surf-0); border-radius: var(--r-lg); box-shadow: var(--shadow-card); padding: clamp(14px, 1.6vw, 22px); }
+.charts { gap: 22px; }
+.charts section { min-width: 0; grid-template-columns: minmax(0,1fr); }
+.pattern:last-child { padding-bottom: 0; }
+.openings > div:last-child { border: none; }
+
+@media (max-width: 860px) {
+  .example, .pattern, .charts, .openings > div, .charts { gap: 24px; }
+  .example { grid-template-columns: minmax(0, 460px) minmax(0, 450px); }
+  .example > div, .pattern > div:first-child { gap: 14px; }
+  .example h2 { font-size: 1.6rem; }
+  .example span, .charts p, .charts span, .openings p, .openings span { font-size: .86rem; }
+  .pattern { margin-top: 16px; padding: 18px 0; }
+  .pattern > div:first-child { gap: 8px; }
+  .examples { gap: 12px; }
+  .examples a { gap: 6px; font-size: .85rem; }
+  .charts section, .openings { padding: 18px 0; gap: 12px; }
+  .phase { grid-template-columns: 110px 1fr 56px; gap: 8px; }
+  .trend { height: 110px; }
+  .trend a { flex: 1 0 10px; max-width: 44px; }
+  .openings > div { grid-template-columns: minmax(0, 1fr) minmax(190px, .8fr) 140px; padding: 10px 0; }
+  .example, .patterns, .charts section, .openings { padding: clamp(16px, 1.6vw, 24px); }
+}
+@media (max-width: 800px) {
+  .example, .pattern, .charts, .openings > div { grid-template-columns: minmax(0,1fr); }
+  .example, .pattern { gap: 16px; }
+  .example { margin: 0; }
+  .example svg { max-width: 300px; margin: auto; }
+  .openings > div { gap: 6px; }
+}

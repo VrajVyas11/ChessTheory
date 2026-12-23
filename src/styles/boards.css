@@ -1,0 +1,16 @@
+/* Board choices. Small diagrams use the flat --sq-* colours, the large board the textures. */
+:root {
+  --sq-light: #ece5d6; --sq-dark: #5f9087; --sq-last-light: #f0cf8b; --sq-last-dark: #d0a35c;
+  --board-edge: #17302c;
+  --tex-light: url('../board/teal/light.webp'); --tex-dark: url('../board/teal/dark.webp'); --tex-frame: url('../board/teal/frame.webp');
+}
+:root[data-board='green'] {
+  --sq-light: #ecebdf; --sq-dark: #69895a; --sq-last-light: #f0dc6b; --sq-last-dark: #c3b648;
+  --board-edge: #2b302a;
+  --tex-light: url('../board/green/light.webp'); --tex-dark: url('../board/green/dark.webp'); --tex-frame: url('../board/green/frame.webp');
+}
+:root[data-board='wood'] {
+  --sq-light: #ebd0a2; --sq-dark: #a47049; --sq-last-light: #f3cf57; --sq-last-dark: #cd9a2f;
+  --board-edge: #3d2417;
+  --tex-light: url('../board/wood/maple.webp'); --tex-dark: url('../board/wood/walnut.webp'); --tex-frame: url('../board/wood/frame.webp');
+}

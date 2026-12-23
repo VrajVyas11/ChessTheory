@@ -1,0 +1,91 @@
+.page { width: min(100%, 1035px); margin-inline: auto; display: grid; gap: 22px; }
+.main { display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(279px, 1fr); gap: 22px; align-items: start; }
+.card { min-width: 0; display: grid; gap: 16px; padding: 20px; border-radius: var(--r-lg); background: var(--surf-0); box-shadow: var(--shadow-card); }
+.card i[data-side] { flex: none; display: inline-block; width: 13px; height: 13px; border-radius: 50%; border: 1.5px solid var(--text-1); background: var(--side-black); }
+.card i[data-side=white] { background: var(--side-white); }
+.players { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); gap: 3px 16px; align-items: center; }
+/* Name, rating and accuracy share their rows, so a long name on one side doesn't push the numbers apart. */
+.players > div { grid-row: 1 / span 3; display: grid; grid-template: subgrid / minmax(0, 1fr); align-items: end; min-width: 0; }
+.players > div:nth-child(2) { grid-column: 3; text-align: right; justify-items: end; }
+.players .score { grid-row: 1 / span 3; grid-column: 2; display: grid; justify-items: center; gap: 2px; text-align: center; color: var(--text-2); font-size: .76rem; }
+.score strong { font-size: 1.53rem; line-height: 1.1; color: var(--text-0); white-space: nowrap; }
+.name { display: flex; align-items: baseline; gap: 7px; max-width: 100%; font-size: 0.95rem; }
+.name strong { overflow-wrap: anywhere; line-height: 1.3; }
+.rating { color: var(--text-2); font-size: .77rem; }
+.card .rating i { width: 11px; height: 11px; margin-right: 6px; vertical-align: -1px; }
+.accuracy { display: flex; align-items: baseline; gap: 6px; color: var(--text-2); font-size: .77rem; }
+.accuracy b { font-size: 1.58rem; font-weight: 650; letter-spacing: -.03em; color: var(--text-0); font-variant-numeric: tabular-nums; }
+.players [data-winner] .accuracy b { color: var(--secondary-text); }
+.decided { display: grid; grid-template-columns: minmax(0, 1fr) 135px; gap: 18px; align-items: center; }
+.decided:not(:has(> button)) { grid-template-columns: 1fr; }
+.decided > div { display: grid; gap: 9px; }
+.decided h2 { font-size: 1rem; }
+.decided p { color: var(--text-1); }
+.decided > button { display: grid; gap: 6px; justify-items: center; padding: 0; border: 0; background: none; color: var(--secondary-text); font-size: .76rem; font-weight: 600; cursor: pointer; border-radius: var(--r-sm); }
+.decided > button:hover span { text-decoration: underline; text-underline-offset: 3px; }
+.buttons { margin-top: 5px; }
+.meta { color: var(--text-2); font-size: .77rem; }
+.table { width: 100%; border-collapse: collapse; font-size: .83rem; }
+.table th { text-align: left; font-weight: 550; }
+.table thead th { padding-bottom: 7px; color: var(--text-2); font-size: .76rem; }
+.table thead th:not(:first-child), .table td { width: 77px; text-align: center; }
+.table thead i { margin-right: 5px; vertical-align: -2px; }
+.table tbody tr { height: 32px; border-top: 1px solid var(--border-subtle); }
+.table tbody th { display: flex; align-items: center; gap: 10px; height: 32px; }
+.table [data-cls] th { color: var(--cls); font-weight: 600; }
+.table td { vertical-align: middle; }
+.table td span { color: var(--text-2); font-variant-numeric: tabular-nums; }
+.table td button { min-width: 40px; min-height: 27px; border: 0; border-radius: var(--r-pill); background: none; color: var(--cls); font-weight: 700; font-size: 0.9rem; cursor: pointer; font-variant-numeric: tabular-nums; }
+.table td button:hover { background: var(--surf-2); }
+.table .phases tr:first-child th { align-items: end; padding-bottom: 5px; color: var(--text-2); font-size: .76rem; height: 40px; }
+.table .phases tr:first-child { border-top: 1px solid var(--border-default); }
+.table td .grade { display: flex; justify-content: center; align-items: center; gap: 6px; color: var(--text-1); }
+.old { max-width: none; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 9px 18px; padding: 13px 18px; border-radius: var(--r-lg); background: var(--surf-0); box-shadow: var(--shadow-card); color: var(--text-1); }
+@media (min-width: 861px) and (max-height: 740px) {
+  .table tbody tr, .table tbody th { height: 29px; }
+  .table .phases tr:first-child th { height: 32px; }
+  .card { gap: 13px; padding: 16px 18px; }
+}
+@media (max-width: 900px) { .main { grid-template-columns: minmax(0, 1fr); } }
+
+@media (max-width: 860px) {
+  .page, .main { gap: 24px; }
+  .card { gap: 18px; padding: 22px; }
+  .card i[data-side] { width: 14px; height: 14px; }
+  .players { gap: 3px 18px; }
+  .players .score { font-size: .84rem; }
+  .score strong { font-size: 1.7rem; }
+  .name { gap: 8px; font-size: 1.05rem; }
+  .rating, .meta { font-size: .86rem; }
+  .card .rating i { width: 12px; height: 12px; margin-right: 7px; }
+  .accuracy { gap: 7px; font-size: .86rem; }
+  .accuracy b { font-size: 1.75rem; }
+  .decided { grid-template-columns: minmax(0, 1fr) 150px; gap: 20px; }
+  .decided > div { gap: 10px; }
+  .decided h2 { font-size: 1.1rem; }
+  .decided > button { gap: 7px; font-size: .84rem; }
+  .buttons { margin-top: 6px; }
+  .table { font-size: .92rem; }
+  .table thead th { padding-bottom: 8px; font-size: .84rem; }
+  .table thead th:not(:first-child), .table td { width: 86px; }
+  .table thead i { margin-right: 6px; }
+  .table tbody tr { height: 36px; }
+  .table tbody th { gap: 11px; height: 36px; }
+  .table td button { min-width: 44px; min-height: 30px; font-size: 1rem; }
+  .table .phases tr:first-child th { padding-bottom: 6px; font-size: .84rem; height: 44px; }
+  .table td .grade { gap: 7px; }
+  .old { gap: 10px 20px; padding: 14px 20px; }
+}
+@media (max-width: 600px) { .players { gap: 3px 10px; } .name { font-size: .95rem; } .accuracy { flex-wrap: wrap; } .players > div:nth-child(2) .accuracy { justify-content: flex-end; } }
+@media (max-width: 560px) {
+  .card { padding: 16px; }
+  .players { gap: 3px 6px; }
+  .name { gap: 6px; font-size: .94rem; }
+  .score strong { font-size: 1.25rem; }
+  .score span { max-width: 96px; }
+  .accuracy { flex-direction: column; gap: 0; align-items: start; }
+  .players > div:nth-child(2) .accuracy { align-items: end; }
+  .decided { grid-template-columns: minmax(0, 1fr) 104px; gap: 12px; }
+  .buttons { position: relative; }
+  .table thead th:not(:first-child), .table td { width: 76px; }
+}

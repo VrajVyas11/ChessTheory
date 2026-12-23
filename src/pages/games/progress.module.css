@@ -1,0 +1,36 @@
+.bar { display: flex; align-items: center; gap: 14px; padding: 11px 16px; border-radius: var(--r-lg); background: var(--surf-0); box-shadow: var(--shadow-card); }
+.bar[data-flat] { padding: 4px 0; background: none; box-shadow: none; }
+.percent { min-width: 3.2ch; font-size: 1.13rem; font-variant-numeric: tabular-nums; }
+.barText { flex: 1; min-width: 0; display: grid; gap: 5px; font-size: .77rem; color: var(--text-1); font-variant-numeric: tabular-nums; }
+.barText small { color: var(--text-2); font-size: .72rem; }
+
+.screen { --h: calc(100dvh - var(--bar) - 54px); display: grid; grid-template-columns: min(56%, var(--h)) minmax(0, 432px); justify-content: center; align-items: center; gap: 22px; }
+.board { min-width: 0; }
+.card { display: grid; gap: 13px; min-width: 0; padding: 22px; border-radius: var(--r-lg); background: var(--surf-0); box-shadow: var(--shadow-card); }
+.card > button { justify-self: start; }
+.card h1 { font-size: 1.26rem; }
+.card p { color: var(--text-1); }
+.card .big { font-size: 2.7rem; line-height: 1; font-weight: 650; letter-spacing: -.03em; color: var(--text-0); font-variant-numeric: tabular-nums; }
+.facts { margin: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 9px 16px; font-variant-numeric: tabular-nums; }
+.facts dt { color: var(--text-2); font-size: .72rem; }
+.facts dd { margin: 0; font-weight: 600; font-size: .83rem; min-height: 1.4em; }
+.counts { list-style: none; margin: 0; padding: 0; min-height: 20px; display: flex; flex-wrap: wrap; gap: 5px 13px; }
+.counts li { display: flex; align-items: center; gap: 5px; font-weight: 600; font-size: .81rem; font-variant-numeric: tabular-nums; }
+.card .note { font-size: .76rem; color: var(--text-2); }
+
+@media (max-width: 860px) {
+  .percent { font-size: 1.25rem; }
+  .barText { font-size: .86rem; }
+  .barText small, .facts dt { font-size: .8rem; }
+  .card h1 { font-size: 1.4rem; }
+  .facts { gap: 10px 18px; }
+  .facts dd { font-size: .92rem; }
+  .counts { min-height: 22px; gap: 6px 14px; }
+  .counts li { font-size: .9rem; }
+  .card .note { font-size: .84rem; }
+  .screen { grid-template-columns: minmax(0, 1fr); gap: 16px; }
+  .board { width: min(100%, 38dvh); margin-inline: auto; }
+  .card { padding: 16px; gap: 12px; }
+  .card .big { font-size: 2.2rem; }
+  .bar { padding: 12px 14px; gap: 12px; }
+}
