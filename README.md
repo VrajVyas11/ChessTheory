@@ -127,7 +127,13 @@ It is free and there is no account. Open the page and start.
 <details>
 <summary><b>Where is my progress saved?</b></summary>
 <br>
-In your own browser, on your own device. There is no tracking. If you clear the browser's data, your progress goes too, so download a backup now and then under <i>Library</i>. The same file moves your progress to another device.
+In your own browser, on your own device. Nobody else can see it. If you clear the browser's data, your progress goes too, so download a backup now and then under <i>Library</i>. The same file moves your progress to another device.
+</details>
+
+<details>
+<summary><b>Do you track me?</b></summary>
+<br>
+Visits are counted with Google Analytics, to see how people find the app and which pages help them. Your username, games and progress are never sent. In Europe nothing is counted until you say yes, and everyone can switch it off in <i>Settings</i>. The <a href="https://chesstheory.vercel.app/privacy">privacy page</a> has the details.
 </details>
 
 <details>

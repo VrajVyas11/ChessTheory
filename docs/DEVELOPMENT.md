@@ -65,3 +65,9 @@ If the app has to reach another website, add it to `connect-src` in `vercel.json
 To rename the product, change `NAME` in `src/site.ts`, `index.html`, `public/site.webmanifest` and `public/404.html`, then draw the share pictures again. Leave the names that start with `chess-theory` in the code alone: visitors' browsers keep their progress under them.
 
 The pictures in the README are screenshots of the live site, in `docs/images`.
+
+## Counting visits
+
+`src/visits` counts visits with Google Analytics, only on chesstheory.vercel.app, so development and test copies never count. `PROPERTY` is the ID of the property; it is public. A copy of the site on another address needs its own `PROPERTY` and `SITE`, or an empty `PROPERTY` to count nothing.
+
+Nothing of the visitor's own work may be sent: `publicAddress` takes the IDs of games and chapters out of the address. Google's script only loads outside Europe or after a yes, see `mustAsk`. If you count something new, add it to the privacy page (`src/pages/privacy`) as well. In Analytics, "Page changes based on browser history events" has to stay off, because the app reports its pages itself.

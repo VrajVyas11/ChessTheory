@@ -31,8 +31,9 @@ export const Openings = page(() => import('@/pages/openings/Openings'));
 export const OpeningPage = page(() => import('@/pages/openings/OpeningPage'));
 export const Library = page(() => import('@/pages/library/Library'));
 export const Settings = page(() => import('@/pages/settings/Settings'));
+export const Privacy = page(() => import('@/pages/privacy/Privacy'));
 
-const ALL = [Games, Review, MistakePractice, Insights, Learn, ChapterPage, Practice, Train, Spar, Puzzles, Explore, Lines, Openings, OpeningPage, Library, Settings];
+const ALL = [Games, Review, MistakePractice, Insights, Learn, ChapterPage, Practice, Train, Spar, Puzzles, Explore, Lines, Openings, OpeningPage, Library, Settings, Privacy];
 
 /** The page that belongs to an address, for the ones that the build draws. */
 export function loadPage(pathname: string): Promise<unknown> {

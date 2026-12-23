@@ -1,4 +1,5 @@
 import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+import { MemoryRouter } from 'react-router';
 import userEvent from '@testing-library/user-event';
 import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { addLine, createRepertoire } from '@/domain/tree';
@@ -49,7 +50,7 @@ beforeEach(async () => {
 describe('Settings', () => {
   it('applies changes immediately and persists them across hydrate', async () => {
     const user = userEvent.setup();
-    render(<Settings />);
+    render(<MemoryRouter><Settings /></MemoryRouter>);
 
     await user.click(screen.getByRole('radio', { name: 'Wood' }));
     await user.click(screen.getByRole('checkbox', { name: 'Sound' }));
@@ -90,7 +91,7 @@ describe('Settings', () => {
 
   it('switches to a ready-made theme, and starts an own one from it', async () => {
     const user = userEvent.setup();
-    render(<Settings />);
+    render(<MemoryRouter><Settings /></MemoryRouter>);
     expect(screen.getByRole('radio', { name: 'Warm paper' })).toBeChecked();
     expect(screen.queryByLabelText('Name')).toBeNull();
     await user.click(screen.getByRole('radio', { name: 'Slate' }));
@@ -120,7 +121,7 @@ describe('Settings', () => {
   it('deletes an own theme only after a question', async () => {
     const user = userEvent.setup();
     useStore.getState().updateSettings({ theme: 'own-1', themes: [{ id: 'own-1', name: 'Cave', page: '#101010', primary: '#ff8800', secondary: '#00ccaa' }] });
-    render(<Settings />);
+    render(<MemoryRouter><Settings /></MemoryRouter>);
     await user.click(screen.getByRole('button', { name: 'Delete theme' }));
     expect(useStore.getState().settings.themes).toHaveLength(1);
     const dialog = screen.getByRole('dialog', { name: 'Delete this theme' });
@@ -132,7 +133,7 @@ describe('Settings', () => {
 
   it('saves and clears the personal Lichess token and links to create one', async () => {
     const user = userEvent.setup();
-    render(<Settings />);
+    render(<MemoryRouter><Settings /></MemoryRouter>);
 
     const link = screen.getByRole('link', { name: 'Create a token on Lichess' });
     expect(link).toHaveAttribute('href', 'https://lichess.org/account/oauth/token/create');
@@ -156,7 +157,7 @@ describe('Settings', () => {
     useStore.getState().grade(bundled, bundled.rootId, 'good');
     useStore.getState().grade(other, other.rootId, 'good');
 
-    render(<Settings />);
+    render(<MemoryRouter><Settings /></MemoryRouter>);
 
     const resetButtons = screen.getAllByRole('button', { name: 'Reset progress' });
     await user.click(resetButtons[1]!);
@@ -175,7 +176,7 @@ describe('Settings', () => {
   });
 
   it('lists credits for Stockfish, Lichess, and Colin M.L. Burnett', () => {
-    render(<Settings />);
+    render(<MemoryRouter><Settings /></MemoryRouter>);
     expect(screen.getByText('Stockfish')).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'GPL-3.0' })).toHaveAttribute('href', '/engine/COPYING.txt');
     expect(screen.getByText('Lichess')).toBeInTheDocument();

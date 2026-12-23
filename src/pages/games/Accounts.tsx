@@ -3,6 +3,7 @@ import { History, RefreshCw, X } from 'lucide-react';
 import { Photo } from '@/art';
 import { SITE_NAME, useGames, type Account, type Site } from '@/games';
 import { Button, Dialog, Field, IconButton, Segmented, inputClass } from '@/ui';
+import { note } from '@/visits';
 import { countGames, date } from './shared';
 import s from './games.module.css';
 
@@ -51,7 +52,7 @@ export function Accounts() {
     e.preventDefault();
     if (!username.trim() || sync) return;
     await add(site, username.trim(), amount);
-    if (!useGames.getState().error) { setUsername(''); setShow(false); }
+    if (!useGames.getState().error) { note('import_games', { site }); setUsername(''); setShow(false); }
   }}>
     <h2>Connect an account</h2>
     <p>Enter your public username to import games. Only the username is sent to the site. No password is needed.</p>

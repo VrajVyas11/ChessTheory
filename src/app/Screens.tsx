@@ -3,7 +3,7 @@ import { Route, Routes } from 'react-router';
 import Today from '@/pages/today/Today';
 import { ButtonLink, Empty } from '@/ui';
 import { ErrorBoundary } from './ErrorBoundary';
-import { ChapterPage, Explore, Games, Insights, Learn, Library, Lines, MistakePractice, OpeningPage, Openings, Practice, Puzzles, Review, Settings, Spar, Train } from './pages';
+import { ChapterPage, Explore, Games, Insights, Learn, Library, Lines, MistakePractice, OpeningPage, Openings, Practice, Privacy, Puzzles, Review, Settings, Spar, Train } from './pages';
 import { Shell } from './Shell';
 import { useHead } from './useHead';
 import s from './app.module.css';
@@ -33,6 +33,7 @@ export function Screens() {
             <Route path="/openings/:id" element={<OpeningPage />} />
             <Route path="/library" element={<Library />} />
             <Route path="/settings" element={<Settings />} />
+            <Route path="/privacy" element={<Privacy />} />
             <Route path="*" element={<Empty title="This page doesn't exist" action={<ButtonLink to="/" variant="primary">Go to Today</ButtonLink>} />} />
           </Routes>
         </Suspense>

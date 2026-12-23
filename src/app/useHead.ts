@@ -1,6 +1,7 @@
 import { useEffect } from 'react';
 import { useLocation } from 'react-router';
 import { headOf } from '@/site';
+import { visit } from '@/visits';
 
 /** Keeps the title and what search engines read in step with the page. The first page has all of it in its file, see src/prerender.tsx. */
 export function useHead() {
@@ -16,5 +17,6 @@ export function useHead() {
       document.head.append(robots);
     }
     robots.setAttribute('content', listed ? 'index, follow' : 'noindex');
+    visit(pathname);
   }, [pathname]);
 }

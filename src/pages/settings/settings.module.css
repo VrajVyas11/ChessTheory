@@ -1,5 +1,5 @@
 .page { display: grid; gap: 22px; max-width: 1035px; margin: auto; grid-template-columns: minmax(0, 1fr) 32%; }
-.preview { grid-column: 2; grid-row: 2 / span 6; align-self: start; position: sticky; top: calc(var(--bar) + 25px); }
+.preview { grid-column: 2; grid-row: 2 / span 7; align-self: start; position: sticky; top: calc(var(--bar) + 25px); }
 .preview p { padding-top: 14px; text-align: center; font-weight: 600; overflow-wrap: anywhere; color: var(--text-1); }
 @media (max-width: 880px) {
   .page { grid-template-columns: 1fr; }

@@ -7,6 +7,7 @@ import { preloadPages } from './pages';
 import { Screens } from './Screens';
 import { useBoardColour } from './useBoardColour';
 import { useTheme } from './useTheme';
+import { Question } from '@/visits/Question';
 import s from './app.module.css';
 
 export function App() {
@@ -25,5 +26,5 @@ export function App() {
   }, [ready, newcomer]);
 
   if (!ready) return <p className={s.loading} role="status">Setting up the board…</p>;
-  return <BrowserRouter><Screens /></BrowserRouter>;
+  return <BrowserRouter><Screens /><Question /></BrowserRouter>;
 }

@@ -8,6 +8,7 @@ import { LineCard, LineThumb, moveLabel, PositionThumb, squaresOf, StrengthDot }
 import { useStore } from '@/store';
 import { lineStrength } from '@/train';
 import { ButtonLink } from '@/ui';
+import { note } from '@/visits';
 import { MainAction } from './MainAction';
 import type { SessionInfo } from './TrainerView';
 import type { Trainer } from './useTrainer';
@@ -20,6 +21,8 @@ export function Summary({ rep, t, info }: { rep: Repertoire; t: Trainer; info: S
   useEffect(() => playSound('done'), []);
   const lines = [...new Map(t.queue.map((r) => [r.line.id, r.line])).values()].filter((l) => t.completed.includes(l.id));
   const learned = t.queue.some((r) => r.guided);
+  const finished = lines.length;
+  useEffect(() => { if (finished) note('finish_session', { lines: finished, kind: learned ? 'learn' : 'review' }); }, [finished, learned]);
   const total = t.score.right + t.score.wrong;
   const missed = t.score.missed.flatMap((id) => rep.nodes[id] ?? []);
   const moves = `${total} ${total === 1 ? 'move' : 'moves'}`;

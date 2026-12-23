@@ -1,0 +1,6 @@
+.page { display: grid; gap: 11px; max-width: 720px; margin: auto; padding: clamp(18px, 2.6vw, 34px); border-radius: var(--r-lg); background: var(--surf-0); box-shadow: var(--shadow-card); color: var(--text-1); line-height: 1.6; }
+.page h1 { color: var(--text-0); }
+.page h2 { margin-top: 14px; font-size: 1.07rem; letter-spacing: -.01em; color: var(--text-0); }
+.page ul { display: grid; gap: 6px; margin: 0; padding-left: 20px; }
+.page strong { color: var(--text-0); }
+.page a { color: var(--secondary-text); }

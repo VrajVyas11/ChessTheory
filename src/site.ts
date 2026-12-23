@@ -22,6 +22,7 @@ const TOOLS: Record<string, { title: string; description: string; listed?: boole
   '/games/practice': { title: 'Your mistakes', description: 'Play the positions from your own games again where you went wrong.' },
   '/insights': { title: 'Insights', description: 'The patterns across your games and what to work on next.' },
   '/library': { title: 'Library', description: 'Create, import and back up your opening repertoires.' },
+  '/privacy': { title: 'Privacy', description: 'What stays in your browser, what is counted, and how to switch counting off.' },
   '/settings': { title: 'Settings', description: 'Choose the theme, the board, the engine and how much you study in a session.' },
 };
 /** Pages for one thing of the visitor's own. */

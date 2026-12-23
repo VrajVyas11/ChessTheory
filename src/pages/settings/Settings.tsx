@@ -1,10 +1,12 @@
 import { Eye, EyeOff } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
+import { Link } from 'react-router';
 import { Board } from '@/board';
 import { setPersonalToken } from '@/analysis';
 import type { Repertoire } from '@/domain/types';
 import { sideName, useActive, useStore, type Settings as AppSettings } from '@/store';
 import { Button, Dialog, IconButton, inputClass, Segmented } from '@/ui';
+import { choose, useAllowed } from '@/visits';
 import { Engine } from './Engine';
 import { Themes } from './Themes';
 import s from './settings.module.css';
@@ -21,6 +23,7 @@ function readStoredToken(): string {
 
 export default function Settings() {
   const active = useActive();
+  const counted = useAllowed();
   const settings = useStore((st) => st.settings);
   const updateSettings = useStore((st) => st.updateSettings);
   const repertoires = useStore((st) => st.repertoires);
@@ -213,6 +216,22 @@ export default function Settings() {
               </a>
               <span>{token.trim() ? 'Token saved in this browser.' : 'No personal token set.'}</span>
             </div>
+          </div>
+        </div>
+      </section>
+
+      <section className={s.section} aria-labelledby="set-privacy-heading">
+        <h2 id="set-privacy-heading">Privacy</h2>
+        <div className={s.rows}>
+          <div className={s.row}>
+            <div className={s.labelCol}>
+              <strong>Count my visits</strong>
+              <span>Google Analytics shows us how people find the app. Your games and progress are never sent. <Link to="/privacy">Read more</Link></span>
+            </div>
+            <label className={s.toggle}>
+              <input type="checkbox" checked={counted} onChange={(e) => choose(e.target.checked)} aria-label="Count my visits" />
+              {counted ? 'On' : 'Off'}
+            </label>
           </div>
         </div>
       </section>

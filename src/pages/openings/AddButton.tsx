@@ -4,6 +4,7 @@ import { useNavigate } from 'react-router';
 import type { ShippedOpening } from '@/content';
 import { useStore } from '@/store';
 import { Button } from '@/ui';
+import { note } from '@/visits';
 import s from './openings.module.css';
 
 /** Puts an opening in the library and goes to its chapters. */
@@ -15,6 +16,7 @@ export function AddButton({ opening: o, added, size }: { opening: ShippedOpening
     setState('busy');
     try {
       await addOpening(o.id);
+      if (!added) note('add_opening', { opening: o.id });
       navigate('/learn');
     } catch {
       setState('failed');
