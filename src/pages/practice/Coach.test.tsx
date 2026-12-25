@@ -122,11 +122,14 @@ describe('what the panel says between moves', () => {
     const text = 'Same as the last line until 4.f4. This time White plays 4.Nf3.';
     const view = render(<Panel rep={two} t={on(6, 'guide')} />);
     expect(screen.getByText(text)).toBeInTheDocument();
-    view.rerender(<Panel rep={two} t={on(7, 'recall')} />);
+    view.rerender(<Panel rep={two} t={on(1, 'guide')} />);
+    expect(screen.getByText(text)).toBeInTheDocument();
+    view.rerender(<Panel rep={two} t={{ ...on(7, 'guide'), run: { ...second, startAt: 5 } } as Trainer} />);
+    expect(screen.queryByText(text)).toBeNull();
+    const review = { ...second, guided: false };
+    view.rerender(<Panel rep={two} t={{ ...on(7, 'recall'), queue: [first, review], run: review } as Trainer} />);
     expect(screen.getByText(text)).toBeInTheDocument();
     expect(view.container).not.toHaveTextContent('Bg7');
-    view.rerender(<Panel rep={two} t={{ ...on(7, 'recall'), run: { ...second, startAt: 5 } } as Trainer} />);
-    expect(screen.queryByText(text)).toBeNull();
   });
 
   it('shows who is better and what to aim for once the line is over', () => {

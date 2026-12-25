@@ -16,7 +16,7 @@ const { draw, PATHS } = await import(pathToFileURL(join(tool, 'prerender.js')).h
 // The code and styles of a page that index.html does not load by itself. Without them a drawn page would first show unstyled.
 const manifest = JSON.parse(readFileSync(join(dist, '.vite', 'manifest.json'), 'utf8'));
 rmSync(join(dist, '.vite'), { recursive: true });
-const FILES = { '/openings': 'openings/Openings', '/practice': 'practice/Practice', '/games': 'games/Games', '/puzzles': 'puzzles/Puzzles', '/explore': 'explore/Explore', '/endgames': 'endgames/Endgames', '/model': 'model/ModelGamesPage' };
+const FILES = { '/openings': 'openings/Openings', '/practice': 'practice/Practice', '/games': 'games/Games', '/puzzles': 'puzzles/Puzzles', '/explore': 'explore/Explore', '/board': 'board/BoardPage', '/endgames': 'endgames/Endgames', '/model': 'model/ModelGamesPage' };
 function linksOf(path) {
   const source = FILES[path] ?? (path.startsWith('/openings/') && 'openings/OpeningPage');
   if (!source) return '';

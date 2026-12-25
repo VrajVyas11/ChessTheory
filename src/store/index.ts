@@ -28,6 +28,8 @@ export interface Settings extends ThemeChoice {
   levels: Record<string, Level>;
   newPerSession: number;
   reviewsPerSession: number;
+  /** Every session begins its lines at move 1. When off, all but lessons begin just before the move they ask for. */
+  fromMoveOne: boolean;
   /** How long the engine looks at a position. 0 is without end. */
   engineSeconds: number;
   /** Fast reviews look less deep, which helps with many games. */
@@ -41,7 +43,7 @@ export interface Settings extends ThemeChoice {
 }
 
 const DEFAULTS: Settings = {
-  sound: true, openings: [BUNDLED_ID], levels: {}, newPerSession: 3, reviewsPerSession: 12, engineSeconds: 30, reviewDepth: 'deep', coordinates: true, board: 'teal', coach: 'clara', speak: false,
+  sound: true, openings: [BUNDLED_ID], levels: {}, newPerSession: 3, reviewsPerSession: 12, fromMoveOne: true, engineSeconds: 30, reviewDepth: 'deep', coordinates: true, board: 'teal', coach: 'clara', speak: false,
   theme: DEFAULT_THEME, lastTheme: DEFAULT_THEME, themes: [],
 };
 
@@ -49,14 +51,14 @@ const DEFAULTS: Settings = {
 function readSettings(stored: unknown): Settings {
   const settings = { ...DEFAULTS, ...(stored && typeof stored === 'object' ? stored : {}) as Partial<Settings> };
   const themes = readThemes(settings.themes);
-  const flag = (key: 'sound' | 'coordinates' | 'speak') => (typeof settings[key] === 'boolean' ? settings[key] : DEFAULTS[key]);
+  const flag = (key: 'sound' | 'coordinates' | 'speak' | 'fromMoveOne') => (typeof settings[key] === 'boolean' ? settings[key] : DEFAULTS[key]);
   const whole = (key: 'newPerSession' | 'reviewsPerSession', least: number, most: number) =>
     (Number.isFinite(settings[key]) ? Math.min(most, Math.max(least, Math.round(settings[key]))) : DEFAULTS[key]);
   const { levels } = settings;
   return {
     ...settings, openings: Array.isArray(settings.openings) ? [...new Set(settings.openings.filter(isShipped))] : DEFAULTS.openings,
     levels: levels && typeof levels === 'object' ? Object.fromEntries(Object.entries(levels).filter(([, level]) => isLevel(level))) : {},
-    sound: flag('sound'), coordinates: flag('coordinates'), speak: flag('speak'),
+    sound: flag('sound'), coordinates: flag('coordinates'), speak: flag('speak'), fromMoveOne: flag('fromMoveOne'),
     newPerSession: whole('newPerSession', 1, 10), reviewsPerSession: whole('reviewsPerSession', 5, 40),
     engineSeconds: Number.isFinite(settings.engineSeconds) && settings.engineSeconds >= 0 ? settings.engineSeconds : DEFAULTS.engineSeconds,
     reviewDepth: settings.reviewDepth === 'fast' ? 'fast' : 'deep',

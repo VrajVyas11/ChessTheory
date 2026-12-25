@@ -166,3 +166,40 @@ test('A review goes on while you look around, stops when asked, and carries on a
   await expect(bar).toHaveCount(0, { timeout: 60_000 });
   await expect(page.getByText(/1 reviewed/)).toBeVisible();
 });
+
+test('a game is reviewed with the full engine too', async ({ page }) => {
+  test.setTimeout(240_000);
+  const errors = trackErrors(page);
+  // Engines started by the page. The threads an engine starts by itself don't count.
+  const engines: string[] = [];
+  await page.exposeFunction('engineStarts', (file: string) => { engines.push(file.split('#')[0]!); });
+  await page.addInitScript(() => {
+    const Original = window.Worker;
+    window.Worker = class extends Original {
+      constructor(file: string | URL, options?: WorkerOptions) {
+        super(file, options);
+        (window as unknown as { engineStarts: (file: string) => void }).engineStarts(String(file));
+      }
+    };
+  });
+  await page.goto('/settings');
+  await page.getByRole('button', { name: 'Download' }).click();
+  await expect(page.getByText(/In use for analysis/)).toBeVisible({ timeout: 60_000 });
+
+  await fakeChesscom(page, { games: [{ ...month.games[0]!, pgn: pgn.replace(MOVES, LONG) }] });
+  await page.goto('/games');
+  await page.getByLabel('Chess.com username').fill('Learner');
+  await page.getByRole('button', { name: 'Import games' }).click();
+  await page.getByRole('button', { name: 'Review game' }).click();
+  const bar = page.getByRole('region', { name: 'Review in progress' });
+  await expect(bar).toContainText(/Move ([5-9]|\d\d) of 41/, { timeout: 40_000 });
+
+  // A review that was cut off carries on, with the same engine.
+  await page.reload();
+  await expect(bar).toBeVisible({ timeout: 10_000 });
+  await expect(bar).toHaveCount(0, { timeout: 120_000 });
+  await expect(page.getByRole('link', { name: /Rival/ })).toContainText(/\d+% accuracy/);
+  // One before the reload and one after it, because each takes a lot of memory.
+  expect(engines).toEqual(['/engine/full.js', '/engine/full.js']);
+  expect(errors.pageErrors).toEqual([]);
+});

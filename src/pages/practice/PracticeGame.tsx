@@ -11,11 +11,10 @@ import { getIndex, sideName, useLevel, useStore } from '@/store';
 import { freshReply, judge, keepReply, repliesOf } from '@/train';
 import { Button, ButtonLink, Segmented } from '@/ui';
 import { ModeSwitch } from './ModeSwitch';
+import { depthFor, SKILLS } from './skills';
 import { openingFilter } from './sparBook';
 import s from './practice.module.css';
 import r from './rated.module.css';
-
-const SKILLS = [{ value: 1, label: 'Easy' }, { value: 6, label: 'Club' }, { value: 12, label: 'Strong' }, { value: 20, label: 'Full' }];
 
 /** Follows the repertoire with the learner and stops at every wrong move. After that it goes on against Stockfish. */
 export function PracticeGame({ rep: current, opening, from, restart }: {
@@ -72,7 +71,7 @@ export function PracticeGame({ rep: current, opening, from, restart }: {
       let live = true;
       let timer: ReturnType<typeof setTimeout>;
       const wait = new Promise((r) => { timer = setTimeout(r, 240); });
-      void Promise.all([engineMove(fen, { skill, depth: skill === 20 ? 22 : 12 }), wait]).then(([uci]) => {
+      void Promise.all([engineMove(fen, { skill, depth: depthFor(skill) }), wait]).then(([uci]) => {
         const p = uci && play(fen, uci);
         if (live && p) push(p, null);
       }).catch(() => {

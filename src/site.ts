@@ -15,6 +15,8 @@ const TOOLS: Record<string, { title: string; description: string; listed?: boole
     description: 'Import your games from Chess.com or Lichess and review them with Stockfish. Every move gets a rating from brilliant to blunder, with an explanation.' },
   '/explore': { title: 'Chess opening explorer with Stockfish', listed: true,
     description: 'Explore chess openings on the board: play any move, read what it does, check it with Stockfish and see what people play in the Lichess database.' },
+  '/board': { title: 'Chess analysis board: set up any position', listed: true,
+    description: 'Set up any chess position by dragging pieces, or load a game from a PGN. Analyse it with Stockfish, try variations and play on from there.' },
   '/learn': { title: 'Chapters', description: 'The chapters of your opening, each with its plans and the lines to learn.' },
   '/lines': { title: 'All lines', description: 'Every line of your opening with a picture, search and filters.' },
   '/repertoire': { title: 'Your repertoire', description: 'Your whole opening as a tree: what you answer to each move, and how well you know it.' },

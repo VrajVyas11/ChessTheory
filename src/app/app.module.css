@@ -1,7 +1,7 @@
 /* One spacing grid for the side menu: 16px outside, 12px inside every row, 20px icons, 12px to the text.
-   The 16 rows share the height of the window, so that the last one, Settings, always fits.
+   The 17 rows share the height of the window, so that the last one, Settings, always fits.
    The logo, the repertoire, the group names and all icons share the same left edge. */
-.shell { --bar: 0px; --rail: 256px; --row: clamp(27px, (100dvh - 254px) / 16, 36px); --part: clamp(10px, (100dvh - 792px) / 4, 20px); padding-left: var(--rail); min-height: 100dvh; }
+.shell { --bar: 0px; --rail: 256px; --row: clamp(27px, (100dvh - 254px) / 17, 36px); --part: clamp(10px, (100dvh - 828px) / 4, 20px); padding-left: var(--rail); min-height: 100dvh; }
 .rail { position: fixed; z-index: 20; inset: 0 auto 0 0; width: var(--rail); display: flex; flex-direction: column; padding: 18px 0 14px; background: var(--navbar-bg); border-right: 1px solid var(--navbar-border); }
 
 .brandRow { display: flex; align-items: center; justify-content: space-between; padding: 0 9px 0 25px; }

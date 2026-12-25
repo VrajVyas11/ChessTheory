@@ -75,7 +75,8 @@ function Session({ rep: current, params, again }: { rep: Repertoire; params: URL
   const names = useMemo(() => new Map([...lineNames(rep, getLines(rep, 4)), ...lineNames(rep, getLines(rep, level))]), [rep, level]);
   const [runs] = useState(() => {
     const { cards, settings } = useStore.getState();
-    return markFresh(rep, cards, planRuns(mode, rep, scoped.lines, scoped.all, cards, params.get('line'), { fresh: settings.newPerSession, review: settings.reviewsPerSession }, params.get('only') === 'missed'));
+    const plan = markFresh(rep, cards, planRuns(mode, rep, scoped.lines, scoped.all, cards, params.get('line'), { fresh: settings.newPerSession, review: settings.reviewsPerSession }, params.get('only') === 'missed'));
+    return settings.fromMoveOne ? plan.map((r) => ({ ...r, whole: true })) : plan;
   });
 
   const back = backFrom(params);

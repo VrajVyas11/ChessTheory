@@ -26,7 +26,7 @@ interface Shared {
 }
 
 /** The whole repertoire as text: the main line runs on, variations are indented and folded. */
-export function MoveTree({ rep, current, onGo }: { rep: Repertoire; current: string; onGo: (id: string) => void }) {
+export function MoveTree({ rep, current, onGo, plain }: { rep: Repertoire; current: string; onGo: (id: string) => void; /** Only the moves, without what belongs to learning them. */ plain?: boolean }) {
   const [hovered, setHovered] = useState<string>();
   const inspect = (target: EventTarget) => setHovered((target as Element).closest<HTMLElement>('[data-move], [data-fold]')?.dataset.move
     ?? (target as Element).closest<HTMLElement>('[data-fold]')?.dataset.fold);
@@ -60,14 +60,14 @@ export function MoveTree({ rep, current, onGo }: { rep: Repertoire; current: str
 
   return (
     <nav className={s.tree} aria-label="All moves">
-      <div className={s.preview}>
+      {!plain && <div className={s.preview}>
         <MiniBoard fen={shown.fen} orientation={rep.color} lastMove={squaresOf(shown.uci)} />
         <div>
           <h3>Variations</h3>
           <span>{shown.san && moveNumber(shown.ply) + shown.san + ' · '}{LEVELS[shown.level - 1]!.name}</span>
           {decision && <span>{strength(card)}</span>}
         </div>
-      </div>
+      </div>}
       <div ref={area} className={s.area} onClick={onClick}
         onMouseOver={e => inspect(e.target)} onMouseLeave={() => setHovered(undefined)}
         onFocus={e => inspect(e.target)} onBlur={() => setHovered(undefined)}>

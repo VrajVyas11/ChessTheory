@@ -7,7 +7,7 @@ import type { Trainer } from './useTrainer';
 import { TrainerView, trainerShapes } from './TrainerView';
 
 const state = vi.hoisted(() => ({ trainer: null as Trainer | null }));
-vi.mock('./useTrainer', () => ({ useTrainer: () => state.trainer }));
+vi.mock('./useTrainer', async (original) => ({ ...await original<object>(), useTrainer: () => state.trainer }));
 vi.mock('./Coach', () => ({ Coach: () => null }));
 vi.mock('./useTryOut', () => ({ useTryOut: () => ({ open: vi.fn(), now: null }), costsHint: () => null }));
 vi.mock('@/analysis', () => ({}));

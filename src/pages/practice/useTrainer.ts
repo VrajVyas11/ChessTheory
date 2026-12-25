@@ -44,8 +44,13 @@ type Action =
   | { type: 'go'; phase: Phase }
   | { type: 'finish' };
 
-/** A pass begins one move before the learner's first, so the opponent's move is seen being played. */
-const enter = (run: Run | undefined, phase: Phase = run?.guided ? 'guide' : 'recall') => ({ at: Math.max(0, (run?.startAt ?? 0) - 1), phase, miss: null, hint: 0 as const, wrong: [], helped: [] });
+/** The line is played from move 1. */
+export const fromMoveOne = (run: Run): boolean => run.guided || !!run.whole;
+/** Any other pass begins one move before the learner's first, so the opponent's move is seen being played. */
+const entry = (run: Run | undefined): number => (!run || fromMoveOne(run) ? 0 : Math.max(0, run.startAt - 1));
+/** The learner's first question in this run: how many moves are on the board then. */
+export const firstAsked = (run: Run): number => (fromMoveOne(run) ? run.line.nodeIds.indexOf(run.line.decisions[0] ?? '') + 1 : run.startAt);
+const enter = (run: Run | undefined, phase: Phase = run?.guided ? 'guide' : 'recall') => ({ at: entry(run), phase, miss: null, hint: 0 as const, wrong: [], helped: [] });
 
 /** A good move, only not the one of this line. It doesn't count as wrong. */
 export const forgiven = ({ verdict: { kind } }: Miss): boolean => kind === 'other-line' || kind === 'alternative';
@@ -150,7 +155,7 @@ export function useTrainer(rep: Repertoire, runs: Run[]) {
   // On the way from one weak spot to the next the learner's moves are played, too.
   const played = (n: RepNode | undefined) => s.phase === 'recall' && !!run?.why && !!n && isOurTurn(rep, n) && !run.why.has(n.id);
   const byItself = !!expected && played(node);
-  const passing = byItself || (s.at > (run?.startAt ?? 0) && played(rep.nodes[node.parentId ?? '']));
+  const passing = byItself || (!!run && s.at > firstAsked(run) && played(rep.nodes[node.parentId ?? '']));
   const ourTurn = isOurTurn(rep, node) && !byItself;
   const lineDone = !!run && s.at >= ids.length;
   const gradedNow = useRef(new Set<string>());
@@ -174,9 +179,9 @@ export function useTrainer(rep: Repertoire, runs: Run[]) {
     const t = setTimeout(() => {
       dispatch({ type: 'advance' });
       playSound(expected.san.includes('x') ? 'capture' : 'move');
-    }, s.at < (run?.startAt ?? 0) ? FIRST_REPLY_MS : byItself ? REPLY_MS.guide : REPLY_MS[s.phase]);
+    }, s.at === entry(run) ? FIRST_REPLY_MS : byItself && s.at >= (run?.startAt ?? 0) ? REPLY_MS.guide : REPLY_MS[s.phase]);
     return () => clearTimeout(t);
-  }, [expected, ourTurn, s.miss, s.finished, s.phase, s.at, run?.startAt, byItself, pass]);
+  }, [expected, ourTurn, s.miss, s.finished, s.phase, s.at, run, byItself, pass]);
 
   const onMove = useCallback((uci: string) => {
     if (!expected || !ourTurn || s.miss || !run || accepted.current === step) return;

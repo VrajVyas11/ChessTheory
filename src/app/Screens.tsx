@@ -4,7 +4,7 @@ import Today from '@/pages/today/Today';
 import { YourRepertoire } from '@/pages/learn/YourRepertoire';
 import { ButtonLink, Empty } from '@/ui';
 import { ErrorBoundary } from './ErrorBoundary';
-import { ChapterPage, Endgames, Explore, Games, Insights, Learn, Library, Lines, MistakePractice, ModelGame, ModelGames, MyRepertoire, OpeningPage, Openings, Practice, Privacy, Puzzles, Review, Settings, Spar, Test, Train } from './pages';
+import { BoardPage, ChapterPage, Endgames, Explore, Games, Insights, Learn, Library, Lines, MistakePractice, ModelGame, ModelGames, MyRepertoire, OpeningPage, Openings, Practice, Privacy, Puzzles, Review, Settings, Spar, Test, Train } from './pages';
 import { Shell } from './Shell';
 import { useHead } from './useHead';
 import s from './app.module.css';
@@ -32,6 +32,7 @@ export function Screens() {
             <Route path="/model" element={<ModelGames />} />
             <Route path="/model/:opening/:game" element={<ModelGame />} />
             <Route path="/explore" element={<Explore />} />
+            <Route path="/board" element={<BoardPage />} />
             <Route path="/test" element={<Test />} />
             <Route path="/games" element={<Games />} />
             <Route path="/games/practice" element={<MistakePractice />} />

@@ -4,8 +4,9 @@ import { reach } from './ready';
 import { isDue, nodeCardKey, type Cards, type StudyCard } from './srs';
 
 /**
- * A run is one pass through a line. Moves before `startAt` are played automatically;
- * from there on the learner finds every move of their side. Only decisions in `graded`
+ * A run is one pass through a line. A lesson (`guided`) always goes from the first move to the last, and `startAt` is where
+ * its new part begins. So does any run with `whole`. In the others the moves before `startAt` are played automatically; from there on the learner finds
+ * every move of their side. Only decisions in `graded`
  * change the schedule, so easy lead-in moves don't inflate the numbers.
  */
 export interface Run {
@@ -14,6 +15,8 @@ export interface Run {
   graded: Set<string>;
   /** Show and explain each move before asking for it. */
   guided: boolean;
+  /** Begins at move 1, like a lesson. */
+  whole?: boolean;
   /** Why these moves are asked, for the learner to read. */
   why?: ReadonlyMap<string, string>;
   /** Some of these moves have never been asked or taught before. */

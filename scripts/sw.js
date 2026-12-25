@@ -46,7 +46,8 @@ async function file(event, path) {
 
 /** The empty page starts the app at any address. */
 async function page(request) {
-  const offline = () => caches.match('/app');
+  // From this build: the one before it is still in the cache, and a slow connection must not bring an old version back.
+  const offline = async () => (await (await caches.open(APP + BUILD)).match('/app')) ?? caches.match('/app');
   const slow = new Promise((done) => { setTimeout(done, PATIENCE); }).then(offline);
   const fresh = fetch(request);
   const first = await Promise.race([fresh, slow]).catch(offline);

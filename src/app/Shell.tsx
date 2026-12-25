@@ -1,4 +1,4 @@
-import { BookMarked, BookOpen, CalendarDays, ChartNoAxesColumn, Check, ChevronsUpDown, CircleHelp, Compass, Ellipsis, Layers, Library, Moon, Network, PanelLeftClose, PanelLeftOpen, Puzzle, RotateCcw, Settings2, Sun, Swords, Target, TriangleAlert, Trophy, Zap, type LucideIcon } from 'lucide-react';
+import { BookMarked, BookOpen, CalendarDays, ChartNoAxesColumn, Check, ChevronsUpDown, CircleHelp, Compass, Ellipsis, Grid2x2, Layers, Library, Moon, Network, PanelLeftClose, PanelLeftOpen, Puzzle, RotateCcw, Settings2, Sun, Swords, Target, TriangleAlert, Trophy, Zap, type LucideIcon } from 'lucide-react';
 import { useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router';
 import { sectionOf } from '@/pages/practice/section';
@@ -14,7 +14,7 @@ const TODAY: Item = ['Today', '/', CalendarDays];
 const PHONE: Item[] = [TODAY, ['Learn', '/learn', BookOpen], ['Practice', '/practice', Swords], ['Games', '/games', Trophy]];
 const TOOLS: Item[] = [['Library', '/library', Library], ['Settings', '/settings', Settings2]];
 const GROUPS: { name: string; items: Item[] }[] = [
-  { name: 'Learn', items: [['Openings', '/openings', BookMarked], ['Your repertoire', '/learn', Network], ['Explore', '/explore', Compass]] },
+  { name: 'Learn', items: [['Openings', '/openings', BookMarked], ['Your repertoire', '/learn', Network], ['Explore', '/explore', Compass], ['Analysis board', '/board', Grid2x2]] },
   { name: 'Practice', items: [
     ['Review', '/train?mode=review&from=practice', RotateCcw], ['New lines', '/train?mode=learn&from=practice', Layers],
     ['Test me', '/test', CircleHelp], ['Practice game', '/spar', Swords], ['Punish mistakes', '/train?mode=punish&from=practice', Zap], ['Weak spots', '/train?mode=weak&from=practice', Target], ['Puzzles', '/puzzles', Puzzle],

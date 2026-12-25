@@ -46,6 +46,11 @@ describe.each(CATALOGUE.map((o) => [o.id, o] as const))('%s', (id, entry) => {
     }
   });
 
+  it.runIf(id === BUNDLED_ID)('goes on to move 12 or later in every line, at every level', async () => {
+    const rep = await loadShipped(id);
+    for (const level of [1, 2, 3, 4] as Level[]) for (const l of linesOf(rep, level)) expect(l.sans.length, l.sans.join(' ')).toBeGreaterThanOrEqual(24);
+  });
+
   it.each([1, 2, 3, 4] as Level[])('takes every line at level %i well past the first moves', async (level) => {
     const rep = await loadShipped(id);
     const lines = linesOf(rep, level);

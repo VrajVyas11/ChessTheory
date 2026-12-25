@@ -43,7 +43,7 @@ Chess Theory teaches you chess openings move by move, brings back the moves you 
 
 <a href="https://chesstheory.vercel.app"><img src="docs/images/lesson.webp" alt="A lesson in the Italian Game: an arrow shows the next move and the panel explains it" width="100%"></a>
 
-See each move with the reason behind it, then play the whole line without help.
+Every line starts from the first move. See each move with the reason behind it, then play the whole line without help.
 
 <a href="https://chesstheory.vercel.app"><img src="docs/images/openings.webp" alt="The list of openings, each with a board, its first moves and a short description" width="100%"></a>
 
@@ -94,7 +94,7 @@ Moves you miss come back soon. Moves you know come back less and less often.
 - **Weak spots** asks up to ten moves at a time: the ones you missed, the ones you needed a hint for, and the places where many club players go wrong. Each one says why it is asked, and it goes straight to the next, so you don't replay whole lines.
 - **Punish mistakes** starts right after your opponent has gone wrong. Find the best answer.
 - **Test me** asks random questions from the lines you have finished.
-- **Reviews stay short.** You set how many moves one session has. If you were away and many are waiting, it starts with the ones that come up most in real games.
+- **Reviews stay short.** You set how many moves one session has, and whether they begin at move 1 or just before the move they ask for. If you were away and many are waiting, it starts with the ones that come up most in real games.
 - **When a move is wrong,** Stockfish shows the reply and what it costs. A good move that just isn't in your repertoire never counts against you.
 
 ## Pick your coach
@@ -127,6 +127,8 @@ Import your games from **Chess.com** or **Lichess** with just your username, or 
 <a href="https://chesstheory.vercel.app"><img src="docs/images/explore.webp" alt="The explorer in the Italian Game with Stockfish's best lines and the most popular replies" width="100%"></a>
 
 Stockfish's best lines sit next to what club players, strong players and masters really play. Add a note to any move, or train from the position you are looking at.
+
+For anything else there is the **Analysis board**: put any pieces on any squares, or load a game from a PGN. Try moves for both sides, see what the other side threatens, and play the position out against Stockfish.
 
 ## Choose your theme
 

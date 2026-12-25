@@ -19,7 +19,7 @@ function api(): Plugin {
     // The same as the rewrite in vercel.json, which leaves addresses with a file of their own alone.
     server.middlewares.use((req, _res, next) => {
       const { pathname } = new URL(req.url ?? '/', 'http://localhost');
-      if (/^\/(learn|lines|explore|practice|train|test|repertoire|spar|puzzles|endgames|model|games|insights|library|settings)(\/|$)/.test(pathname) && !existsSync(`dist${pathname}.html`)) req.url = '/app.html';
+      if (/^\/(learn|lines|explore|board|practice|train|test|repertoire|spar|puzzles|endgames|model|games|insights|library|settings)(\/|$)/.test(pathname) && !existsSync(`dist${pathname}.html`)) req.url = '/app.html';
       next();
     });
   } };

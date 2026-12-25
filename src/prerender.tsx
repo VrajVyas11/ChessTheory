@@ -33,6 +33,10 @@ const INTROS: Record<string, { title: string; text: string[] }> = {
     'Play any move on the board and read what it does. See how often club players and masters choose it, how it scores, and what Stockfish thinks of it.',
     'You can add moves to your own repertoire from here, with notes and arrows.',
   ] },
+  '/board': { title: 'Analysis board', text: [
+    'Put any pieces on any squares, or load a game from a PGN. Stockfish says who is better, shows its best lines and what the other side threatens.',
+    'Try moves for both sides, keep your variations, and play the position out against Stockfish at four strengths.',
+  ] },
 };
 const intro = (path: string) => {
   const it = INTROS[path];

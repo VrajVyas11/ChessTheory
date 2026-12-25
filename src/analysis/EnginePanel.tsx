@@ -50,17 +50,20 @@ function Version() {
 export function EnginePanel({
   fen,
   seconds,
+  startOn = false,
   onPlay,
   onShapes, onScore,
 }: {
   fen: string;
   /** Stop then instead of searching for ever. */
   seconds?: number;
+  /** Thinks at once, without waiting for the switch. */
+  startOn?: boolean;
   onPlay?: (uci: string) => void;
   onScore?: (cp: number | null, mate: number | null) => void;
   onShapes?: (s: Shapes) => void;
 }) {
-  const [enabled, setEnabled] = useState(false);
+  const [enabled, setEnabled] = useState(startOn);
   const [multipv, setMultipv] = useState<number>(3);
   const state = useEngine(fen, { enabled, multipv, seconds });
   const best = state.lines[0];

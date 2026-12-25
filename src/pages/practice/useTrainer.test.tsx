@@ -28,7 +28,7 @@ describe('trainer reducer', () => {
     let s = initTrainer([run]);
     s = reduceTrainer(s, { type: 'end-run' });
     expect(s.phase).toBe('recall');
-    expect(s.at).toBe(run.startAt - 1);
+    expect(s.at).toBe(0);
     expect(reduceTrainer(s, { type: 'end-run' }).finished).toBe(true);
   });
   it('reasks a missed decision after its preceding move and never schedules a third pass', () => {
@@ -71,11 +71,15 @@ describe('steps', () => {
     expect(reduceTrainer(s, { type: 'end-run' })).toMatchObject({ finished: true, completed: [a.line.id, b.line.id] });
   });
 
-  it('starts one move early, so the opponent\'s move is seen being played', () => {
+  it('takes every lesson from the first move, and starts other passes one move early', () => {
     const { runs, b } = two();
     expect(initTrainer(runs).at).toBe(0);
     expect(b.startAt).toBe(3);
-    expect(initTrainer([b]).at).toBe(2);
+    const s = initTrainer([b]);
+    expect(s.at).toBe(0);
+    expect(reduceTrainer(toEnd(s), { type: 'end-run' })).toMatchObject({ phase: 'recall', at: 0 });
+    // So the opponent's move is seen being played.
+    expect(initTrainer([{ ...b, guided: false }]).at).toBe(2);
   });
 
   it('repeats a line without asking its missed moves again once they are right', () => {
@@ -107,6 +111,46 @@ describe('steps', () => {
   });
 });
 describe('useTrainer', () => {
+  it('takes a review and weak spots from move 1 when the session is whole', () => {
+    const rep = addLine(createRepertoire({ id: 'whole', name: '', color: 'black' }), 'root', ['e4', 'd6', 'd4', 'Nf6', 'Nc3', 'g6']).rep;
+    const line = linesOf(rep)[0]!;
+    const last = line.decisions.at(-1)!;
+    const asks = (why?: ReadonlyMap<string, string>) => {
+      const { result, unmount } = renderHook(() => useTrainer(rep, [{ line, startAt: 5, graded: new Set([last]), guided: false, whole: true, why }]), { wrapper });
+      expect(result.current.at).toBe(0);
+      const asked: string[] = [];
+      while (!result.current.lineDone) {
+        tick();
+        if (!result.current.ourTurn) continue;
+        asked.push(result.current.expected!.san);
+        act(() => result.current.onMove(result.current.expected!.uci));
+      }
+      unmount();
+      return asked;
+    };
+    expect(asks()).toEqual(['d6', 'Nf6', 'g6']);
+    // Between weak spots the learner's moves are played on the board.
+    expect(asks(new Map([[last, 'Missed before.']]))).toEqual(['g6']);
+  });
+
+  it('lets the learner play every move of a new line, also the ones an earlier line had', () => {
+    const rep = addLine(createRepertoire({ id: 'known', name: '', color: 'black' }), 'root', ['e4', 'd6', 'd4', 'Nf6', 'Nc3', 'g6']).rep;
+    const line = linesOf(rep)[0]!;
+    const { result } = renderHook(() => useTrainer(rep, [{ line, startAt: 5, graded: new Set([line.decisions.at(-1)!]), guided: true }]), { wrapper });
+    for (const phase of ['guide', 'recall'] as const) {
+      act(() => result.current.go(phase));
+      expect(result.current.at).toBe(0);
+      const asked: string[] = [];
+      while (!result.current.lineDone) {
+        tick();
+        if (!result.current.ourTurn) continue;
+        asked.push(result.current.expected!.san);
+        act(() => result.current.onMove(result.current.expected!.uci));
+      }
+      expect(asked).toEqual(['d6', 'Nf6', 'g6']);
+    }
+  });
+
   it('still counts a wrong move after going back to see the moves, and keeps grades already given', () => {
     const { result } = setup(true);
     act(() => result.current.go('recall'));

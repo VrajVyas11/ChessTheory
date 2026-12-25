@@ -76,7 +76,7 @@ export function BoardColumn({ ref, x, orientation, engineOn, showEngine, ideas, 
         <span className={s.gap} />
         <IconButton label="Undo last change (Ctrl+Z)" disabled={!canUndo} onClick={onUndo}><Undo2 size={16} /></IconButton>
         {(!basedOn(x.rep) || x.scratchMove || x.node.custom) && <Button size="sm" variant="ghost" aria-label="Copy line as PGN" onClick={() => copy(lineText(x), 'Line copied as PGN.')}><ClipboardCopy size={14} /><span>Copy PGN</span></Button>}
-        <Button size="sm" variant="ghost" aria-label="Copy position as FEN" onClick={() => copy(x.fen, 'Position copied as FEN.')}><Copy size={14} /><span>Copy FEN</span></Button>
+        <Button size="sm" variant="ghost" onClick={() => copy(x.fen, 'Position copied.')}><Copy size={14} /><span>Copy position</span></Button>
         <Button size="sm" variant="ghost" aria-label="Flip board (F)" onClick={onFlip}><ArrowUpDown size={14} /><span>Flip board</span></Button>
       </div>
     </div>

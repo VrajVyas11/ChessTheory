@@ -6,7 +6,7 @@
   "outputDirectory": "dist",
   "cleanUrls": true,
   "trailingSlash": false,
-  "rewrites": [{ "source": "/:page(learn|lines|explore|practice|train|test|repertoire|spar|puzzles|endgames|model|games|insights|library|settings)/:rest*", "destination": "/app" }],
+  "rewrites": [{ "source": "/:page(learn|lines|explore|board|practice|train|test|repertoire|spar|puzzles|endgames|model|games|insights|library|settings)/:rest*", "destination": "/app" }],
   "headers": [
     {
       "source": "/(.*)",

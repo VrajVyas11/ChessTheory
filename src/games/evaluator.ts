@@ -1,5 +1,6 @@
 import { Chess } from 'chess.js';
 import { engineStarted, nextBest, reviewCores, reviewFile, useFullEngine, watchStart } from '@/analysis/build';
+import { restEngine } from '@/analysis/engine';
 import { MATE } from './judge';
 
 /** What the engine says about one position. Scores are from White's side. */
@@ -60,6 +61,7 @@ export function createEvaluator(threads = 1): Evaluator {
   });
   const launch = async (): Promise<void> => {
     const file = await reviewFile();
+    if (file.startsWith('/engine/full.js')) restEngine();
     const w = new Worker(file);
     worker = w;
     let started = false, again = false;
@@ -129,10 +131,11 @@ export function createEvaluator(threads = 1): Evaluator {
 }
 
 /** Several engines behind one door. Positions are taken in the order they were asked. */
-export function createPool(size = reviewCores(), create: () => Evaluator = () => createEvaluator()): Evaluator {
-  // The full engine needs a lot of memory, so there is only one of it, with all the cores.
-  if (useFullEngine.getState().status === 'ready') return createEvaluator(size);
-  const engines = Array.from({ length: size }, create);
+export function createPool(size = reviewCores(), create: (threads: number) => Evaluator = createEvaluator): Evaluator {
+  // The full engine needs a lot of memory, so there is only one of it, with all the cores. It still needs the queue below:
+  // a review asks about all positions at once, and an engine can only answer one at a time.
+  const single = useFullEngine.getState().status === 'ready';
+  const engines = Array.from({ length: single ? 1 : size }, () => create(single ? size : 1));
   const idle = [...engines];
   const queue: ((e: Evaluator) => void)[] = [];
   let closed = false;

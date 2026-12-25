@@ -29,7 +29,7 @@ export function Share({ game, review, fen, at, onClose }: { game: Game; review?:
   return <Dialog open title="Share and open" onClose={onClose}>
     <div className={s.share}>
       <Button onClick={() => void copy(pgn(), 'PGN')}><Copy size={14} aria-hidden="true" />{review ? 'Copy PGN with the classes' : 'Copy PGN'}</Button>
-      <Button onClick={() => void copy(fen, 'Position')}><Copy size={14} aria-hidden="true" />Copy this position (FEN)</Button>
+      <Button onClick={() => void copy(fen, 'Position')}><Copy size={14} aria-hidden="true" />Copy this position</Button>
       <Button onClick={download}><Download size={14} aria-hidden="true" />Download PGN</Button>
       {book && <ButtonLink to={`/explore?node=${encodeURIComponent(book.nodeId)}${uci ? `&try=${uci}` : ''}`}><Compass size={14} aria-hidden="true" />{uci ? 'Open in Explore where your repertoire ends' : 'Open in Explore'}</ButtonLink>}
       {link && <a href={link.href} target="_blank" rel="noreferrer"><ExternalLink size={14} aria-hidden="true" />Open on {link.site}</a>}

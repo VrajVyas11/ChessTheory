@@ -14,7 +14,7 @@ import { Summary } from './Summary';
 import { TryOut } from './TryOut';
 import { useOpinion, type Opinion } from './useOpinion';
 import { useReplay } from './useReplay';
-import { useTrainer, type Trainer } from './useTrainer';
+import { fromMoveOne, useTrainer, type Trainer } from './useTrainer';
 import { costsHint, useTryOut } from './useTryOut';
 import s from './practice.module.css';
 
@@ -67,7 +67,7 @@ export function TrainerView({ rep, runs, info }: { rep: Repertoire; runs: Run[];
   const feedback = t.miss ? {
     square: t.miss.uci.slice(2, 4),
     tone: t.miss.verdict.kind === 'other-line' || t.miss.verdict.kind === 'alternative' ? 'good' as const : 'bad' as const,
-  } : !t.ourTurn && !t.passing && t.node.uci && t.at >= t.run!.startAt ? { square: t.node.uci.slice(2, 4), tone: 'good' as const } : null;
+  } : !t.ourTurn && !t.passing && t.node.uci && (fromMoveOne(t.run!) || t.at >= t.run!.startAt) ? { square: t.node.uci.slice(2, 4), tone: 'good' as const } : null;
   return (
     <div ref={top} className={cx(s.trainer, s.lesson)}>
       <Link to={info.back.to} className={s.leave}><ArrowLeft size={14} aria-hidden="true" />{info.back.label}</Link>

@@ -181,6 +181,22 @@ export default function Settings() {
               <output htmlFor="set-reviews" className={s.rangeVal}>{settings.reviewsPerSession}</output>
             </div>
           </div>
+
+          <div className={s.row}>
+            <div className={s.labelCol}>
+              <strong>Start every line from move 1</strong>
+              <span>Switch it off to begin reviews, weak spots and mistakes just before the move they ask for. New lines always start at move 1.</span>
+            </div>
+            <label className={s.toggle}>
+              <input
+                type="checkbox"
+                checked={settings.fromMoveOne}
+                onChange={(e) => updateSettings({ fromMoveOne: e.target.checked })}
+                aria-label="Start every line from move 1"
+              />
+              {settings.fromMoveOne ? 'On' : 'Off'}
+            </label>
+          </div>
         </div>
       </section>
 

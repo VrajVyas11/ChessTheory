@@ -29,6 +29,7 @@ export const ModelGames = page(() => import('@/pages/model/ModelGamesPage'));
 export const ModelGame = page(() => import('@/pages/model/ModelGame'));
 export const Puzzles = page(() => import('@/pages/puzzles/Puzzles'));
 export const Explore = page(() => import('@/pages/explore/Explore'));
+export const BoardPage = page(() => import('@/pages/board/BoardPage'));
 export const Lines = page(() => import('@/pages/lines/Lines'));
 export const MyRepertoire = page(() => import('@/pages/repertoire/Repertoire'));
 export const Test = page(() => import('@/pages/test/Test'));
@@ -38,11 +39,11 @@ export const Library = page(() => import('@/pages/library/Library'));
 export const Settings = page(() => import('@/pages/settings/Settings'));
 export const Privacy = page(() => import('@/pages/privacy/Privacy'));
 
-const ALL = [Games, Review, MistakePractice, Insights, Learn, ChapterPage, Practice, Train, Spar, Puzzles, Endgames, ModelGames, ModelGame, Explore, Lines, MyRepertoire, Test, Openings, OpeningPage, Library, Settings, Privacy];
+const ALL = [Games, Review, MistakePractice, Insights, Learn, ChapterPage, Practice, Train, Spar, Puzzles, Endgames, ModelGames, ModelGame, Explore, BoardPage, Lines, MyRepertoire, Test, Openings, OpeningPage, Library, Settings, Privacy];
 
 /** The page that belongs to an address, for the ones that the build draws. */
 export function loadPage(pathname: string): Promise<unknown> {
-  const page = { '/openings': Openings, '/practice': Practice, '/endgames': Endgames, '/model': ModelGames, '/puzzles': Puzzles, '/games': Games, '/explore': Explore }[pathname];
+  const page = { '/openings': Openings, '/practice': Practice, '/endgames': Endgames, '/model': ModelGames, '/puzzles': Puzzles, '/games': Games, '/explore': Explore, '/board': BoardPage }[pathname];
   if (page) return page.load();
   return pathname.startsWith('/openings/') ? OpeningPage.load() : Promise.resolve();
 }

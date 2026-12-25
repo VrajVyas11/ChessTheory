@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test';
 import { completeFirstLessonLine, lessonMovedOn, expectNoHorizontalOverflow, trackErrors } from './helpers';
 
-const ROUTES = ['/', '/learn', '/practice', '/train?mode=learn', '/train?mode=review', '/train?mode=punish', '/train?mode=weak', '/spar', '/puzzles', '/puzzles?daily=1', '/puzzles?opening=italian', '/endgames', '/model', '/explore', '/lines', '/repertoire', '/test', '/games', '/games/practice', '/insights', '/openings', '/openings/italian', '/library', '/settings'];
+const ROUTES = ['/', '/learn', '/practice', '/train?mode=learn', '/train?mode=review', '/train?mode=punish', '/train?mode=weak', '/spar', '/puzzles', '/puzzles?daily=1', '/puzzles?opening=italian', '/endgames', '/model', '/explore', '/board', '/lines', '/repertoire', '/test', '/games', '/games/practice', '/insights', '/openings', '/openings/italian', '/library', '/settings'];
 
 test.describe('Phone layout @phone', () => {
   test.beforeEach(async ({ page }, testInfo) => {

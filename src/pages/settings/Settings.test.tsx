@@ -73,7 +73,7 @@ describe('Settings', () => {
     await act(async () => {
       useStore.setState({
         settings: {
-          sound: true, openings: ['black-pirc-kid'], levels: {}, newPerSession: 3, reviewsPerSession: 12, engineSeconds: 30, reviewDepth: 'deep', coordinates: true, board: 'teal', coach: 'clara', speak: false, theme: 'paper', lastTheme: 'paper', themes: [],
+          sound: true, openings: ['black-pirc-kid'], levels: {}, newPerSession: 3, reviewsPerSession: 12, fromMoveOne: true, engineSeconds: 30, reviewDepth: 'deep', coordinates: true, board: 'teal', coach: 'clara', speak: false, theme: 'paper', lastTheme: 'paper', themes: [],
         },
       });
       await useStore.getState().hydrate();

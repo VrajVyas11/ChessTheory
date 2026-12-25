@@ -282,6 +282,11 @@ function teardownWorker(): void {
   activeJob = null;
 }
 
+/** Stops the board's engine while nobody asks it anything. The full one takes about 500 MB, and a review brings its own. */
+export function restEngine(): void {
+  if (worker && !activeJob && !oneOffQueue.length && !pickContinuousSub()) teardownWorker();
+}
+
 function handleCrash(message: string): void {
   const crashedJob = activeJob;
   teardownWorker();

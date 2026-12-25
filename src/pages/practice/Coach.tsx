@@ -11,7 +11,7 @@ import { MainAction } from './MainAction';
 import { relationTo } from './relation';
 import { lessonName } from './SessionLines';
 import type { Opinion } from './useOpinion';
-import { isRepeat, type Trainer } from './useTrainer';
+import { firstAsked, isRepeat, type Trainer } from './useTrainer';
 import { costsHint } from './useTryOut';
 import { unbroken } from './words';
 import s from './practice.module.css';
@@ -81,7 +81,7 @@ function viewOf(props: Props, coach: Who): View {
   };
 }
 
-const isFirst = (t: Trainer): boolean => t.at <= (t.run?.startAt ?? 0);
+const isFirst = (t: Trainer): boolean => !t.run || t.at <= firstAsked(t.run);
 /** Only a line with moves that are new is announced as one. */
 const opening = (t: Trainer): Moment => ({ situation: 'start', key: `${lineOf(t)} ${t.run!.line.id}` });
 
@@ -91,9 +91,9 @@ const lineOf = (t: Trainer): number => Math.max(0, t.queue?.indexOf(t.run!) ?? 0
 
 const other = (rep: Repertoire) => sideName(rep.color === 'white' ? 'black' : 'white');
 
-/** At the start of a line: what it has in common with the one before. */
+/** At the start of a line: what it has in common with the one before. In a lesson it stays until the new part begins. */
 function Relation({ rep, t }: Props) {
-  const text = t.at <= t.run!.startAt ? relationTo(rep, t.queue, t.run!) : null;
+  const text = t.at <= t.run!.startAt && (t.phase === 'guide' || !t.run!.guided) ? relationTo(rep, t.queue, t.run!) : null;
   return text ? <p className={s.relation}>{unbroken(text)}</p> : null;
 }
 
@@ -110,9 +110,10 @@ function replying(props: Props, coach: Who): View {
   if (isFirst(t)) return { tone: 'wait', title: `Watch ${other(rep)}'s move`, mood: 'calm', moment: t.phase === 'guide' ? opening(t) : undefined, below: t.run!.why ? undefined : <Relation {...props} /> };
   if (t.passing) return { tone: 'wait', title: 'On to the next one', mood: 'calm' };
   const title = `${other(rep)} is replying`;
-  if (!mine || isOurTurn(rep, mine)) return { tone: 'wait', title, mood: 'calm' };
-  if (t.phase === 'guide') return { tone: 'wait', title, mood: 'calm', words: <Why shown={showMove(coach, rep, mine, turnOf(t, mine))} /> };
-  return { tone: 'wait', title, mood: 'pleased', moment: { situation: 'right', key: `${lineOf(t)} ${mine.id}` }, words: <p>{phrase(coach, 'right', turnOf(t, mine), { move: moveLabel(mine) })}</p> };
+  const below = t.run!.why ? undefined : <Relation {...props} />;
+  if (!mine || isOurTurn(rep, mine)) return { tone: 'wait', title, mood: 'calm', below };
+  if (t.phase === 'guide') return { tone: 'wait', title, mood: 'calm', words: <Why shown={showMove(coach, rep, mine, turnOf(t, mine))} />, below };
+  return { tone: 'wait', title, mood: 'pleased', moment: { situation: 'right', key: `${lineOf(t)} ${mine.id}` }, words: <p>{phrase(coach, 'right', turnOf(t, mine), { move: moveLabel(mine) })}</p>, below };
 }
 
 function Why({ shown: { lines, points, reason } }: { shown: Shown }) {
@@ -163,7 +164,7 @@ function wrong({ t, opinion, onTry }: Props, coach: Who): View {
 const count = (n: number, one: string, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
 
 function seen({ rep, t, onPlan }: Props, coach: Who): View {
-  const mine = t.run!.line.decisions.filter((d) => t.run!.line.nodeIds.indexOf(d) + 1 >= t.run!.startAt).length;
+  const mine = t.run!.line.decisions.filter((d) => t.run!.line.nodeIds.indexOf(d) + 1 >= firstAsked(t.run!)).length;
   return {
     end: true, mood: 'calm',
     title: mine === 1 ? "You've seen the move" : `You've seen all ${mine} moves`,
