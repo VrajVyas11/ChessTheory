@@ -199,6 +199,10 @@ Built with React 19, TypeScript, Vite, Zustand and Dexie. [Stockfish 19](https:/
 
 Start with the [developer guide](docs/DEVELOPMENT.md) and [how the code is organised](ARCHITECTURE.md).
 
+## Author
+
+Built by [Vraj Vyas](https://vrajvyasportfolio.vercel.app), full stack software developer. See more projects on the [portfolio](https://vrajvyasportfolio.vercel.app) or connect on [LinkedIn](https://www.linkedin.com/in/vraj-vyas-983249297).
+
 ## Licences and thanks
 
 - **The opening content is not open source.** The lines, plans and explanations are not in this repository, see [CONTENT-LICENSE.md](CONTENT-LICENSE.md).
