@@ -29,7 +29,7 @@ export function winningPositions(e: Evidence): Found[] {
       id: 'winning-not-won', kind: 'weakness', area: 'endgame', title: 'Winning positions slip away',
       detail: `You had a winning position in ${count(reached.length, 'game')} and did not win ${missed.length} of them. Those ended in ${resultsOf(missed.map((m) => m.f))}.`,
       advice: 'When you are clearly ahead, trade pieces, keep your king safe and look first at what your opponent wants. You no longer need brilliant moves.',
-      count: missed.length, total: reached.length, examples: examplesOf(spots), action: showGame(spots[0]!), cost: missed.length * 0.6,
+      count: missed.length, total: reached.length, tally: `${missed.length} of ${count(reached.length, 'winning position')} not won`, examples: examplesOf(spots), action: showGame(spots[0]!), cost: missed.length * 0.6,
     }];
   }
   if (reached.length < 6 || share > 0.12) return [];
@@ -105,7 +105,7 @@ export function opponents(e: Evidence): Found[] {
       advice: bad
         ? id === 'stronger' ? 'Play your normal openings and plans. A higher rating is no reason to hold back or to gamble.' : 'Play these games as seriously as the others: keep your pieces protected and let the opponent make the first mistake.'
         : id === 'stronger' ? 'Look for more of these games. They teach you the most and you can take points in them.' : 'Your basics are sound. Playing stronger opponents would teach you more.',
-      count: wanted.length, total: list.length, examples: examplesOf(spots), action: bad && spots[0] ? showGame(spots[0]) : null, cost: (Math.abs(gap) / 100) * list.length,
+      count: wanted.length, total: list.length, tally: bad ? `${wanted.length} of ${count(list.length, 'game')} not won` : undefined, examples: examplesOf(spots), action: bad && spots[0] ? showGame(spots[0]) : null, cost: (Math.abs(gap) / 100) * list.length,
     }];
   });
 }

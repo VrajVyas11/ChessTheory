@@ -27,6 +27,8 @@ export function readPgnGames(text: string): { games: PgnChoice[]; problems: stri
     const h = game.headers;
     return [{ white: known(h.White) ?? 'White', black: known(h.Black) ?? 'Black', result: game.result, date: known(h.Date) ?? '', moves: Math.ceil(line.length / 2), from: (color) => toGame(game, line, clocks, color) }];
   });
+  // Any text at all, not a game with something wrong in it.
+  if (games.every((g) => !g.root.length && !Object.keys(g.headers).length)) return { games: [], problems: ['No game was found in this text. Paste a PGN with its moves, or a link to a game on lichess.org.'] };
   if (!found.length && !notes.length) notes.push('There are no moves in this text. Paste the whole PGN, with the move list.');
   return { games: found, problems: [...new Set(notes)] };
 }

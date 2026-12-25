@@ -2,12 +2,14 @@ import { Eye, EyeOff } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router';
 import { Board } from '@/board';
+import { CoachPicker, ReadAloud } from '@/coaches';
 import { setPersonalToken } from '@/analysis';
 import type { Repertoire } from '@/domain/types';
 import { sideName, useActive, useStore, type Settings as AppSettings } from '@/store';
 import { Button, Dialog, IconButton, inputClass, Segmented } from '@/ui';
 import { choose, useAllowed } from '@/visits';
 import { Engine } from './Engine';
+import { InstallApp } from './InstallApp';
 import { Themes } from './Themes';
 import s from './settings.module.css';
 
@@ -132,6 +134,13 @@ export default function Settings() {
         </div>
       </section>
 
+      <section className={s.section} aria-labelledby="set-coach-heading">
+        <h2 id="set-coach-heading">Coach</h2>
+        <p className={s.about}>Choose who explains things in lessons, practice and game review. The facts stay the same, each coach puts them differently. The first four are made up, the other four come from old myths.</p>
+        <CoachPicker />
+        <ReadAloud />
+      </section>
+
       <section className={s.section} aria-labelledby="set-practice-heading">
         <h2 id="set-practice-heading">Practice</h2>
         <div className={s.rows}>
@@ -176,6 +185,8 @@ export default function Settings() {
       </section>
 
       <Engine />
+
+      <InstallApp />
 
       <section className={s.section} aria-labelledby="set-lichess-heading">
         <h2 id="set-lichess-heading">Lichess opening data</h2>
@@ -226,7 +237,7 @@ export default function Settings() {
           <div className={s.row}>
             <div className={s.labelCol}>
               <strong>Count my visits</strong>
-              <span>Google Analytics shows us how people find the app. Your games and progress are never sent. <Link to="/privacy">Read more</Link></span>
+              <span>Google and Vercel Analytics show us how people find the app. Your games and progress are never sent. <Link to="/privacy">Read more</Link></span>
             </div>
             <label className={s.toggle}>
               <input type="checkbox" checked={counted} onChange={(e) => choose(e.target.checked)} aria-label="Count my visits" />
@@ -275,11 +286,15 @@ export default function Settings() {
           </li>
           <li>
             <strong>Lichess</strong>
-            <span>Opening statistics and game explorer</span>
+            <span>Opening statistics, game explorer, puzzles and endgame tables</span>
           </li>
           <li>
             <strong>Colin M.L. Burnett</strong>
             <span>Chess piece set</span>
+          </li>
+          <li>
+            <strong>Kokoro and Qwen3-TTS</strong>
+            <span>Made the voices of the coaches, <a href="https://www.apache.org/licenses/LICENSE-2.0" target="_blank" rel="noreferrer">Apache 2.0</a></span>
           </li>
         </ul>
       </section>

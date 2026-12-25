@@ -7,6 +7,8 @@
 .coach h2 { font-size: 1.26rem; }
 .coach [role=status] { display: grid; gap: 9px; }
 .coach button { justify-self: start; }
+.actions { display: flex; flex-wrap: wrap; gap: 9px; }
+.left { display: block; margin-top: 7px; }
 
 @media (max-width: 860px) {
   .page { gap: 16px 44px; grid-template-columns: minmax(0, 600px); }
@@ -15,4 +17,6 @@
   .coach h2 { font-size: 1.4rem; }
   .coach [role=status] { gap: 10px; }
   .head h1 { font-size: 1.15rem; }
+  .actions { gap: 10px; }
+  .left { margin-top: 8px; }
 }

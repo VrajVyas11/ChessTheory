@@ -36,7 +36,7 @@
 .hero > div { display: grid; justify-items: start; gap: 11px; }
 .hero h1 { font-size: 1.9rem; }
 .hero .moves { font-size: 0.95rem; }
-.hero button { margin-top: 7px; }
+.actions { display: flex; flex-wrap: wrap; align-items: center; gap: 9px; margin-top: 7px; }
 .back { display: inline-flex; align-items: center; gap: 5px; color: var(--text-2); font-size: 0.84rem; text-decoration: none; }
 .back:hover { color: var(--text-0); text-decoration: underline; }
 .lead { color: var(--text-1); }

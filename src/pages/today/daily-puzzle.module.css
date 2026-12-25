@@ -1,0 +1,21 @@
+.card { display: grid; grid-template-columns: 97px minmax(0, 1fr); align-items: center; gap: 18px; padding: clamp(14px, 1.6vw, 22px); background: var(--surf-0); border-radius: var(--r-lg); box-shadow: var(--shadow-card); color: var(--text-0); text-decoration: none; }
+.card:hover { background: var(--surf-2); }
+/* Keeps its size while it is empty, so nothing moves when the puzzle comes in. */
+.board { aspect-ratio: 1; overflow: hidden; border-radius: var(--r-sm); background: var(--surf-2); line-height: 0; }
+.text { display: grid; gap: 5px; }
+.text strong { font-size: 1.03rem; font-weight: 600; }
+.state { display: flex; align-items: center; gap: 7px; color: var(--text-1); font-size: 0.86rem; }
+.state[data-result='solved'] { color: var(--state-success); }
+.state[data-result='failed'] { color: var(--state-danger); }
+.state i { flex: none; width: 13px; height: 13px; border-radius: 50%; border: 1.5px solid var(--border-strong); background: var(--side-white); }
+.state i[data-side='black'] { background: var(--side-black); border-color: var(--text-0); }
+.text small { color: var(--text-2); font-size: 0.79rem; font-variant-numeric: tabular-nums; }
+
+@media (max-width: 860px) {
+  .card { grid-template-columns: 104px minmax(0, 1fr); gap: 16px; padding: clamp(16px, 1.6vw, 24px); }
+  .text { gap: 6px; }
+  .text strong { font-size: 1.15rem; }
+  .state { gap: 8px; font-size: 0.95rem; }
+  .state i { width: 14px; height: 14px; }
+  .text small { font-size: 0.88rem; }
+}

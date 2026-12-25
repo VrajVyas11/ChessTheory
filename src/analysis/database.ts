@@ -17,7 +17,10 @@ export interface DbResult {
   opening?: { eco: string; name: string };
 }
 
-export type DbSource = 'masters' | 'club' | 'strong';
+/** The rating groups of Lichess, by the rating each one starts at. The same list is in api/explorer.ts. */
+export const RATING_BANDS = [0, 1000, 1200, 1400, 1600, 1800, 2000, 2200, 2500] as const;
+export type RatingBand = (typeof RATING_BANDS)[number];
+export type DbSource = 'masters' | 'club' | 'strong' | `r${RatingBand}`;
 
 export type DbErrorKind = 'offline' | 'auth' | 'rate-limit' | 'network';
 
@@ -139,8 +142,9 @@ function buildRequest(fen: string, source: DbSource): { url: string; headers?: R
   const token = readStoredToken();
   // The site's own function, api/explorer.ts. Move counters don't matter, and without them more positions are already cached.
   if (!token) return { url: `/api/explorer?source=${source}&fen=${encodeURIComponent(positionKey(fen))}` };
+  const ratings = source === 'club' ? '1200,1400,1600,1800' : source === 'strong' ? '2200,2500' : source.slice(1);
   const query = source === 'masters' ? 'masters?topGames=0'
-    : `lichess?variant=standard&speeds=blitz,rapid,classical&ratings=${source === 'club' ? '1200,1400,1600,1800' : '2200,2500'}&recentGames=0&topGames=0`;
+    : `lichess?variant=standard&speeds=blitz,rapid,classical&ratings=${ratings}&recentGames=0&topGames=0`;
   return { url: `https://explorer.lichess.ovh/${query}&fen=${encodeURIComponent(fen)}`, headers: { Authorization: `Bearer ${token}` } };
 }
 

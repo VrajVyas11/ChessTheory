@@ -1,6 +1,7 @@
 import { childrenOf, isOurTurn, subtreeIds } from '@/domain/tree';
 import type { Line, RepNode, Repertoire } from '@/domain/types';
-import { isDue, nodeCardKey, type Cards } from './srs';
+import { reach } from './ready';
+import { isDue, nodeCardKey, type Cards, type StudyCard } from './srs';
 
 /**
  * A run is one pass through a line. Moves before `startAt` are played automatically;
@@ -13,6 +14,10 @@ export interface Run {
   graded: Set<string>;
   /** Show and explain each move before asking for it. */
   guided: boolean;
+  /** Why these moves are asked, for the learner to read. */
+  why?: ReadonlyMap<string, string>;
+  /** Some of these moves have never been asked or taught before. */
+  fresh?: boolean;
 }
 
 const key = (rep: Repertoire, id: string) => nodeCardKey(rep, rep.nodes[id]!);
@@ -42,17 +47,45 @@ export function lessonRuns(rep: Repertoire, lines: Line[], cards: Cards, limit: 
   return runs;
 }
 
-/** Fewest passes that cover every due position: take the line with the most due ones each time. */
-export function reviewRuns(rep: Repertoire, lines: Line[], cards: Cards, limit: number, now = Date.now()): Run[] {
-  return coverRuns(rep, lines, limit, (d) => isDue(cards[key(rep, d)], now));
+/** Stops after the last answer that is asked for: the rest of the line would only be repetition. */
+export function shortened(run: Run): Run {
+  const { line } = run;
+  const end = Math.max(...[...run.graded].map((d) => line.nodeIds.indexOf(d))) + 2;
+  const nodeIds = line.nodeIds.slice(0, end);
+  const inside = new Set(nodeIds.slice(0, -1));
+  // White's first move is asked at the start position, which is not in the line itself.
+  const start = line.decisions.find((d) => !line.nodeIds.includes(d));
+  return { ...run, line: { ...line, nodeIds, sans: line.sans.slice(0, end), decisions: line.decisions.filter((d) => inside.has(d) || d === start) } };
 }
 
-/** Positions answered wrong most often. */
-export function weakRuns(rep: Repertoire, lines: Line[], cards: Cards, limit: number): Run[] {
-  return coverRuns(rep, lines, limit, (d) => {
-    const c = cards[key(rep, d)];
-    return !!c && c.wrong > 0 && (c.stability < 21 || c.wrong / (c.right + c.wrong) > 0.3);
-  });
+/** Fewest passes that cover every due position: take the line with the most due ones each time. They are played in tree order, so similar lines follow each other. */
+export const reviewRuns = (rep: Repertoire, lines: Line[], cards: Cards, limit: number, now = Date.now()): Run[] =>
+  planReview(rep, lines, cards, limit, now).runs;
+
+/** `limit` counts moves. More than this many sessions of due moves is too much to catch up on without choosing. */
+const BEHIND = 2;
+
+/** `due` counts all due positions. When `behind`, the session has the ones that come up most in real games, those first, and the rest stay due. */
+export function planReview(rep: Repertoire, lines: Line[], cards: Cards, limit: number, now = Date.now()): { runs: Run[]; due: number; behind: boolean } {
+  const wanted = (d: string) => isDue(cards[key(rep, d)], now);
+  const usual = coverRuns(rep, lines, limit, wanted);
+  const fits = usual.runs.reduce((n, r) => n + r.graded.size, 0);
+  if (usual.wanted <= fits * BEHIND) return { runs: usual.runs, due: usual.wanted, behind: false };
+  const often = reach(rep);
+  return { runs: coverRuns(rep, lines, limit, wanted, (k) => often.get(k) ?? 0).runs, due: usual.wanted, behind: true };
+}
+
+/** Went wrong before, and isn't known for certain since. */
+export const isMissed = (c: StudyCard | undefined): boolean => !!c && c.wrong > 0 && (c.stability < 21 || c.wrong / (c.right + c.wrong) > 0.3);
+
+/** Only the moves that went wrong, whenever that was. */
+export function missedRuns(rep: Repertoire, lines: Line[], cards: Cards, limit: number): Run[] {
+  return planMissed(rep, lines, cards, limit).runs;
+}
+/** `missed` counts all of them, also those that don't fit in this session. */
+export function planMissed(rep: Repertoire, lines: Line[], cards: Cards, limit: number): { runs: Run[]; missed: number } {
+  const { runs, wanted } = coverRuns(rep, lines, limit, (d) => isMissed(cards[key(rep, d)]));
+  return { runs, missed: wanted };
 }
 
 /** Test a whole line from its first real decision, whatever its schedule says. */
@@ -62,8 +95,8 @@ export function lineRun(rep: Repertoire, line: Line, guided: boolean, cards: Car
   return { line, startAt: 0, graded: new Set(line.decisions), guided };
 }
 
-/** Lines in which the opponent makes a known mistake, starting just before it. */
-export function punishRuns(rep: Repertoire, lines: Line[], limit: number, random = Math.random): Run[] {
+/** Lines in which the opponent makes a known mistake, starting just before it. Those not asked for the longest time come first. */
+export function punishRuns(rep: Repertoire, lines: Line[], limit: number, random = Math.random, cards: Cards = {}): Run[] {
   const runs: Run[] = [];
   const seen = new Set<string>();
   for (const line of lines) {
@@ -76,10 +109,12 @@ export function punishRuns(rep: Repertoire, lines: Line[], limit: number, random
     const from = line.nodeIds.indexOf(slip);
     runs.push({ line, startAt: from + 1, graded: new Set(line.decisions.filter((d) => line.nodeIds.indexOf(d) >= from)), guided: false });
   }
-  return shuffle(runs, random).slice(0, limit);
+  const asked = (r: Run) => cards[key(rep, r.line.nodeIds[r.startAt - 1]!)]?.lastReview ?? 0;
+  return shuffle(runs, random).sort((a, b) => asked(a) - asked(b)).slice(0, limit);
 }
 
-function coverRuns(rep: Repertoire, lines: Line[], limit: number, wanted: (decision: string) => boolean): Run[] {
+/** `limit` is the most moves to ask for. `weight` says how much a position matters. The lines that matter most then come first, instead of tree order. */
+export function coverRuns(rep: Repertoire, lines: Line[], limit: number, wanted: (decision: string) => boolean, weight?: (position: string) => number): { runs: Run[]; wanted: number } {
   const keys = new Map<string, string>();
   const position = (id: string) => {
     let k = keys.get(id);
@@ -88,31 +123,40 @@ function coverRuns(rep: Repertoire, lines: Line[], limit: number, wanted: (decis
   };
   const wantedByPosition = new Map<string, boolean>();
   const left = new Set<string>();
-  const want = lines.map((line) => line.decisions.filter((d) => {
-    const k = position(d);
-    if (!wantedByPosition.has(k)) wantedByPosition.set(k, wanted(d));
-    return wantedByPosition.get(k);
-  }));
-  want.flat().forEach((d) => left.add(position(d)));
-  const runs: Run[] = [];
-  while (left.size && runs.length < limit) {
+  const want = lines.map((line) => {
+    const seen = new Set<string>();
+    return line.decisions.filter((d) => {
+      const k = position(d);
+      if (!wantedByPosition.has(k)) wantedByPosition.set(k, wanted(d));
+      if (!wantedByPosition.get(k) || seen.has(k)) return false;
+      seen.add(k);
+      left.add(k);
+      return true;
+    });
+  });
+  const total = left.size;
+  // A position nobody is known to reach still counts for a little, so that it gets its turn.
+  const worth = (d: string) => (weight ? weight(position(d)) + 1e-9 : 1);
+  const runs: { at: number; run: Run }[] = [];
+  let room = limit;
+  while (left.size && room > 0) {
     let best = -1;
-    let bestHits: string[] = [];
+    let most = 0;
     want.forEach((ds, i) => {
-      const seen = new Set<string>();
-      const hits = ds.filter((d) => {
-        const k = position(d);
-        if (!left.has(k) || seen.has(k)) return false;
-        seen.add(k);
-        return true;
-      });
-      if (hits.length > bestHits.length) [best, bestHits] = [i, hits];
+      let sum = 0;
+      for (const d of ds) if (left.has(position(d))) sum += worth(d);
+      if (sum > most) [best, most] = [i, sum];
     });
     if (best < 0) break;
-    bestHits.forEach((d) => left.delete(position(d)));
-    runs.push(toRun(lines[best]!, bestHits, false));
+    const hits = want[best]!.filter((d) => left.has(position(d)));
+    hits.forEach((d) => left.delete(position(d)));
+    // The last line may have more than there is room for. It stops there then.
+    const run = toRun(lines[best]!, hits.slice(0, room), false);
+    runs.push({ at: best, run: hits.length > room ? shortened(run) : run });
+    room -= hits.length;
   }
-  return runs;
+  if (!weight) runs.sort((a, b) => a.at - b.at);
+  return { runs: runs.map((r) => r.run), wanted: total };
 }
 
 /** Picks the opponent's reply the way real opponents do, by how often each move is played. */

@@ -44,6 +44,10 @@
 
 /* Choosing games to review */
 .filters { flex: 1 1 100%; }
+/* Seven filters and the button that clears them fit in one row. */
+.search .filters { gap: 7px; }
+.search .filters > div { min-width: 0; }
+.search .filters > div > button { padding-inline: 12px; gap: 7px; }
 .batch, .pickBar { padding: 11px; border-radius: var(--r); background: var(--surf-2); }
 .batch > div { justify-content: flex-end; }
 .batch > div > :first-child { margin-right: auto; }
@@ -70,6 +74,8 @@
   .page { gap: 24px; }
   .head, .accountRow, .inline, .filters, .account, .search { gap: 12px; }
   .filters > div { min-width: 150px; }
+  .search .filters { gap: 12px; }
+  .search .filters > div > button { padding-inline: 18px 14px; gap: 12px; }
   .photo { height: clamp(350px, 60dvh, 560px); }
   .form { gap: 18px; max-width: 450px; }
   .form :is(h1, h2) { font-size: 1.55rem; }
@@ -116,5 +122,6 @@
   .accountRow { padding: 14px 16px; }
   .search .filters { width: 100%; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
   .search .filters > div { min-width: 0; }
+  .search .filters > div > button { padding-inline: 14px 11px; gap: 8px; }
   .search > label { flex-basis: 100%; }
 }

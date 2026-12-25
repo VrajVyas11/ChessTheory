@@ -13,6 +13,8 @@ export interface Puzzle {
   color: Color;
   /** It arose from an opening of the shipped repertoire. */
   ours: boolean;
+  /** The shipped openings its game went through. Only the opening puzzles have this. */
+  openings?: string[];
 }
 
 export type Outcome = 'solved' | 'failed';
@@ -26,8 +28,10 @@ export interface PuzzleProgress {
   done: Record<string, Outcome>;
   /** Most puzzles solved in one Rush. */
   bestRush: number;
+  /** How the first try at each day's puzzle went, by day (2026-01-31). */
+  daily: Record<string, Outcome>;
 }
-export const NEW_PROGRESS: PuzzleProgress = { rating: 1200, tries: 0, streak: 0, bestStreak: 0, done: {}, bestRush: 0 };
+export const NEW_PROGRESS: PuzzleProgress = { rating: 1200, tries: 0, streak: 0, bestStreak: 0, done: {}, bestRush: 0, daily: {} };
 
 export type Difficulty = 'match' | 'easy' | 'medium' | 'hard';
 export interface PuzzleFilter { theme: string; difficulty: Difficulty }

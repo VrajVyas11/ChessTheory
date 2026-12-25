@@ -2,11 +2,11 @@ import { ArrowRight } from 'lucide-react';
 import { useEffect, useMemo } from 'react';
 import { Link } from 'react-router';
 import { Photo, type PhotoName } from '@/art';
-import { LevelPicker, LineMoves, lineNames, LineThumb, PositionThumb, ProgressRing, shortChapter } from '@/shared';
+import { LineMoves, lineNames, LineThumb, PositionThumb, ProgressRing, shortChapter } from '@/shared';
 import { getLines, useActive, useLevel, useStore } from '@/store';
 import { ButtonLink, cx, Empty } from '@/ui';
 import { courseProgress, type ChapterProgress } from './course';
-import { LearnTabs } from './LearnTabs';
+import { Readiness } from './Readiness';
 import s from './learn.module.css';
 
 const PHOTOS: Record<string, PhotoName> = { pirc: 'pirc', kid: 'kings-indian', flank: 'flank' };
@@ -47,31 +47,29 @@ export default function Learn() {
 
   return (
     <div className={s.page}>
-      <header className={s.head}>
-        <h1>Learn</h1>
-        <LearnTabs />
-        <LevelPicker rep={rep} counts />
-      </header>
-      {here?.next ? (
-        <section className={s.here} aria-label="You are here">
-          <LineThumb rep={rep} line={here.next} eager className={s.hereBoard} />
-          <div>
-            <p className={s.sub}>{here.learned ? `You have learned ${here.learned} of ${here.lines.length} lines in this chapter. Next:` : `Chapter ${here.number}. Your next line:`}</p>
-            <h2>{names.get(here.next.id)!.full}</h2>
-            <p className={s.hereMoves}><LineMoves rep={rep} line={here.next} name={names.get(here.next.id)!} whole /></p>
-            <ButtonLink to={`/train?mode=learn&chapter=${here.chapter.id}`} variant="primary" size="lg">Learn this line<ArrowRight size={16} aria-hidden="true" /></ButtonLink>
-          </div>
-          <div className={s.herePhoto}><Photo name="learn" eager /></div>
-        </section>
-      ) : (
-        <section className={s.here}>
-          <div>
-            <h2>You have learned every line at this level</h2>
-            <p className={s.sub}>Keep them fresh with reviews, or choose a higher level for more.</p>
-            <ButtonLink to="/practice" variant="primary" size="lg">Go to Practice<ArrowRight size={16} aria-hidden="true" /></ButtonLink>
-          </div>
-        </section>
-      )}
+      <div className={s.start}>
+        {here?.next ? (
+          <section className={s.here} aria-label="You are here">
+            <LineThumb rep={rep} line={here.next} eager className={s.hereBoard} />
+            <div>
+              <p className={s.sub}>{here.learned ? `You have learned ${here.learned} of ${here.lines.length} lines in this chapter. Next:` : `Chapter ${here.number}. Your next line:`}</p>
+              <h2>{names.get(here.next.id)!.full}</h2>
+              <p className={s.hereMoves}><LineMoves rep={rep} line={here.next} name={names.get(here.next.id)!} whole /></p>
+              <ButtonLink to={`/train?mode=learn&chapter=${here.chapter.id}`} variant="primary" size="lg">Learn this line<ArrowRight size={16} aria-hidden="true" /></ButtonLink>
+            </div>
+            <div className={s.herePhoto}><Photo name="learn" eager /></div>
+          </section>
+        ) : (
+          <section className={s.here}>
+            <div>
+              <h2>You have learned every line at this level</h2>
+              <p className={s.sub}>Keep them fresh with reviews, or choose a higher level for more.</p>
+              <ButtonLink to="/practice" variant="primary" size="lg">Go to Practice<ArrowRight size={16} aria-hidden="true" /></ButtonLink>
+            </div>
+          </section>
+        )}
+        <Readiness rep={rep} level={level} lines={lines} next={here?.next} />
+      </div>
       {openings.map(({ opening: o, chapters, lines: total, learned }, i) => (
         <section key={o.id} id={o.id || 'own'} className={s.opening}>
           <div className={s.openingHead}>

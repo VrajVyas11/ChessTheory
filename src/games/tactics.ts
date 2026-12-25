@@ -1,4 +1,4 @@
-import { Chess, type Color as Side, type PieceSymbol, type Square } from 'chess.js';
+import { Chess, type Color as Side, type Move, type PieceSymbol, type Square } from 'chess.js';
 import { play, type Played } from '@/domain/chess';
 
 /** Plain facts about pieces and captures, read off the board with the rules engine. No opinions. */
@@ -17,9 +17,22 @@ export function material(fen: string, side: Side): number {
   return sum;
 }
 
+/**
+ * The legal captures of the side to move, on one square or on all. Writing out a move is what costs time in the rules
+ * engine, so only the pieces that attack something are asked.
+ */
+export function capturesIn(fen: string, target?: string): Move[] {
+  const chess = new Chess(fen);
+  const side = chess.turn();
+  const passing = fen.split(' ')[3]!;
+  const wanted = target ? [target] : [...chess.board().flat().flatMap((p) => (p && p.color !== side ? [p.square as string] : [])), ...(passing === '-' ? [] : [passing])];
+  const from = new Set(wanted.flatMap((square) => chess.attackers(square as Square, side)));
+  return [...from].flatMap((square) => chess.moves({ square, verbose: true })).filter((m) => m.captured && (!target || m.to === target));
+}
+
 /** What the side to move wins by taking on this square, when both sides stop as soon as it stops paying. */
 export function exchangeOn(fen: string, target: string): number {
-  const takes = new Chess(fen).moves({ verbose: true }).filter((m) => m.to === target && m.captured);
+  const takes = capturesIn(fen, target);
   if (!takes.length) return 0;
   const m = takes.reduce((a, b) => (VALUE[b.piece] < VALUE[a.piece] ? b : a));
   return Math.max(0, VALUE[m.captured!] + promoted(m.promotion) - exchangeOn(m.after, target));
@@ -32,7 +45,7 @@ export const gainOf = (p: Played): number =>
 
 /** The most the side to move can win with one capture. */
 export function bestCapture(fen: string): number {
-  return Math.max(0, ...new Chess(fen).moves({ verbose: true }).filter((m) => m.captured).map((m) => gainOf({ san: m.san, uci: m.lan, fen: m.after, move: m })));
+  return Math.max(0, ...capturesIn(fen).map((m) => gainOf({ san: m.san, uci: m.lan, fen: m.after, move: m })));
 }
 
 const LOOK_AHEAD = 8;
@@ -46,6 +59,11 @@ export function quietLine(fen: string, line: readonly string[]): Played[] {
     out.push(p);
     at = p.fen;
   }
+  return quietPart(out);
+}
+/** The line without the moves at its end that leave an exchange hanging. */
+export function quietPart(line: readonly Played[]): Played[] {
+  const out = [...line];
   while (out.length && exchangeOn(out.at(-1)!.fen, out.at(-1)!.move.to) > 0) out.pop();
   return out;
 }

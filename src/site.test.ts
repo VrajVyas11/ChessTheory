@@ -17,7 +17,7 @@ describe('the title and description of each page', () => {
   });
 
   it('offers search engines the pages that help somebody new, and nothing that shows the visitor’s own work', () => {
-    expect(pages.filter((p) => p.listed && !p.path.startsWith('/openings/')).map((p) => p.path)).toEqual(['/', '/openings', '/practice', '/puzzles', '/games', '/explore']);
+    expect(pages.filter((p) => p.listed && !p.path.startsWith('/openings/')).map((p) => p.path)).toEqual(['/', '/openings', '/practice', '/puzzles', '/games', '/explore', '/endgames', '/model']);
     for (const path of ['/learn/italian-giuoco', '/games/abc', '/openings/no-such-opening', '/nothing']) expect(headOf(path).listed, path).toBe(false);
   });
 

@@ -262,6 +262,39 @@ describe('analyseOnce and engineMove', () => {
     unsubscribeEngine('sub1');
   });
 
+  it('stops at a depth, and changing the limit keeps what was found', () => {
+    const states: EngineState[] = [];
+    const ask = (opts: { depth?: number; seconds?: number }) => subscribeEngine('sub1', START_FEN, { enabled: true, multipv: 1, ...opts }, (s) => states.push(s));
+    ask({ depth: 18 });
+    const w = FakeWorker.instances[0]!;
+    w.handshake();
+    const searches = () => w.sent.filter((c) => c.startsWith('go '));
+    expect(searches()).toEqual(['go depth 18']);
+    w.emit('info depth 18 score cp 30 pv e2e4');
+    w.emit('bestmove e2e4');
+    expect(states.at(-1)).toMatchObject({ status: 'done', depth: 18 });
+
+    // Deeper: goes on at once, and the first shallow answers don't replace the deep one.
+    ask({ depth: 22 });
+    expect(searches()).toEqual(['go depth 18', 'go depth 22']);
+    expect(states.at(-1)).toMatchObject({ status: 'thinking', depth: 18, lines: [{ cp: 30 }] });
+    w.emit('info depth 3 score cp 99 pv d2d4');
+    w.emit('info depth 20 score cp 25 pv e2e4');
+    ask({ depth: 22 });
+    expect(states.every((s) => s.lines.every((l) => l.cp !== 99))).toBe(true);
+
+    // Less than what is there already: done without another search.
+    ask({ depth: 18 });
+    expect(states.at(-1)).toMatchObject({ status: 'done', depth: 20, lines: [{ cp: 25 }] });
+    expect(w.sent.at(-1)).toBe('stop');
+    w.emit('bestmove e2e4');
+    expect(searches()).toHaveLength(2);
+
+    ask({ seconds: 30 });
+    expect(searches().at(-1)).toBe('go movetime 30000');
+    unsubscribeEngine('sub1');
+  });
+
   it('recovers from worker crash and restarts on retry', async () => {
     const states: EngineState[] = [];
     subscribeEngine('sub1', START_FEN, { enabled: true, multipv: 1 }, (s) => states.push(s));

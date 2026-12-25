@@ -72,6 +72,16 @@ describe('spar lifecycle', () => {
     expect(mocks.grade.mock.calls[0]![2]).toBe('again');
     expect(screen.getByText('0 of 1 correct')).toBeInTheDocument();
   });
+  it('keeps a wrong move when the learner starts over right after it', async () => {
+    setup();
+    await tick();
+    fireEvent.click(screen.getByText('Wrong'));
+    expect(mocks.grade.mock.calls.map((c) => c[2])).toEqual(['again']);
+    fireEvent.click(screen.getByText('Restart'));
+    await tick();
+    fireEvent.click(screen.getByText('Correct'));
+    expect(mocks.grade.mock.calls.map((c) => c[2])).toEqual(['again', 'good']);
+  });
   it('ignores a late engine reply after leaving the page', async () => {
     let resolve!: (move: string) => void;
     mocks.engineMove.mockImplementation(() => new Promise<string>((r) => { resolve = r; }));

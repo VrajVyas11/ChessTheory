@@ -43,6 +43,7 @@ const choices = {
   color: { label: 'Both sides', items: [['white','White'], ['black','Black']] },
   speed: { label: 'All speeds', items: [['bullet','Bullet'], ['blitz','Blitz'], ['rapid','Rapid'], ['classical','Classical'], ['daily','Daily']] },
   days: { label: 'All time', items: [['7','Last 7 days'], ['30','Last 30 days'], ['90','Last 90 days'], ['365','Last year']] },
+  rated: { label: 'Rated or not', items: [['yes','Rated'], ['no','Not rated']] },
 } as const;
 
 /** Only for the list of games. Insights compares results itself. */
@@ -53,12 +54,26 @@ const more = {
 const sorts = [['', 'Newest first'], ['oldest', 'Oldest first'], ['rating', 'Strongest opponent'], ['accuracy', 'Lowest accuracy'], ['longest', 'Longest games']] as const;
 export type Sort = typeof sorts[number][0];
 
+const readChoice = (params: URLSearchParams, key: keyof GameFilter): string | null => choices[key].items.map(([v]) => v as string).find(v => v === params.get(key)) ?? null;
+export function readFilter(params: URLSearchParams): GameFilter {
+  const read = (key: keyof GameFilter) => readChoice(params, key);
+  const rated = read('rated');
+  return { site: read('site'), color: read('color'), speed: read('speed'), days: Number(read('days')) || null, rated: rated && rated === 'yes' } as GameFilter;
+}
+/** An address inside the app with the filters that are set now. */
+export function keepFilter(to: string, params: URLSearchParams): string {
+  const [path, own] = to.split('?') as [string, string?];
+  const next = new URLSearchParams(own);
+  for (const key of Object.keys(choices) as (keyof GameFilter)[]) {
+    const value = readChoice(params, key);
+    if (value) next.set(key, value);
+  }
+  return next.size ? `${path}?${next}` : path;
+}
+
 export function useFilters(list = false) {
   const [params, change] = useSearchParams();
-  const filter = useMemo(() => {
-    const read = <K extends keyof GameFilter,>(key: K) => choices[key].items.find(([v]) => v === params.get(key))?.[0] ?? null;
-    return { site: read('site'), color: read('color'), speed: read('speed'), days: Number(read('days')) || null } as GameFilter;
-  }, [params]);
+  const filter = useMemo(() => readFilter(params), [params]);
   const result = more.result.items.find(([v]) => v === params.get('result'))?.[0] ?? null;
   const reviewed = more.reviewed.items.find(([v]) => v === params.get('reviewed'))?.[0] ?? null;
   const sort: Sort = sorts.find(([v]) => v === params.get('sort'))?.[0] ?? '';
@@ -67,10 +82,10 @@ export function useFilters(list = false) {
     if (value) next.set(key, value); else next.delete(key);
     change(next, { replace: true });
   };
-  const now: Record<string, string | number | null> = { ...filter, result, reviewed };
+  const now: Record<string, string | null> = { ...Object.fromEntries((Object.keys(choices) as (keyof GameFilter)[]).map(key => [key, readChoice(params, key)])), result, reviewed };
   const shown = Object.entries(list ? { ...choices, ...more } : choices);
   const fields = shown.map(([key, choice]) => (
-    <Select<string> key={key} label={choice.label} value={String(now[key] ?? '')}
+    <Select<string> key={key} label={choice.label} value={now[key] ?? ''}
       options={[{ value: '', label: choice.label }, ...choice.items.map(([value, label]) => ({ value, label }))]}
       onChange={value => put(key, value)} />
   ));

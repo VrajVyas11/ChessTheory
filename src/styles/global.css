@@ -6,9 +6,12 @@
 html, body, #root { height: 100%; }
 /* These pages in the files are for newcomers. Everyone else waits a moment for their own. */
 [data-returning] #root[data-drawn]:not([data-drawn^='/openings']) { visibility: hidden; }
+.intro { display: grid; gap: 12px; max-width: 62ch; }
+.intro p { color: var(--text-2); }
 body {
   margin: 0;
-  background: var(--bg-base) fixed;
+  /* The plain colour is for the strip of the scrollbar, which the shaded one leaves white. */
+  background: var(--bg-base) fixed color-mix(in oklab, var(--bg-base-start), var(--bg-base-end));
   color: var(--text-0);
   font: 400 13.5px/1.5 var(--font-body);
   font-variant-numeric: tabular-nums;
@@ -29,7 +32,8 @@ a { color: var(--secondary-text); text-underline-offset: 3px; }
   *, *::before, *::after { animation-duration: 1ms !important; transition-duration: 1ms !important; }
 }
 
-html { scroll-padding-block: calc(var(--bar) + 13px) 22px; }
+/* Room for the scrollbar is always kept, or everything would move sideways between long and short pages. */
+html { scroll-padding-block: calc(var(--bar) + 13px) 22px; scrollbar-gutter: stable; }
 @media (prefers-reduced-motion: no-preference) {
   main h1 { animation: open-page 165ms var(--ease); }
   @keyframes open-page { from { translate: 0 5px; } }

@@ -57,7 +57,8 @@ export function NextMoves({ x, data, preview }: Props) {
           const decision = node && (turn === rep.color ? x.home : nextDecision(rep, node));
           const state = decision && strength(cards[nodeCardKey(rep, decision)]);
           const share = db?.share ?? (data ? undefined : node?.share);
-          const games = db?.games ?? (data ? undefined : node?.games);
+          // The stored counts belong to one move order and the shares to the position, so side by side they wouldn't add up.
+          const games = db?.games;
           const ahead = node ? chapters.get(node.id)?.size ?? 0 : 0;
           const name = ahead > 1 ? plural(ahead, 'chapter') : node && chapterOf(rep, node.id)?.name;
           const status = node ? state && state !== 'new' ? ' · ' + state : '' : 'Not covered';

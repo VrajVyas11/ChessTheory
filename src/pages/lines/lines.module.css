@@ -1,7 +1,4 @@
-.page { display: grid; gap: 22px; max-width: 1060px; margin: auto; }
-.page h1 { font-size: 1.7rem; font-weight: 600; }
-.head { display: flex; flex-wrap: wrap; align-items: center; gap: 13px 22px; }
-.head > :last-child { margin-left: auto; }
+.page { display: grid; gap: 22px; }
 .filters { display: grid; grid-template-columns: minmax(162px, 1fr) minmax(126px, 207px) 126px auto; align-items: center; gap: 11px; }
 .search { position: relative; }
 .search svg { position: absolute; left: 10px; top: 50%; translate: 0 -50%; color: var(--text-2); pointer-events: none; }
@@ -47,8 +44,6 @@ button.pick { cursor: pointer; }
 
 @media (max-width: 860px) {
   .page { gap: 24px; }
-  .page h1 { font-size: 1.9rem; }
-  .head { gap: 14px 24px; }
   .filters { gap: 12px; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
   .search svg { left: 11px; }
   .search input { padding-left: 36px; }
@@ -75,7 +70,6 @@ button.pick { cursor: pointer; }
   .search { grid-column: 1 / -1; }
 }
 @media (max-width: 640px) {
-  .head > :last-child { margin-left: 0; width: 100%; }
   .group { padding: 8px; margin-bottom: 16px; }
   .group > h2 { padding: 8px; }
   .pick { grid-template-columns: 64px minmax(0, 1fr); gap: 4px 12px; padding: 8px; }

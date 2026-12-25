@@ -8,6 +8,7 @@ import { StaticRouter } from 'react-router';
 import { loadPage } from './app/pages';
 import { Screens } from './app/Screens';
 import { BUNDLED_ID, CATALOGUE, loadShipped, type ShippedOpening } from './content';
+import { Shell } from './app/Shell';
 import { headOf, NAME, PATHS } from './site';
 import { useStore } from './store';
 
@@ -15,8 +16,28 @@ import { useStore } from './store';
 globalThis.matchMedia ??= (() => ({ matches: false, addEventListener() {}, removeEventListener() {} })) as unknown as typeof matchMedia;
 
 const escape = (text: string) => text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
-/** The rest shows the visitor's own work, a board that needs the browser, or a form, which would lose what is typed before the app has started. Those files have no body. */
-const drawn = (path: string) => path === '/practice' || path === '/' || path.startsWith('/openings');
+/** The rest shows the visitor's own work, a board that needs the browser, or a form, which would lose what is typed before the app has started. */
+const drawn = (path: string) => ['/', '/practice', '/endgames', '/model'].includes(path) || path.startsWith('/openings');
+
+/** What those pages are for, until the app has started. The others have no body. */
+const INTROS: Record<string, { title: string; text: string[] }> = {
+  '/puzzles': { title: 'Chess puzzles', text: [
+    'A thousand positions from real games, each with one best move to find. Choose a theme such as forks, pins or mate, and a difficulty, or play rated puzzles that follow your level.',
+    'In Rush you solve as many as you can before the time is up or three go wrong. A new daily puzzle waits every day.',
+  ] },
+  '/games': { title: 'Your games', text: [
+    'Bring in your games from Chess.com or Lichess with your username, or paste a PGN. Stockfish goes through every move in your browser and rates it, from brilliant to blunder.',
+    'Each mistake is explained, and you can play the position again to find the better move. Your games stay on your own device.',
+  ] },
+  '/explore': { title: 'Opening explorer', text: [
+    'Play any move on the board and read what it does. See how often club players and masters choose it, how it scores, and what Stockfish thinks of it.',
+    'You can add moves to your own repertoire from here, with notes and arrows.',
+  ] },
+};
+const intro = (path: string) => {
+  const it = INTROS[path];
+  return it && <Shell><div className="intro"><h1>{it.title}</h1>{it.text.map((p) => <p key={p}>{p}</p>)}</div></Shell>;
+};
 
 export { PATHS };
 
@@ -28,7 +49,8 @@ export async function draw(path: string, site: string): Promise<{ head: string; 
   await Promise.all([loadPage(path), opening && loadShipped(opening.id)]);
   // On a server React reads the store as it was made.
   Object.assign(useStore.getInitialState(), { ready: true, activeId: BUNDLED_ID, repertoires: { [BUNDLED_ID]: bundled } });
-  const body = !drawn(path) ? '' : renderToStaticMarkup(<StaticRouter location={path}><Screens /></StaticRouter>)
+  const page = drawn(path) ? <Screens /> : intro(path);
+  const body = !page ? '' : renderToStaticMarkup(<StaticRouter location={path}>{page}</StaticRouter>)
     // The security policy allows no styles in the markup. React sets them when it takes over.
     .replace(/ style="[^"]*"/g, '');
   const url = site + path;

@@ -1,7 +1,7 @@
 import { attackers } from '../tactics';
 import { mine, scoreOf, type Facts } from '../facts';
 import { fenBefore, type Step } from '../replay';
-import { compared, count, examplesOf, gameLink, MIN_CASES, reviewAt, shortfall, showGame, type Evidence, type Found, type Spot } from './shared';
+import { compared, count, examplesOf, gameLink, MIN_CASES, reviewAt, shortfall, showGame, timesIn, type Evidence, type Found, type Spot } from './shared';
 
 /** Habits that show in the moves alone, so they are found in every game and not only in reviewed ones. */
 
@@ -17,7 +17,7 @@ function habit({ id, title, detail, advice, minShare, spots, from, anyScore }: H
   if (others.length >= MIN_CASES ? cost <= (anyScore ? 0 : 0.05) : !anyScore || scoreOf(these) > 60) return [];
   return [{
     id, kind: 'weakness', area: 'plans', title, detail: detail(spots.length, from.length) + compared(these, others), advice,
-    count: spots.length, total: from.length, examples: examplesOf(spots), action: showGame(spots[0]!), cost: spots.length * Math.max(0.05, cost),
+    count: spots.length, total: from.length, tally: timesIn(spots.length, from.length), examples: examplesOf(spots), action: showGame(spots[0]!), cost: spots.length * Math.max(0.05, cost),
   }];
 }
 const spot = (f: Facts, ply: number): Spot => ({ f, ply, review: reviewAt(f, ply) });

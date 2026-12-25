@@ -8,6 +8,8 @@
 .pattern { border-top: 1px solid var(--border-default); margin-top: 14px; padding: 16px 0; grid-template-columns: minmax(0,1fr) minmax(0, 42%); }
 .pattern > div:first-child { gap: 7px; }
 .pattern .advice { color: var(--text-0); font-weight: 500; }
+.pattern .tally { margin-top: -3px; color: var(--text-2); font-size: .81rem; font-weight: 550; }
+.actions { display: flex; flex-wrap: wrap; align-items: center; gap: 7px 14px; margin-top: 4px; }
 .pattern a { font-weight: 550; }
 .examples { display: grid; gap: 11px; grid-template-columns: repeat(3, minmax(0,1fr)); }
 .examples a { display: grid; gap: 5px; text-align: center; font-size: .77rem; text-decoration: none; }
@@ -36,6 +38,8 @@
   .example span, .charts p, .charts span, .openings p, .openings span { font-size: .86rem; }
   .pattern { margin-top: 16px; padding: 18px 0; }
   .pattern > div:first-child { gap: 8px; }
+  .pattern .tally { font-size: .9rem; }
+  .actions { gap: 8px 16px; }
   .examples { gap: 12px; }
   .examples a { gap: 6px; font-size: .85rem; }
   .charts section, .openings { padding: 18px 0; gap: 12px; }

@@ -11,11 +11,11 @@ const SITES = ['chesscom', 'lichess'];
 const isName = (x: unknown): x is string => typeof x === 'string' && x.length > 0;
 const isMove = (x: unknown): boolean => typeof x === 'string' && /^[a-h][1-8][a-h][1-8][qrbn]?$/.test(x);
 
-const soundAccount = (a: Account): boolean => !!a && SITES.includes(a.site) && isName(a.username);
-const soundGame = (g: Game): boolean => !!g && isName(g.id) && [...SITES, 'pgn'].includes(g.site) && Number.isFinite(g.playedAt)
+export const soundAccount = (a: Account): boolean => !!a && SITES.includes(a.site) && isName(a.username);
+export const soundGame = (g: Game): boolean => !!g && isName(g.id) && [...SITES, 'pgn'].includes(g.site) && Number.isFinite(g.playedAt)
   && ['white', 'black'].includes(g.color) && ['win', 'loss', 'draw'].includes(g.result) && isName(g.me?.name) && isName(g.opponent?.name)
   && Array.isArray(g.ucis) && g.ucis.every(isMove) && [g.sans, g.clocks].every((l) => Array.isArray(l) && l.length === g.ucis.length);
-const soundReview = (r: GameReview): boolean => !!r && isName(r.gameId) && Number.isFinite(r.accuracy) && Array.isArray(r.evals) && r.evals.every(Number.isFinite)
+export const soundReview = (r: GameReview): boolean => !!r && isName(r.gameId) && Number.isFinite(r.accuracy) && Array.isArray(r.evals) && r.evals.every(Number.isFinite)
   && [r.moves, r.theirs ?? []].every((moves) => Array.isArray(moves) && moves.every(soundMove)) && (r.mates === undefined || Array.isArray(r.mates));
 const soundMove = (m: MoveReview): boolean => !!m && Number.isInteger(m.ply) && Number.isFinite(m.loss) && isMove(m.best?.uci) && Array.isArray(m.causes)
   && (m.cls === undefined || m.cls in CLASS_NAME);

@@ -5,6 +5,7 @@ dist
 .env*
 /public/engine
 /tools/content
+/tools/voices
 test-results
 playwright-report
 coverage

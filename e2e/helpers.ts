@@ -155,7 +155,7 @@ export async function seeTheMoves(page: Page, opts?: { tap?: boolean }): Promise
 }
 
 /** Learns one line in all its steps, then uses the button that names what comes next. */
-export async function completeFirstLessonLine(page: Page, opts?: { tap?: boolean }): Promise<string[]> {
+export async function completeFirstLessonLine(page: Page, opts?: { tap?: boolean; finish?: boolean }): Promise<string[]> {
   const press = (name: RegExp | string) => {
     const button = page.getByRole('button', { name });
     return opts?.tap ? button.tap() : button.click();
@@ -168,10 +168,11 @@ export async function completeFirstLessonLine(page: Page, opts?: { tap?: boolean
     const before = await played.count();
     await playMove(page, uci, opts);
     // The opponent may already have replied by the next browser poll.
-    await expect.poll(() => played.count(), { timeout: 10_000 }).toBeGreaterThan(before);
+    // After the last move a low panel gives the place of the moves to what is said about the line.
+    await expect.poll(async () => (await played.count()) > before || (await instruction(page).textContent()) === 'You know this line', { timeout: 10_000 }).toBe(true);
   }
   await expect(instruction(page)).toHaveText('You know this line', { timeout: 10_000 });
-  await press(/^(Next line: |See your results)/);
+  await press(opts?.finish ? /^(Finish for today|See your results)$/ : /^(Next line: |See your results)/);
   return moves;
 }
 

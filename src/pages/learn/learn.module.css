@@ -1,17 +1,12 @@
 /* Blocks sit on cards, 24px apart. Only titles, tabs, the level switch and the big board sit on the page itself. */
-.page { display: grid; gap: 22px; max-width: 1060px; margin: auto; }
+.page { display: grid; gap: 22px; max-width: 1060px; margin-inline: auto; width: 100%; }
 .page h1 { font-size: 1.7rem; font-weight: 600; }
 .page h2 { font-size: 1.08rem; font-weight: 600; line-height: 1.25; }
-.head { display: flex; flex-wrap: wrap; align-items: center; gap: 13px 22px; }
-.head > :last-child { margin-left: auto; }
 .sub { color: var(--text-2); }
-.tabs { display: flex; gap: 18px; }
-.tabs a { padding: 5px 0; color: var(--text-2); font-weight: 500; text-decoration: none; border-bottom: 2px solid transparent; }
-.tabs a:hover { color: var(--text-0); }
-.tabs a[aria-current] { color: var(--primary-text); border-color: var(--primary); }
 
 /* ---- Where the learner is: the one thing to do on this page ---- */
-.here { position: relative; overflow: hidden; display: flex; align-items: center; gap: 22px; padding: 22px; background: var(--surf-0); border-radius: var(--r-lg); box-shadow: var(--shadow-card); }
+.start { overflow: hidden; background: var(--surf-0); border-radius: var(--r-lg); box-shadow: var(--shadow-card); }
+.here { position: relative; overflow: hidden; display: flex; align-items: center; gap: 22px; padding: 22px; }
 .here > div:not(.herePhoto) { display: grid; justify-items: start; gap: 7px; min-width: 0; }
 .here .hereBoard { width: 151px; border-radius: var(--r); }
 .page .here h2 { font-size: 1.35rem; font-variant-numeric: tabular-nums; }
@@ -105,9 +100,6 @@
   .page, .chapterMain, .around { gap: 24px; }
   .page h1 { font-size: 1.9rem; }
   .page h2 { font-size: 1.2rem; }
-  .head { gap: 14px 24px; }
-  .tabs { gap: 20px; }
-  .tabs a { padding: 6px 0; }
   .here { gap: 24px; padding: 24px; }
   .here > div:not(.herePhoto), .chapterHead, .linesHead h2 { gap: 8px; }
   .here .hereBoard { width: 168px; }
@@ -149,7 +141,6 @@
   .photo { min-height: 150px; }
 }
 @media (max-width: 640px) {
-  .head > :last-child { margin-left: 0; width: 100%; }
   .page { gap: 16px; }
   .here { padding: 16px; gap: 16px; }
   .openingHead > :last-child, .chapterCard { padding: 16px; }

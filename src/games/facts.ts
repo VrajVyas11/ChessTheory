@@ -46,6 +46,6 @@ export function tally(list: readonly Facts[]): Tally {
 export const mean = (list: readonly number[]): number => (list.length ? list.reduce((a, b) => a + b, 0) / list.length : 0);
 export const pointsOf = (game: Game): number => (game.result === 'win' ? 1 : game.result === 'draw' ? 0.5 : 0);
 /** Points scored in percent, a draw counting half. */
-export const scoreOf = (list: readonly Facts[]): number => 100 * mean(list.map((f) => pointsOf(f.game)));
+export const scoreOf = (list: readonly Pick<Facts, 'game'>[]): number => 100 * mean(list.map((f) => pointsOf(f.game)));
 export const mine = (f: Facts): Step[] => f.steps.filter((s) => s.color === f.game.color);
 export const enemyOf = (color: Color): Color => (color === 'white' ? 'black' : 'white');

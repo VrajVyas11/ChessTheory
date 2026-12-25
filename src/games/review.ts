@@ -153,7 +153,7 @@ export async function reviewGame(game: Game, evaluate: Evaluate, options: Review
   return {
     gameId: game.id, version: REVIEW_VERSION, depth: depths[depths.length >> 1] ?? 0, evals: scores, mates: evals.map((e) => e.mate),
     accuracy: accuracy(game.color), theirAccuracy: accuracy(game.color === 'white' ? 'black' : 'white'),
-    moves: moves.filter(own), theirs: moves.filter((m) => !own(m)), reviewedAt: options.now ?? Date.now(),
+    moves: moves.filter(own), theirs: moves.filter((m) => !own(m)), reviewedAt: options.now ?? Date.now(), ...(fast ? { fast } : {}),
   };
 }
 

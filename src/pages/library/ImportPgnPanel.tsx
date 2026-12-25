@@ -1,8 +1,9 @@
 import { FileUp, Upload } from 'lucide-react';
-import { useMemo, useRef, useState, type DragEvent } from 'react';
+import { useEffect, useMemo, useRef, useState, type DragEvent } from 'react';
 import type { Color, Repertoire } from '@/domain/types';
 import { newId, sideName, useStore } from '@/store';
 import { Button, ButtonLink, Field, inputClass, Meter, Segmented, Select } from '@/ui';
+import { fetchStudy, isLink, readStudyLink, StudyError } from './lichessStudy';
 import {
   buildRepertoireFromPreview,
   computeMergeSummary,
@@ -37,11 +38,18 @@ export function ImportPgnPanel() {
   const [showAllProblems, setShowAllProblems] = useState(false);
   const [result, setResult] = useState<{ kind: DestMode; name: string; added: number; repId: string } | null>(null);
 
+  const [link, setLink] = useState('');
+  const [variants, setVariants] = useState(0);
+  const [fetching, setFetching] = useState(false);
+  const request = useRef<AbortController | null>(null);
+  useEffect(() => () => request.current?.abort(), []);
+
   const repList = useMemo(() => Object.values(repertoires), [repertoires]);
 
-  const applySources = async (sources: { name: string; text: string }[]) => {
+  const applySources = async (sources: { name: string; text: string }[], name?: string) => {
     setParseError(null);
     setResult(null);
+    setVariants(0);
     setNameError('');
     setShowAllProblems(false);
 
@@ -66,13 +74,34 @@ export function ImportPgnPanel() {
 
       setPreview(parsed);
       setColor(parsed.guessedColor);
-      setNewName(parsed.defaultName);
+      setNewName(name ?? parsed.defaultName);
       setDestMode('new');
       setTargetId((prev) => (prev && repertoires[prev] ? prev : repList[0]?.id ?? ''));
     } catch {
       setProgress(null);
       setPreview(null);
       setParseError('The file could not be read. Check that it is plain-text PGN and try again.');
+    }
+  };
+
+  const readStudy = async (text: string) => {
+    setResult(null);
+    const found = readStudyLink(text);
+    if (!found) {
+      setParseError(text.trim() ? 'This is not the link of a Lichess study. It looks like https://lichess.org/study/ followed by 8 letters and digits.' : 'Paste the link of a Lichess study first.');
+      return;
+    }
+    setParseError(null);
+    const control = (request.current = new AbortController());
+    setFetching(true);
+    try {
+      const study = await fetchStudy(found, control.signal);
+      await applySources([{ name: '', text: study.pgn }], study.name);
+      setVariants(study.variants);
+    } catch (e) {
+      if (!control.signal.aborted) setParseError(e instanceof StudyError ? e.message : 'The study could not be read. Try again.');
+    } finally {
+      setFetching(false);
     }
   };
 
@@ -143,6 +172,7 @@ export function ImportPgnPanel() {
       setResult({ kind: 'new', name: rep.name, added, repId: rep.id });
       setPreview(null);
       setPasteText('');
+      setLink('');
       return;
     }
 
@@ -152,6 +182,7 @@ export function ImportPgnPanel() {
     setResult({ kind: 'merge', name: targetRep.name, added: mergeInfo.added, repId: targetRep.id });
     setPreview(null);
     setPasteText('');
+    setLink('');
   };
 
   const handleCancel = () => {
@@ -220,10 +251,20 @@ export function ImportPgnPanel() {
           </Field>
 
           <div className={s.inlineRow}>
-            <Button variant="primary" onClick={() => void applySources([{ name: '', text: pasteText }])} disabled={!!progress}>
+            <Button variant="primary" onClick={() => void (isLink(pasteText) ? readStudy(pasteText) : applySources([{ name: '', text: pasteText }]))} disabled={!!progress || fetching}>
               Preview import
             </Button>
           </div>
+
+          <div className={s.orRow}>or import a Lichess study</div>
+
+          <form className={s.linkRow} onSubmit={(e) => { e.preventDefault(); if (!fetching && !progress) void readStudy(link); }}>
+            <Field label="Link of the study or chapter">
+              <input className={inputClass} type="text" inputMode="url" autoComplete="off" spellCheck={false} value={link} onChange={(e) => setLink(e.target.value)} placeholder="https://lichess.org/study/…" />
+            </Field>
+            {fetching ? <Button onClick={() => request.current?.abort()}>Cancel</Button> : <Button type="submit" disabled={!!progress}>Get study</Button>}
+          </form>
+          {fetching && <p className={s.inlineMsg} role="status">Getting the study from Lichess…</p>}
         </>
       )}
 
@@ -273,6 +314,11 @@ export function ImportPgnPanel() {
           {preview.emptyGames > 0 && preview.moveCount > 0 && (
             <p className={s.warnMsg}>
               {preview.emptyGames} {preview.emptyGames === 1 ? 'game has' : 'games have'} no legal moves and will be skipped.
+            </p>
+          )}
+          {variants > 0 && (
+            <p className={s.warnMsg}>
+              {variants} {variants === 1 ? 'chapter is a chess variant and was' : 'chapters are chess variants and were'} left out.
             </p>
           )}
           {preview.skippedGames > 0 && (

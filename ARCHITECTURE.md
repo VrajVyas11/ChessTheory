@@ -10,9 +10,13 @@ imported, edited and saved.
 | `src/pgn` | PGN reading and writing | domain |
 | `src/board` | The chessboard: pieces, drag, arrows, animation, sounds | domain, ui |
 | `src/analysis` | Stockfish worker, Lichess clients, engine and database panels | domain, ui |
-| `src/train` | Spaced repetition, lesson and drill logic | domain |
-| `src/games` | Games from Chess.com and Lichess: import (also of any PGN), engine review, move classes (`classes.ts` holds the rules, brilliant to blunder), causes of mistakes, patterns. No components | domain, analysis, store, train |
-| `src/puzzles` | The 1,000 puzzles, choosing the next one, rating and progress. No components | domain, store (db only) |
+| `src/train` | Spaced repetition, lesson and drill logic, weak spots (`weak.ts`), the opponent's replies in practice games (`replies.ts`), and how ready an opening is (`ready.ts`) | domain |
+| `src/games` | Games from Chess.com and Lichess: import (also of any PGN), engine review, move classes (`classes.ts` holds the rules, brilliant to blunder), causes of mistakes, patterns, which openings suit the player (`suggest.ts`). No components | domain, analysis, store, train |
+| `src/puzzles` | The 1,000 puzzles, the puzzles of each opening, the daily one, choosing the next one, rating and progress. No components | domain, store (db only) |
+| `src/endgames` | The 18 endgames, judging them, progress. No components | domain, analysis (types), store (db only) |
+| `src/modelgames` | Master games of each opening to guess through, one file each, loaded when used. No components | domain, analysis (types), games, content, store (db only) |
+| `src/ratings` | The rating of rated practice games, per opening. No components | domain, analysis, store (db only) |
+| `src/coaches` | The coaches: portraits, moods, what they say about a move, and playing their recordings | domain, games, content, shared, store, ui |
 | `src/shared` | Pieces several pages use: line pictures, names, notes, the level switch | domain, board, store, train, ui |
 | `src/art` | The photographs | nothing else |
 | `src/store` | App state and IndexedDB persistence | domain, train, games, puzzles, theme |
@@ -25,9 +29,13 @@ imported, edited and saved.
 | `src/site.ts` | The product's name, and the title and description of each page | content |
 | `src/app/early.ts` | Repeats what a visitor pressed or typed on a page from the build before the app had started | nothing else |
 | `src/dev` | Only runs in the dev server | everything |
-| `src/prerender.tsx` | Makes the HTML file of each page at build time, run by `scripts/prerender.mjs`. Whatever `Shell`, `Today`, `Practice` and `pages/openings` do while drawing has to work without a browser; effects may use anything | everything |
+| `src/prerender.tsx` | Makes the HTML file of each page at build time, run by `scripts/prerender.mjs`. Puzzles, Games and Explore get a short introduction there instead. Whatever `Shell`, `Today`, `Practice`, `Endgames`, `ModelGamesPage` and `pages/openings` do while drawing has to work without a browser; effects may use anything | everything |
 | `tools/content` | Python pipeline that builds the shipped openings | n/a |
+| `src/app/offline.ts`, `scripts/sw.js` | Keep the app working without a connection; `scripts/prerender.mjs` fills in the file list | n/a |
+| `public/voice` | The coaches' recordings, `<coach>/<line id>.mp3`. A missing one is simply silent | n/a |
 | `tools/puzzles` | Picks the puzzles from the Lichess puzzle database | n/a |
+| `tools/games` | Picks the master games | n/a |
+| `tools/voices` | Records the coaches. Only lines that changed are recorded again. Not in the repository | n/a |
 
 ## Rules
 
@@ -37,6 +45,7 @@ imported, edited and saved.
 - No inline scripts, no `<style>` or `style=""` in markup: the policy in `vercel.json` blocks them. React's `style` prop is fine. Secrets are read in `api` only.
 - Every dropdown is `Select` from `@/ui`, every round-ended control uses `--r-pill`.
 - Tones carry meaning everywhere: `plan` idea, `good` right move, `bad` wrong move, `threat` opponent's idea, `user` hand-drawn.
+- The app may be open in several tabs. Change what is stored inside a Dexie transaction, from the stored value and not from memory, and tell the other tabs (`src/store/tabs.ts`). Check what you read back (`src/store/sound.ts`): a damaged record is left out and must not stop a page.
 - Repertoires are immutable. Edit them with the functions in `src/domain/tree.ts`.
 - UI text: plain English, sentence case, short. Say what happened and what to do next. No exclamation marks.
 - Accessible: every control has a name, works with the keyboard and shows focus. Respect reduced motion.
@@ -88,7 +97,7 @@ function explainMove(fenBefore: string, move: string): Explanation | null; // fa
 ```tsx
 interface EngineLine { multipv: number; cp: number; mate: number | null; depth: number; pv: string[]; uci: string[] } // cp/mate from White's side; pv in SAN
 type EngineState = { status: 'off' | 'loading' | 'thinking' | 'done' | 'error'; depth: number; lines: EngineLine[]; error?: string };
-function useEngine(fen: string, opts: { enabled: boolean; seconds?: number; multipv?: number }): EngineState;
+function useEngine(fen: string, opts: { enabled: boolean; seconds?: number; depth?: number; multipv?: number }): EngineState; // stops at `depth` when given, else after `seconds`
 function analyseOnce(fen: string, opts?: { depth?: number; multipv?: number; signal?: AbortSignal }): Promise<EngineLine[]>;
 function engineMove(fen: string, opts: { skill: number; depth?: number }): Promise<string | null>; // UCI; skill 0-20
 function EnginePanel(props: { fen: string; onPlay?: (uci: string) => void; onShapes?: (s: Shapes) => void }): JSX.Element;

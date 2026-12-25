@@ -1,9 +1,10 @@
 import { Play, RotateCcw } from 'lucide-react';
 import { useMemo } from 'react';
 import { MiniBoard } from '@/board';
+import { accuracyMoment, CoachSays } from '@/coaches';
 import { moveNumber } from '@/domain/chess';
 import type { Color } from '@/domain/types';
-import { CLASSES, CLASS_NAME, classesOf, countClasses, decidedBy, fensOf, needsNewReview, phaseGrades, useGames, type Game, type GameReview, type MoveClass } from '@/games';
+import { CLASSES, CLASS_NAME, classesOf, countClasses, decidedBy, fensOf, gameRatings, needsNewReview, phaseGrades, useGames, type Game, type GameReview, type MoveClass } from '@/games';
 import { squaresOf } from '@/shared';
 import { sideName } from '@/store';
 import { Button } from '@/ui';
@@ -23,6 +24,7 @@ export function Summary({ game, review, onStart, onJump, onStep }: {
   const counts = useMemo(() => countClasses(review, game.ucis.length), [review, game]);
   const classes = useMemo(() => { const by = classesOf(review); return game.ucis.map((_, i) => by.get(i + 1)); }, [review, game]);
   const phases = useMemo(() => phaseGrades(review), [review]);
+  const ratings = useMemo(() => gameRatings(game, review), [game, review]);
   const decided = useMemo(() => decidedBy(game, review), [game, review]);
   const fens = useMemo(() => fensOf(game), [game]);
   const accuracy: Record<Color, number | null> = {
@@ -44,7 +46,7 @@ export function Summary({ game, review, onStart, onJump, onStep }: {
         </div>
         <Graph evals={review.evals} classes={classes} at={undefined} onJump={onJump} tall />
         <div className={s.decided}>
-          <div><h2>What decided it</h2><p>{decided.text}</p>
+          <div><CoachSays mood="finished" moment={game.foreign ? null : accuracyMoment(review.accuracy, `${game.id} summary`)} bubble={s.verdict}><h2>What decided it</h2><p>{decided.text}</p></CoachSays>
             <div className={s.buttons}><Button variant="primary" size="lg" onClick={onStart}><Play size={16} aria-hidden="true" />Start review</Button></div></div>
           {decided.ply && <button type="button" onClick={() => onJump(decided.ply!)}>
             <MiniBoard fen={fens[decided.ply]!} orientation={game.color} lastMove={squaresOf(game.ucis[decided.ply - 1]!)} label={`After ${moveNumber(decided.ply)}${game.sans[decided.ply - 1]}`} />
@@ -63,6 +65,12 @@ export function Summary({ game, review, onStart, onJump, onStep }: {
               ? <button type="button" onClick={() => onStep(c, cls)} aria-label={`${counts[c][cls]} ${CLASS_NAME[cls].toLowerCase()} by ${sideName(c)}, step through them`}>{counts[c][cls]}</button>
               : <span>0</span>}</td>)}
           </tr>)}</tbody>
+          {sides.some((c) => ratings[c] !== null) && <tbody className={s.guess}>
+            <tr title="A guess from the accuracy, the length of the game and the ratings of the players. One game says little, so take it lightly.">
+              <th scope="row"><span>Game rating<small>guessed from this game</small></span></th>
+              {sides.map((c) => <td key={c}>{ratings[c] !== null ? <b data-side={c}>{ratings[c]}</b> : <span aria-label="Too few moves">–</span>}</td>)}
+            </tr>
+          </tbody>}
           {!!phases.length && <tbody className={s.phases}>
             <tr><th scope="col">Phases</th>{sides.map((c) => <td key={c} />)}</tr>
             {phases.map((p) => <tr key={p.phase}><th scope="row">{PHASE[p.phase]}</th>

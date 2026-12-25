@@ -28,8 +28,18 @@ it('prioritises overdue reviews and identifies missed moves and local tomorrow',
   next.setHours(0, 0, 0, 0);
   const later = { ...card, due: next.getTime() };
   const plan = session(rep, lines, { [key]: later }, 3, 10);
-  expect(plan.now.url).toBe('/train?mode=weak');
+  expect(plan.now.url).toBe('/train?mode=weak&only=missed');
   expect(plan.due).toEqual([later]);
   expect(plan.weak).toEqual([later]);
   expect(plan.learned).toBe(1);
+});
+
+it('says how many of the due moves matter most when there are far too many', () => {
+  const empty = createRepertoire({ id: 'b', color: 'black', name: 'Behind' });
+  const rep = ['e4 c5', 'd4 d5', 'c4 e5', 'Nf3 d5', 'b3 e5'].reduce((r, l) => addLine(r, r.rootId, l.split(' ')).rep, empty);
+  const lines = linesOf(rep);
+  const cards = Object.fromEntries(lines.flatMap(l => l.decisions).map(d => nodeCardKey(rep, rep.nodes[d]!))
+    .map(key => [key, { ...review(undefined, key, rep.id, 'good'), due: Date.now() - 1 }]));
+  expect(session(rep, lines, cards, 3, 2).now).toMatchObject({ detail: '2 of 5 due moves', about: '5 moves are due. These 2 matter most. The rest stay due for later.' });
+  expect(session(rep, lines, cards, 3, 3).now).toMatchObject({ detail: '3 moves', about: undefined });
 });

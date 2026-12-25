@@ -8,6 +8,7 @@ import { squaresOf } from '@/shared';
 import { useStore } from '@/store';
 import { Badge, Button, ButtonLink, cx, Empty, inputClass, Segmented, Select } from '@/ui';
 import { AddButton } from './AddButton';
+import { SuitYou } from './SuitYou';
 import { GROUPS, groupOf, numbered } from './groups';
 import s from './openings.module.css';
 
@@ -40,6 +41,7 @@ export default function Openings() {
         <Segmented label="Your colour" value={color} onChange={choose}
           options={[{ value: 'white', label: `White · ${count('white')}` }, { value: 'black', label: `Black · ${count('black')}` }]} />
       </header>
+      <SuitYou color={color} onColor={choose} />
       <div className={s.filters}>
         <label className={s.search}>
           <Search size={17} aria-hidden="true" />

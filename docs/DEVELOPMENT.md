@@ -48,7 +48,7 @@ The openings are private and not on GitHub, so the site is deployed from the com
 5. When you use a domain of your own, add `SITE_URL` (for example `https://example.com`) for Production, so that search engines get the right address. Without it the build takes the project's domain from Vercel.
 6. Add the site to [Google Search Console](https://search.google.com/search-console) and send it `sitemap.xml`.
 
-`vercel.json` has the build settings and the security headers, `.vercelignore` what is not uploaded.
+`vercel.json` has the build settings and the security headers. Its headers for `/assets`, `/voice` and `/engine` keep other websites from loading those files and name the site's address, so change them with it. `.vercelignore` lists what is not uploaded.
 
 Without a token everything works except the "Club" and "Strong" statistics in Explore.
 
@@ -56,11 +56,11 @@ If the app has to reach another website, add it to `connect-src` in `vercel.json
 
 ## The opening content is private
 
-`src/content/openings`, `src/content/catalogue.json` and `tools/content` are in `.gitignore` and never go to GitHub, not even with `git add -f`: the history would keep them. A fresh clone therefore doesn't build or pass its tests until these files are put in place. Keep a backup of them somewhere private. See [CONTENT-LICENSE.md](../CONTENT-LICENSE.md).
+`src/content/openings`, `src/content/catalogue.json`, `src/domain/structureBook.ts`, `src/endgames/lessons.ts`, `src/coaches/lines`, `src/coaches/people.ts`, `src/modelgames/index.json`, `src/modelgames/data`, `src/puzzles/openings.json`, `src/puzzles/openingCounts.json`, `src/endgames/tablebase.json`, `public/voice`, `tools/voices` and `tools/content` are in `.gitignore` and never go to GitHub, not even with `git add -f`: the history would keep them. A fresh clone therefore doesn't build or pass its tests until these files are put in place. Keep a backup of them somewhere private. See [CONTENT-LICENSE.md](../CONTENT-LICENSE.md).
 
 ## Search engines
 
-`npm run build` also makes an HTML file for every page (`scripts/prerender.mjs`), each with its own title, description and share picture, and writes a sitemap and `robots.txt`. The start page, the openings, Practice, Puzzles, Games and Explore are offered to search engines; pages that only show a visitor's own work, such as Insights and Settings, are left out of search results. Titles and descriptions are in `src/site.ts`. After adding an opening run `node scripts/share-pictures.mjs` while the dev server is up: it draws the picture that shows when somebody shares a link.
+`npm run build` also makes an HTML file for every page (`scripts/prerender.mjs`), each with its own title, description and share picture, and writes a sitemap and `robots.txt`. The start page, the openings, Practice, Puzzles, Endgames, Master games, Games and Explore are offered to search engines; pages that only show a visitor's own work, such as Insights and Settings, are left out of search results. Titles and descriptions are in `src/site.ts`. After adding an opening run `node scripts/share-pictures.mjs` while the dev server is up: it draws the picture that shows when somebody shares a link.
 
 To rename the product, change `NAME` in `src/site.ts`, `index.html`, `public/site.webmanifest` and `public/404.html`, then draw the share pictures again. Leave the names that start with `chess-theory` in the code alone: visitors' browsers keep their progress under them.
 
@@ -69,5 +69,7 @@ The pictures in the README are screenshots of the live site, in `docs/images`.
 ## Counting visits
 
 `src/visits` counts visits with Google Analytics, only on chesstheory.vercel.app, so development and test copies never count. `PROPERTY` is the ID of the property; it is public. A copy of the site on another address needs its own `PROPERTY` and `SITE`, or an empty `PROPERTY` to count nothing.
+
+Vercel Web Analytics and Speed Insights are counted there too, under the same rules.
 
 Nothing of the visitor's own work may be sent: `publicAddress` takes the IDs of games and chapters out of the address. Google's script only loads outside Europe or after a yes, see `mustAsk`. If you count something new, add it to the privacy page (`src/pages/privacy`) as well. In Analytics, "Page changes based on browser history events" has to stay off, because the app reports its pages itself.

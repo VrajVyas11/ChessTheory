@@ -17,16 +17,22 @@ const TOOLS: Record<string, { title: string; description: string; listed?: boole
     description: 'Explore chess openings on the board: play any move, read what it does, check it with Stockfish and see what people play in the Lichess database.' },
   '/learn': { title: 'Chapters', description: 'The chapters of your opening, each with its plans and the lines to learn.' },
   '/lines': { title: 'All lines', description: 'Every line of your opening with a picture, search and filters.' },
+  '/repertoire': { title: 'Your repertoire', description: 'Your whole opening as a tree: what you answer to each move, and how well you know it.' },
+  '/test': { title: 'Test me', description: 'Random questions from the opening lines you have finished.' },
   '/train': { title: 'Training', description: 'Play the moves of your opening from memory.' },
   '/spar': { title: 'Practice game', description: 'Play your opening against the moves people choose most often, then play on against Stockfish.' },
   '/games/practice': { title: 'Your mistakes', description: 'Play the positions from your own games again where you went wrong.' },
   '/insights': { title: 'Insights', description: 'The patterns across your games and what to work on next.' },
   '/library': { title: 'Library', description: 'Create, import and back up your opening repertoires.' },
+  '/endgames': { title: 'Chess endgames you need, against Stockfish', listed: true,
+    description: 'Learn the chess endgames that decide games: king and pawn, rook, queen and basic checkmates. Read the idea, then play it out against Stockfish.' },
+  '/model': { title: 'Master games by opening: guess the move', listed: true,
+    description: 'Play through real master games in your opening and guess the moves of the winner. See how many you find and where the game was decided.' },
   '/privacy': { title: 'Privacy', description: 'What stays in your browser, what is counted, and how to switch counting off.' },
   '/settings': { title: 'Settings', description: 'Choose the theme, the board, the engine and how much you study in a session.' },
 };
 /** Pages for one thing of the visitor's own. */
-const PARTS: Record<string, string> = { learn: 'Chapter', games: 'Game review' };
+const PARTS: Record<string, string> = { learn: 'Chapter', games: 'Game review', model: 'Guess the move' };
 
 /** Every address that has a file of its own on the site. The build draws them, see scripts/prerender.mjs. */
 export const PATHS = ['/', '/openings', ...CATALOGUE.map((o) => `/openings/${o.id}`), ...Object.keys(TOOLS)];

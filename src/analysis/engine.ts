@@ -45,6 +45,8 @@ interface ContinuousSub {
   fen: string;
   /** How long to search. Without it the engine goes on until the position changes. */
   seconds?: number;
+  /** Stop at this depth instead of after a time. */
+  depth?: number;
   multipv: number;
   onUpdate: (state: EngineState) => void;
   done: boolean;
@@ -54,11 +56,14 @@ interface ContinuousSub {
   throttleTimer: ReturnType<typeof setTimeout> | null;
   lastEmit: number;
   activatedAt: number;
+  /** Milliseconds searched so far, and when the running search began. */
+  spent: number;
+  since: number | null;
 }
 
 type ActiveJob =
   | { kind: 'oneoff'; job: OneOffJob; stopping: boolean }
-  | { kind: 'continuous'; subId: string; fen: string; seconds?: number; multipv: number; stopping: boolean; lines: Map<number, EngineLine>; depthReached: number };
+  | { kind: 'continuous'; subId: string; fen: string; seconds?: number; depth?: number; multipv: number; stopping: boolean; lines: Map<number, EngineLine>; depthReached: number };
 
 let worker: Worker | null = null;
 /** Set while the downloaded engine is being opened. */
@@ -382,6 +387,7 @@ function pump(): void {
         desiredSub.id !== activeJob.subId ||
         desiredSub.fen !== activeJob.fen ||
         desiredSub.seconds !== activeJob.seconds ||
+        desiredSub.depth !== activeJob.depth ||
         desiredSub.multipv !== activeJob.multipv;
       if (stale) stopActive();
     }
@@ -443,6 +449,7 @@ function pump(): void {
       subId: desiredSub.id,
       fen: desiredSub.fen,
       seconds: desiredSub.seconds,
+      depth: desiredSub.depth,
       multipv: clampedMpv,
       stopping: false,
       lines: new Map(desiredSub.lines),
@@ -450,7 +457,8 @@ function pump(): void {
     };
     emitSub(desiredSub, 'thinking', true, undefined, false);
     post(`position fen ${desiredSub.fen}`);
-    post(desiredSub.seconds ? `go movetime ${Math.round(desiredSub.seconds * 1000)}` : 'go infinite');
+    desiredSub.since = Date.now();
+    post(desiredSub.depth ? `go depth ${desiredSub.depth}` : desiredSub.seconds ? `go movetime ${Math.round(desiredSub.seconds * 1000)}` : 'go infinite');
   }
 }
 
@@ -482,7 +490,8 @@ function handleEngineOutput(line: string): void {
     const sub = continuousSubs.get(activeJob.subId);
     if (!sub || sub.fen !== activeJob.fen || sub.multipv !== activeJob.multipv) return;
     const parsed = parseInfoLine(line, activeJob.fen);
-    if (parsed && parsed.multipv <= activeJob.multipv) {
+    // A search that starts over on the same position first repeats depths that are on the screen already.
+    if (parsed && parsed.multipv <= activeJob.multipv && parsed.depth >= (sub.lines.get(parsed.multipv)?.depth ?? 0)) {
       activeJob.lines.set(parsed.multipv, parsed);
       sub.lines.set(parsed.multipv, parsed);
       if (parsed.depth > activeJob.depthReached) activeJob.depthReached = parsed.depth;
@@ -495,6 +504,8 @@ function handleEngineOutput(line: string): void {
   if (line.startsWith('bestmove')) {
     const finished = activeJob;
     activeJob = null;
+    const searched = finished?.kind === 'continuous' ? continuousSubs.get(finished.subId) : null;
+    if (searched) pauseClock(searched);
 
     if (finished?.kind === 'oneoff') {
       const { job } = finished;
@@ -517,7 +528,7 @@ function handleEngineOutput(line: string): void {
       }
     } else if (finished?.kind === 'continuous' && !finished.stopping) {
       const sub = continuousSubs.get(finished.subId);
-      if (sub && sub.fen === finished.fen && sub.multipv === finished.multipv && sub.seconds === finished.seconds) {
+      if (sub && sub.fen === finished.fen && sub.multipv === finished.multipv && sub.seconds === finished.seconds && sub.depth === finished.depth) {
         sub.done = true;
         emitSub(sub, 'done', true);
       }
@@ -610,11 +621,23 @@ export function engineMove(
   });
 }
 
+function pauseClock(sub: ContinuousSub): void {
+  if (sub.since !== null) sub.spent += Date.now() - sub.since;
+  sub.since = null;
+}
+
+/** What has been searched already is enough for this limit. */
+function reached(sub: ContinuousSub, seconds: number | undefined, depth: number | undefined): boolean {
+  if (!sub.lines.size) return false;
+  if (depth) return [...sub.lines.values()].every((l) => l.depth >= depth);
+  return !!seconds && sub.spent + (sub.since === null ? 0 : Date.now() - sub.since) >= seconds * 1000;
+}
+
 /** Subscribe a continuous analysis request (used by `useEngine`). */
 export function subscribeEngine(
   id: string,
   fen: string,
-  opts: { enabled: boolean; seconds?: number; multipv?: number },
+  opts: { enabled: boolean; seconds?: number; depth?: number; multipv?: number },
   onUpdate: (state: EngineState) => void,
 ): void {
   const existing = continuousSubs.get(id);
@@ -650,7 +673,8 @@ export function subscribeEngine(
     return;
   }
 
-  const sameRequest = existing && existing.fen === fen && existing.seconds === opts.seconds && existing.multipv === multipv;
+  const samePosition = existing && existing.fen === fen && existing.multipv === multipv;
+  const sameRequest = samePosition && existing.seconds === opts.seconds && existing.depth === opts.depth;
   if (sameRequest && existing) {
     existing.onUpdate = onUpdate;
     existing.activatedAt = ++activationSeq;
@@ -664,11 +688,24 @@ export function subscribeEngine(
     return;
   }
 
+  // Another limit for the same position: what was found stays, and the engine only goes on if that is not enough.
+  if (samePosition && existing && worker) {
+    existing.onUpdate = onUpdate;
+    existing.activatedAt = ++activationSeq;
+    existing.done = reached(existing, opts.seconds, opts.depth);
+    existing.seconds = opts.seconds;
+    existing.depth = opts.depth;
+    emitSub(existing, existing.done ? 'done' : ready ? 'thinking' : 'loading', true, undefined, false);
+    pump();
+    return;
+  }
+
   if (existing) clearThrottle(existing);
   const sub: ContinuousSub = {
     id,
     fen,
     seconds: opts.seconds,
+    depth: opts.depth,
     multipv,
     onUpdate,
     done: false,
@@ -678,6 +715,8 @@ export function subscribeEngine(
     throttleTimer: null,
     lastEmit: 0,
     activatedAt: ++activationSeq,
+    spent: 0,
+    since: null,
   };
   continuousSubs.set(id, sub);
   emitSub(sub, ready ? 'thinking' : 'loading', true, undefined, false);

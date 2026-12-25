@@ -8,6 +8,7 @@
 .focus { padding: clamp(20px, 3.5vh, 36px) 5%; display: grid; justify-items: start; gap: 7px; color: var(--on-dark); }
 .focus p { color: var(--on-dark-2); font-size: .83rem; font-weight: 500; }
 .focus h2 { max-width: 85%; font-size: clamp(1.49rem,2.15vw,1.91rem); letter-spacing: -.015em; }
+.focus > span { max-width: 38ch; }
 .focus a { margin-top: 13px; }
 .now { font-size: .76rem; font-weight: 600; color: var(--secondary-text); }
 .steps, .path { margin: 0; padding: 0; list-style: none; }
@@ -23,7 +24,7 @@
 .caption strong { font-size: 0.9rem; color: var(--text-0); line-height: 1.24; }
 a.step:hover strong, .path a:hover strong, .positions a:hover strong, .here { color: var(--secondary-text); text-decoration: underline; text-underline-offset: 3px; }
 .here { font-weight: 600; text-decoration: none; }
-.preview { min-width: 0; grid-column: 2; grid-row: 2 / span 6; align-self: start; position: sticky; top: 18px; }
+.preview { min-width: 0; grid-column: 2; grid-row: 2 / span 8; align-self: start; position: sticky; top: 18px; }
 .player { display: flex; gap: 9px; margin-block: 11px 7px; align-items: start; }
 .player > button { border: 1px solid var(--border-default); flex: none; }
 .moves { min-width: 0; flex: 1; }
@@ -58,8 +59,12 @@ a.step:hover strong, .path a:hover strong, .positions a:hover strong, .here { co
 .positions svg { border-radius: var(--r-sm); }
 
 .fromGames { grid-column: 1; display: grid; gap: 5px; align-items: center; }
+.ready { grid-column: 1; display: flex; align-items: center; justify-content: space-between; gap: 5px 18px; }
+.ready > div { display: grid; gap: 5px; min-width: 0; }
+.ready h2 { font-size: 1rem; }
+.ready > a { flex: none; }
 
-.steps, .journey, .fromGames, .activity, .recaps > section, .notation { background: var(--surf-0); border-radius: var(--r-lg); box-shadow: var(--shadow-card); padding: clamp(14px, 1.6vw, 22px); }
+.steps, .journey, .ready, .fromGames, .activity, .recaps > section, .notation { background: var(--surf-0); border-radius: var(--r-lg); box-shadow: var(--shadow-card); padding: clamp(14px, 1.6vw, 22px); }
 .steps { padding-block: 11px; }
 .step { padding-block: 11px; }
 a.step { margin-inline: -11px; padding-inline: 11px; }
@@ -76,6 +81,7 @@ a.step:hover, .path a:hover { background: var(--surf-2); }
   .focus p { font-size: .92rem; }
   .focus h2 { font-size: clamp(1.65rem,2.15vw,2.12rem); }
   .now { font-size: .84rem; }
+  .ready h2 { font-size: 1.1rem; }
   .steps li:not(:last-child)::before { left: 14px; }
   .step, .path a { gap: 14px; grid-template-columns: auto 58px minmax(0, 1fr) auto; padding: 10px 0; }
   .number { width: 28px; font-size: .94rem; }
@@ -94,7 +100,7 @@ a.step:hover, .path a:hover { background: var(--surf-2); }
   .path { margin-top: 14px; }
   .path a { grid-template-columns: 76px minmax(0, 1fr); padding-inline: 11px; }
   .path li::after { width: 9px; height: 9px; }
-  .path .caption, .fromGames { gap: 6px; }
+  .path .caption, .fromGames, .ready > div { gap: 6px; }
   .positions { gap: 12px; margin-top: 12px; grid-template-columns: repeat(2, minmax(0,1fr)); }
   .positions a { gap: 6px; font-size: .85rem; }
   .page { grid-template-columns: minmax(0,1fr); gap: 16px; }
@@ -102,7 +108,7 @@ a.step:hover, .path a:hover { background: var(--surf-2); }
   .focus a, .remark { margin-top: 8px; }
   .step { grid-template-columns: auto 48px minmax(0,1fr) auto; gap: 10px; padding-block: 12px; }
   .preview { position: static; grid-row: auto; grid-column: 1; width: min(100%, 510px); margin: auto; }
-  .steps, .journey, .fromGames, .activity, .recaps > section, .notation { padding: clamp(16px, 1.6vw, 24px); }
+  .steps, .journey, .ready, .fromGames, .activity, .recaps > section, .notation { padding: clamp(16px, 1.6vw, 24px); }
   .steps { padding-block: 12px; }
   .notation { margin-top: 20px; padding-block: 16px; }
   .recaps { gap: 24px; }

@@ -254,7 +254,7 @@ export function RestoreBackupDialog({
     <Dialog open={!!fileName} title="Restore backup" onClose={onClose}>
       <div className={s.form}>
         <p className={s.warnMsg}>
-          Restoring <strong>{fileName}</strong> replaces all current repertoires, study progress, saved lines, activity history and settings in this browser.
+          Restoring <strong>{fileName}</strong> replaces what this browser holds: your repertoires, study progress, saved lines, activity and settings. If the file has them, it also replaces your imported games and their reviews, your connected accounts, and your puzzle, rating, master game and endgame results.
         </p>
         <p className={s.inlineMsg}>Download a backup of your current data first if you want a copy.</p>
         {error && (

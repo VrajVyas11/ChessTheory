@@ -77,6 +77,9 @@
 .problemLoc { color: var(--state-warn); font-weight: 600; white-space: nowrap; font-variant-numeric: tabular-nums; }
 
 .destGrid { display: grid; gap: 11px; }
+.linkRow { display: flex; align-items: end; gap: 9px; }
+.linkRow > label { flex: 1; min-width: 0; }
+.linkRow > button { flex: none; min-width: 103px; }
 .inlineRow { display: flex; flex-wrap: wrap; align-items: center; gap: 9px; }
 .progressStatus { display: grid; gap: 5px; font-size: 0.81rem; color: var(--text-1); }
 
@@ -117,6 +120,7 @@
   .problemList { max-height: 220px; }
   .problemList li { gap: 4px 12px; padding: 8px 12px; font-size: 0.88rem; }
   .destGrid { gap: 12px; }
+  .linkRow { gap: 10px; }
   .progressStatus { gap: 6px; font-size: 0.9rem; }
   .row { grid-template-columns: 90px minmax(0, 1fr); gap: 14px; padding: 14px; }
   .progressCol, .actions { grid-column: 1 / -1; }
@@ -125,5 +129,7 @@
 @media (max-width: 520px) {
   .previewRow { grid-template-columns: 1fr; }
   .miniWrap { width: 112px; }
+  .linkRow { flex-direction: column; align-items: stretch; }
+  .linkRow > button { align-self: start; }
   .page { gap: 28px; }
 }

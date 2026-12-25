@@ -7,6 +7,8 @@
 .head { grid-column: 1 / -1; display: flex; align-items: center; gap: 5px 11px; min-height: 32px; }
 .head h1 { font-size: 1.13rem; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .head > button { flex: none; background: var(--surf-0); }
+.head .again { margin-left: auto; }
+.again + .steps { margin-left: 0; }
 .steps { margin-left: auto; flex: none; display: flex; align-items: center; gap: 7px; padding: 2px 4px 2px 11px; border-radius: var(--r-pill); background: var(--surf-0); font-size: .77rem; font-weight: 600; font-variant-numeric: tabular-nums; }
 
 .stage { min-width: 0; display: grid; gap: 5px; }
@@ -50,12 +52,16 @@
 .rest { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 9px; }
 .rest > * { flex: none; }
 .engine { display: grid; gap: 4px; font-size: .77rem; }
-.engine header { display: flex; align-items: center; justify-content: space-between; min-height: 25px; color: var(--text-2); font-variant-numeric: tabular-nums; }
-.engine header button { display: flex; align-items: center; gap: 7px; padding: 2px 4px; border: 0; border-radius: var(--r-pill); background: none; color: var(--text-0); font-weight: 600; cursor: pointer; }
-.engine header button i { position: relative; width: 28px; height: 16px; border-radius: var(--r-pill); background: var(--border-strong); transition: background .12s; }
-.engine header button i::after { content: ''; position: absolute; top: 2px; left: 2px; width: 12px; height: 12px; border-radius: 50%; background: var(--surf-1); transition: translate .12s; }
-.engine header button[aria-checked=true] i { background: var(--secondary); }
-.engine header button[aria-checked=true] i::after { translate: 12px 0; }
+.engine header { display: flex; align-items: center; min-height: 31px; color: var(--text-2); font-variant-numeric: tabular-nums; }
+/* The live depth, and beside it how far to go. */
+.engine header { flex-wrap: wrap; gap: 5px 9px; }
+.reached { margin-left: auto; white-space: nowrap; }
+.limit { display: flex; gap: 5px; }
+.engine header > button { display: flex; align-items: center; gap: 7px; padding: 2px 4px; border: 0; border-radius: var(--r-pill); background: none; color: var(--text-0); font-weight: 600; cursor: pointer; }
+.engine header > button i { position: relative; width: 28px; height: 16px; border-radius: var(--r-pill); background: var(--border-strong); transition: background .12s; }
+.engine header > button i::after { content: ''; position: absolute; top: 2px; left: 2px; width: 12px; height: 12px; border-radius: 50%; background: var(--surf-1); transition: translate .12s; }
+.engine header > button[aria-checked=true] i { background: var(--secondary); }
+.engine header > button[aria-checked=true] i::after { translate: 12px 0; }
 .engine ol { list-style: none; margin: 0; padding: 0; display: grid; }
 .engine li { display: flex; align-items: center; gap: 5px; height: 25px; min-width: 0; }
 .engine li > b { flex: none; width: 47px; padding: 2px 0; border-radius: var(--r-sm); text-align: center; font-size: .72rem; font-variant-numeric: tabular-nums; background: var(--side-black); color: var(--side-white); }
@@ -91,7 +97,10 @@
 }
 
 @media (max-width: 860px) {
-  .head { gap: 6px 12px; min-height: 32px; flex-wrap: wrap; }
+  .head { gap: 6px 12px; min-height: 32px; }
+  .head:has(.steps) { flex-wrap: wrap; }
+  /* Only the icon, so the names of the players keep their room. */
+  .again > span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
   .steps { gap: 8px; padding: 2px 4px 2px 12px; font-size: .86rem; margin: 0; }
   .strip { gap: 8px; padding: 0 6px 0 12px; height: 28px; margin: 0; font-size: .8rem; }
   .strip > i { width: 12px; height: 12px; }
@@ -108,16 +117,16 @@
   .title b { padding: 3px 10px; font-size: .86rem; }
   /* The buttons have to stay above the menu at the bottom. */
   .cause { padding: 3px 11px; font-size: .8rem; display: none; }
-  .buttons, .engine header button { gap: 8px; }
+  .buttons, .engine header > button { gap: 8px; }
   .buttons > button { min-height: 38px; }
   .line { max-height: 88px; }
   .line button, .engine li button { padding: 2px 6px; }
   .line small, .engine small { font-size: .88em; }
   .engine, .book { font-size: .86rem; }
   .engine header { min-height: 28px; }
-  .engine header button i { width: 32px; height: 18px; }
-  .engine header button i::after { width: 14px; height: 14px; }
-  .engine header button[aria-checked=true] i::after { translate: 14px 0; }
+  .engine header > button i { width: 32px; height: 18px; }
+  .engine header > button i::after { width: 14px; height: 14px; }
+  .engine header > button[aria-checked=true] i::after { translate: 14px 0; }
   .engine li { gap: 6px; height: 28px; }
   .engine li > b { width: 52px; font-size: .8rem; }
   .engine li > span { height: 28px; line-height: 28px; }
@@ -140,3 +149,15 @@
   .panel { height: auto; gap: 12px; }
   .card, .rest { padding: 14px; }
 }
+
+/* ---- Coaches: the card is a speech bubble. It has the same height for every move, so the buttons under it never move ---- */
+.says { --bubble: var(--surf-0); --words: 204px; }
+.card { height: var(--words); align-content: start; }
+.says .buttons { flex-wrap: nowrap; justify-content: flex-end; }
+.says .buttons > button { flex: none; }
+/* The bar beside the board shows the score, too. */
+@container (max-width: 400px) { .title b { display: none; } .title { gap: 9px; } }
+/* All buttons in one row. */
+@container (max-width: 360px) { .says .buttons { gap: 6px; } .says .buttons > button { padding-inline: 11px; } }
+@container (max-width: 310px) { .card { --words: 222px; } .says .buttons > button { padding-inline: 8px; font-size: .79rem; gap: 5px; } }
+@media (max-width: 860px) { .says { --words: 164px; } .card { padding: 11px 14px; gap: 8px; } .card p { font-size: .9rem; line-height: 1.42; } }

@@ -9,7 +9,11 @@ const set = vi.hoisted((): Puzzle[] => Array.from({ length: 12 }, (_, i) => ({
   id: `p${i}`, fen: 'rnbqkbnr/pppp1ppp/8/4p3/2B1P3/8/PPPP1PPP/RNBQK1NR b KQkq - 1 2', moves: ['b8c6', 'd1h5', 'g8f6', 'h5f7'],
   rating: 900 + i, themes: ['attackingF2F7'], game: '', color: 'white', ours: false,
 })));
-vi.mock('@/puzzles', async (original) => ({ ...await original<object>(), loadPuzzles: async () => set }));
+const ofItalian = vi.hoisted(() => ['i0', 'i1']);
+vi.mock('@/puzzles', async (original) => ({
+  ...await original<object>(), loadPuzzles: async () => set, openingPuzzleCount: (id: string) => (id === 'italian' ? 2 : 0),
+  loadOpeningPuzzles: async () => ofItalian.map((id) => ({ ...set[0]!, id, openings: ['italian'] })),
+}));
 
 beforeEach(() => { vi.useFakeTimers(); usePuzzles.setState({ ready: true, progress: NEW_PROGRESS }); });
 afterEach(() => { vi.useRealTimers(); });
@@ -63,4 +67,52 @@ it('ends a Rush at the third miss and calls it a record only when it is one', as
   expect(screen.getByRole('heading', { name: '1 solved' })).toBeInTheDocument();
   expect(screen.getByText('Your best is 1.')).toBeInTheDocument();
   expect(screen.getAllByRole('link', { name: /Rated/ })).toHaveLength(3);
+});
+
+/** Both moves of the test's puzzle, the first a wrong one if asked. */
+const solve = async (missFirst = false) => {
+  await wait();
+  if (missFirst) { move('d1', 'g4'); await wait(1000); }
+  move('d1', 'h5');
+  await wait();
+  move('h5', 'f7');
+};
+
+it('opens the puzzles of an opening from its address and counts them apart from the 1,000', async () => {
+  usePuzzles.setState({ progress: { ...NEW_PROGRESS, done: { p1: 'solved' } } });
+  await open('/puzzles?opening=italian');
+  expect(screen.getByRole('combobox', { name: 'Theme' })).toHaveTextContent('Italian Game');
+  expect(screen.getByText('Solved').nextSibling).toHaveTextContent('0 of 2');
+  await solve();
+  expect(screen.getByText('Solved', { selector: 'dt' }).nextSibling).toHaveTextContent('1 of 2');
+  act(() => screen.getByRole('combobox', { name: 'Theme' }).click());
+  act(() => screen.getByRole('option', { name: 'All puzzles' }).click());
+  await wait();
+  expect(screen.getByText('Solved', { selector: 'dt' }).nextSibling).toHaveTextContent('1 of 12');
+  expect(Object.keys(usePuzzles.getState().progress.done)).toHaveLength(2);
+});
+
+it('brings back a missed opening puzzle among the missed ones, and ignores an unknown opening', async () => {
+  usePuzzles.setState({ progress: { ...NEW_PROGRESS, done: { i1: 'failed' } } });
+  const page = await open('/puzzles?theme=missed');
+  expect(screen.getByText(/You have tried this one before/)).toBeInTheDocument();
+  page.unmount();
+  await open('/puzzles?opening=my-own');
+  expect(screen.getByRole('combobox', { name: 'Theme' })).toHaveTextContent('All puzzles');
+});
+
+it('counts the first try at the daily puzzle and lets a miss be played again', async () => {
+  await open('/puzzles?daily=1');
+  const today = () => screen.getByText('Today', { selector: 'dt' }).nextSibling;
+  expect(today()).toHaveTextContent('Open');
+  await solve(true);
+  expect(today()).toHaveTextContent('Missed');
+  click('Try again');
+  await wait();
+  await solve();
+  expect(screen.getByRole('heading', { name: 'Solved' })).toBeInTheDocument();
+  expect(today()).toHaveTextContent('Missed');
+  expect(Object.values(usePuzzles.getState().progress.daily)).toEqual(['failed']);
+  click(/More puzzles/);
+  expect(screen.getByRole('radio', { name: 'Rated' })).toBeChecked();
 });

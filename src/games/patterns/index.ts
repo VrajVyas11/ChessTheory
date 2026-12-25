@@ -7,6 +7,7 @@ import type { Evidence, Found } from './shared';
 import { losesOnTime, rushes, timeTrouble } from './time';
 
 export type { Evidence } from './shared';
+export { repeatedMoves } from './repeats';
 
 const DETECTORS: ((e: Evidence) => Found[])[] = [
   departures, openingResults, knowsTheLines,

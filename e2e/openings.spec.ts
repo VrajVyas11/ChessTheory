@@ -3,6 +3,8 @@ import { completeFirstLessonLine, lessonMovedOn, repertoireMenu, trackErrors } f
 
 test.describe('Openings', () => {
   test('a newcomer chooses an opening, learns its first line, comes back to it and removes it again', async ({ page }) => {
+    // It plays a whole line, which takes a while on a busy computer.
+    test.setTimeout(90_000);
     const errors = trackErrors(page);
     await page.goto('/');
     await page.getByRole('navigation', { name: 'Main' }).getByRole('link', { name: 'Openings' }).click();

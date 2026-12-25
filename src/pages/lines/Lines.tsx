@@ -2,11 +2,10 @@ import { Search } from 'lucide-react';
 import { useDeferredValue, useMemo, useState } from 'react';
 import { courseChapters, courseOpenings } from '@/domain/tree';
 import type { Repertoire } from '@/domain/types';
-import { chapterLines, LevelPicker, lineNames, PositionThumb, STRENGTH_NAME } from '@/shared';
+import { chapterLines, lineNames, PositionThumb, STRENGTH_NAME } from '@/shared';
 import { getLines, useActive, useLevel, useStore } from '@/store';
 import { lineStrength, STRENGTHS, type Strength } from '@/train';
 import { Button, ButtonLink, Empty, inputClass, Select } from '@/ui';
-import { LearnTabs } from '../learn/LearnTabs';
 import type { Group } from './LineGroups';
 import { LineList } from './LineList';
 import s from './lines.module.css';
@@ -61,11 +60,6 @@ function FilteredLines({ rep }: { rep: Repertoire }) {
 
   return (
     <div className={s.page}>
-      <header className={s.head}>
-        <h1>Learn</h1>
-        <LearnTabs />
-        <LevelPicker rep={rep} counts />
-      </header>
       <div className={s.filters}>
         <label className={s.search}><Search size={15} aria-hidden="true" /><span className="sr-only">Search lines</span>
           <input className={inputClass} type="search" placeholder="Search moves or names" value={query} onChange={(e) => setQuery(e.target.value)} />

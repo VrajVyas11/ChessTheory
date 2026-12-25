@@ -1,6 +1,6 @@
 // Runs after `vite build`: writes an HTML file for each page with its own title and description, the sitemap and
 // robots.txt. The address comes from SITE_URL, or on Vercel from the project's own domain.
-import { mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdirSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { build } from 'vite';
@@ -16,7 +16,7 @@ const { draw, PATHS } = await import(pathToFileURL(join(tool, 'prerender.js')).h
 // The code and styles of a page that index.html does not load by itself. Without them a drawn page would first show unstyled.
 const manifest = JSON.parse(readFileSync(join(dist, '.vite', 'manifest.json'), 'utf8'));
 rmSync(join(dist, '.vite'), { recursive: true });
-const FILES = { '/openings': 'openings/Openings', '/practice': 'practice/Practice', '/games': 'games/Games', '/puzzles': 'puzzles/Puzzles', '/explore': 'explore/Explore' };
+const FILES = { '/openings': 'openings/Openings', '/practice': 'practice/Practice', '/games': 'games/Games', '/puzzles': 'puzzles/Puzzles', '/explore': 'explore/Explore', '/endgames': 'endgames/Endgames', '/model': 'model/ModelGamesPage' };
 function linksOf(path) {
   const source = FILES[path] ?? (path.startsWith('/openings/') && 'openings/OpeningPage');
   if (!source) return '';
@@ -61,5 +61,12 @@ ${listed.map((path) => `  <url><loc>${site}${path}</loc></url>`).join('\n')}
 </urlset>
 `);
 writeFileSync(join(dist, 'robots.txt'), `User-agent: *\nAllow: /\nDisallow: /api/\n\nSitemap: ${site}/sitemap.xml\n`);
+
+// What the app needs to start without a connection. Openings, puzzles and large photos are kept once they have been used.
+const assets = readdirSync(join(dist, 'assets'), { withFileTypes: true })
+  .filter((f) => f.isFile() && !(f.name.endsWith('.webp') && statSync(join(dist, 'assets', f.name)).size > 30_000)).map((f) => `/assets/${f.name}`);
+const files = ['/app', '/before-paint.js', '/favicon.svg', '/site.webmanifest', '/icon-192.png', ...assets];
+writeFileSync(join(dist, 'sw.js'), readFileSync(join(root, 'scripts', 'sw.js'), 'utf8').replace('__BUILD__', String(Date.now())).replace('__FILES__', () => JSON.stringify(files)));
+
 rmSync(tool, { recursive: true, force: true });
 console.log(`Made ${PATHS.length} pages for ${site}, ${listed.length} of them for search engines`);

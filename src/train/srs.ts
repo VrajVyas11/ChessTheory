@@ -20,6 +20,8 @@ export interface StudyCard {
   fsrs: Card;
   right: number;
   wrong: number;
+  /** How it went the last time. Missing on cards from before this was kept. */
+  last?: Grade;
 }
 
 export type Grade = 'again' | 'hard' | 'good' | 'easy';
@@ -40,6 +42,7 @@ export function review(card: StudyCard | undefined, key: string, repId: string, 
     reps: next.reps, lapses: next.lapses, lastReview: now, fsrs: next,
     right: (card?.right ?? 0) + (grade === 'again' ? 0 : 1),
     wrong: (card?.wrong ?? 0) + (grade === 'again' ? 1 : 0),
+    last: grade,
   };
 }
 

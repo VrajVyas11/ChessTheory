@@ -89,6 +89,8 @@ export interface GameReview {
   /** Missing in the first version, which had fewer classes and nothing on the opponent's moves. */
   version?: number;
   depth: number;
+  /** Made with the fast setting, which looks a quarter as long. */
+  fast?: boolean;
   accuracy: number;
   evals: number[];
   moves: MoveReview[];
@@ -136,6 +138,10 @@ export interface Pattern {
   examples: PatternExample[];
   /** One thing to do now, inside the app. */
   action: { label: string; to: string } | null;
+  /** How often, in short: "6 times in 14 games". */
+  tally?: string;
+  /** The address that practises exactly these mistakes. */
+  drill?: string;
 }
 
 export interface Tally { games: number; wins: number; draws: number; losses: number; accuracy: number | null }
@@ -152,10 +158,12 @@ export interface GamesReport {
   /** Oldest first, one point per reviewed game. */
   trend: { gameId: string; playedAt: number; accuracy: number; rating: number | null }[];
   patterns: Pattern[];
+  /** The same wrong move in the same position in several games, costliest first. */
+  repeats: Pattern[];
   /** Moves worth practising: the user's mistakes with a clearly better move. */
   mistakes: { gameId: string; ply: number; fen: string; review: MoveReview }[];
 }
-export interface GameFilter { site: GameSource | null; color: Color | null; speed: Speed | null; days: number | null }
+export interface GameFilter { site: GameSource | null; color: Color | null; speed: Speed | null; days: number | null; rated: boolean | null }
 
 /** `useGames` from '@/games': the store of this feature. */
 export interface GamesState {

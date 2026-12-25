@@ -1,17 +1,17 @@
 import type { Repertoire } from '@/domain/types';
 import { factsOf, tally, type Facts } from './facts';
 import { groupOpenings } from './openings';
-import { findPatterns } from './patterns';
+import { findPatterns, repeatedMoves } from './patterns';
 import { fenBefore } from './replay';
 import type { Cause, Game, GameFilter, GameReview, GamesReport, Phase } from './types';
 
-export const NO_FILTER: GameFilter = { site: null, color: null, speed: null, days: null };
+export const NO_FILTER: GameFilter = { site: null, color: null, speed: null, days: null, rated: null };
 const DAY = 24 * 3600 * 1000;
 
 export function filterGames(games: Game[], filter: GameFilter, now = Date.now()): Game[] {
-  const { site, color, speed, days } = filter;
+  const { site, color, speed, days, rated } = filter;
   return games.filter((g) => (!site || g.site === site) && (!color || g.color === color) && (!speed || g.speed === speed)
-    && (!days || g.playedAt >= now - days * DAY));
+    && (rated === null || g.rated === rated) && (!days || g.playedAt >= now - days * DAY));
 }
 
 export interface ReportOptions { now?: number; activeId?: string }
@@ -22,6 +22,7 @@ export function buildReport(
   const all = filterGames(games.filter((g) => !g.foreign), filter, options.now).map((g) => factsOf(g, reviews[g.id], repertoires));
   const reviewed = all.filter((f) => f.review);
   const openings = groupOpenings(all, repertoires);
+  const evidence = { all, reviewed, openings, repertoires, activeId: options.activeId ?? null };
   const ofColor = (color: Game['color']) => tally(all.filter((f) => f.game.color === color));
   return {
     games: all.length, reviewed: reviewed.length, overall: tally(all),
@@ -31,7 +32,8 @@ export function buildReport(
     causes: countCauses(reviewed),
     trend: reviewed.map(({ game, review }) => ({ gameId: game.id, playedAt: game.playedAt, accuracy: review!.accuracy, rating: game.me.rating }))
       .sort((a, b) => a.playedAt - b.playedAt),
-    patterns: findPatterns({ all, reviewed, openings, repertoires, activeId: options.activeId ?? null }),
+    patterns: findPatterns(evidence),
+    repeats: repeatedMoves(evidence),
     mistakes: reviewed.flatMap((f) => f.mistakes.map((review) => ({ gameId: f.game.id, ply: review.ply, fen: fenBefore(f.game, review.ply), review })))
       .sort((a, b) => b.review.loss - a.review.loss),
   };

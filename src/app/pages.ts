@@ -24,20 +24,25 @@ export const ChapterPage = page(() => import('@/pages/learn/ChapterPage'));
 export const Practice = page(() => import('@/pages/practice/Practice'));
 export const Train = page(() => import('@/pages/practice/Train'));
 export const Spar = page(() => import('@/pages/practice/Spar'));
+export const Endgames = page(() => import('@/pages/endgames/Endgames'));
+export const ModelGames = page(() => import('@/pages/model/ModelGamesPage'));
+export const ModelGame = page(() => import('@/pages/model/ModelGame'));
 export const Puzzles = page(() => import('@/pages/puzzles/Puzzles'));
 export const Explore = page(() => import('@/pages/explore/Explore'));
 export const Lines = page(() => import('@/pages/lines/Lines'));
+export const MyRepertoire = page(() => import('@/pages/repertoire/Repertoire'));
+export const Test = page(() => import('@/pages/test/Test'));
 export const Openings = page(() => import('@/pages/openings/Openings'));
 export const OpeningPage = page(() => import('@/pages/openings/OpeningPage'));
 export const Library = page(() => import('@/pages/library/Library'));
 export const Settings = page(() => import('@/pages/settings/Settings'));
 export const Privacy = page(() => import('@/pages/privacy/Privacy'));
 
-const ALL = [Games, Review, MistakePractice, Insights, Learn, ChapterPage, Practice, Train, Spar, Puzzles, Explore, Lines, Openings, OpeningPage, Library, Settings, Privacy];
+const ALL = [Games, Review, MistakePractice, Insights, Learn, ChapterPage, Practice, Train, Spar, Puzzles, Endgames, ModelGames, ModelGame, Explore, Lines, MyRepertoire, Test, Openings, OpeningPage, Library, Settings, Privacy];
 
 /** The page that belongs to an address, for the ones that the build draws. */
 export function loadPage(pathname: string): Promise<unknown> {
-  const page = { '/openings': Openings, '/practice': Practice }[pathname];
+  const page = { '/openings': Openings, '/practice': Practice, '/endgames': Endgames, '/model': ModelGames, '/puzzles': Puzzles, '/games': Games, '/explore': Explore }[pathname];
   if (page) return page.load();
   return pathname.startsWith('/openings/') ? OpeningPage.load() : Promise.resolve();
 }

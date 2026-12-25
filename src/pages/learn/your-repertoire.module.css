@@ -1,0 +1,24 @@
+/* The same width and the same gaps for all three tabs, so that nothing moves from one to the next. */
+.frame { display: grid; grid-template-columns: minmax(0, 1fr); gap: 22px; max-width: 1060px; margin: auto; }
+.frame h1 { font-size: 1.7rem; font-weight: 600; }
+.head { display: flex; flex-wrap: wrap; align-items: center; gap: 13px 22px; }
+.head > :last-child:not(h1) { margin-left: auto; }
+.tabs { display: flex; gap: 18px; }
+.tabs a { padding: 5px 0; color: var(--text-2); font-weight: 500; text-decoration: none; border-bottom: 2px solid transparent; }
+.tabs a:hover { color: var(--text-0); }
+.tabs a[aria-current] { color: var(--primary-text); border-color: var(--primary); }
+.loading { padding: 40px 0; color: var(--text-2); text-align: center; max-width: none; }
+
+/* The tree is as tall as the window and scrolls inside its card. */
+@media (min-width: 1130px) { .frame:has([data-fill]) { grid-template-rows: auto minmax(0, 1fr); height: calc(100dvh - 54px); min-height: 480px; } }
+@media (max-width: 860px) {
+  .frame { gap: 24px; }
+  .frame h1 { font-size: 1.9rem; }
+  .head { gap: 14px 24px; }
+  .tabs { gap: 20px; }
+  .tabs a { padding: 6px 0; }
+}
+@media (max-width: 640px) {
+  .frame { gap: 16px; }
+  .head > :last-child:not(h1) { margin-left: 0; width: 100%; }
+}

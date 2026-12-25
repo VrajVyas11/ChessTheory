@@ -1,11 +1,11 @@
 import { useMemo } from 'react';
-import { Link } from 'react-router';
+import { Link, useSearchParams } from 'react-router';
 import { MiniBoard } from '@/board';
 import { playLine, START_FEN, turnOf } from '@/domain/chess';
 import { filterGames, useGames, useReport, type GamesReport, type Pattern } from '@/games';
 import { sideName } from '@/store';
 import { ButtonLink, Meter } from '@/ui';
-import { AnalysisControl, date, countGames, GameError, gameUrl, percent, useFilters } from '../games/shared';
+import { AnalysisControl, date, countGames, GameError, gameUrl, keepFilter, percent, useFilters } from '../games/shared';
 import { ReviewBar } from '../games/ReviewBar';
 import common from '../games/games.module.css';
 import s from './insights.module.css';
@@ -16,6 +16,7 @@ export default function Insights() {
   const games = useMemo(() => all.filter(g => !g.foreign), [all]);
   const reviews = useGames(st => st.reviews);
   const { filter, fields } = useFilters();
+  const [params] = useSearchParams();
   const report = useReport(filter);
   const pending = useMemo(() => filterGames(games, filter).filter(g => !reviews[g.id]).map(g => g.id), [games, reviews, filter]);
   if (!ready) return <p role="status">Loading insights…</p>;
@@ -27,9 +28,14 @@ export default function Insights() {
     <article className={s.pattern} key={p.id}>
       <div>
         <h3>{p.title}</h3>
+        {p.tally && <p className={s.tally}>{p.tally}</p>}
         <p>{p.detail}</p>
         <p className={s.advice}>{p.advice}</p>
-        {p.action && <Link to={p.action.to}>{p.action.label}</Link>}
+        {(p.drill || p.action) && <div className={s.actions}>
+          {p.drill && <ButtonLink size="sm" to={keepFilter(p.drill, params)}>{p.count > 1 && p.examples.length > 1 ? 'Practise these positions' : 'Practise this position'}</ButtonLink>}
+          {/* The button at the top of the page leads to all mistakes. Here their own drill takes its place. */}
+          {p.action && !(p.drill && p.action.to === '/games/practice') && <Link to={p.action.to}>{p.action.label}</Link>}
+        </div>}
       </div>
       {!!p.examples.length && <div className={s.examples}>
         {p.examples.slice(0,3).map(ex => <Link key={ex.gameId + ex.ply} to={gameUrl(ex.gameId,ex.ply)} aria-label={'Review ' + ex.played.san + ' in this game'}>
@@ -52,7 +58,7 @@ export default function Insights() {
         {!pending.length && !!report.mistakes.length && <ButtonLink to="/games/practice" variant="primary">Practise mistakes</ButtonLink>}
       </div>
       {!report.reviewed && <p>Opening results are ready. Review games to see tactical errors and accuracy.</p>}
-      {!!weaknesses.length && <section className={s.patterns}><h2>What to work on</h2>{patterns(weaknesses)}</section>}
+      {!!(report.repeats.length + weaknesses.length) && <section className={s.patterns}><h2>What to work on</h2>{patterns([...report.repeats, ...weaknesses])}</section>}
       {!!strengths.length && <section className={s.patterns}><h2>Strengths</h2>{patterns(strengths)}</section>}
       <Charts report={report} />
     </>}

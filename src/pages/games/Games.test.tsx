@@ -61,7 +61,7 @@ it('filters, steps through a class and shows the reply and the best move on oppo
   await userEvent.click(button('1 blunder by Black, step through them'));
   expect(screen.getByRole('heading', { name: 'Nf6 is a blunder' })).toBeInTheDocument();
   expect(arrow()).toBe('h5f7');
-  await userEvent.click(button('Best'));
+  await userEvent.click(button('Better move'));
   expect(arrow()).toBe('g7g6');
   await userEvent.click(button('Step through all moves again'));
   await userEvent.keyboard('{ArrowLeft}');

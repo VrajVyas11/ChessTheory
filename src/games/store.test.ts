@@ -4,7 +4,7 @@ import type { Game } from './types';
 import { makeGame, makeReview, times } from './testkit';
 
 const site = vi.hoisted(() => ({ games: [] as Game[], asked: [] as unknown[], fail: null as Error | null }));
-const engine = vi.hoisted(() => ({ gate: null as Promise<void> | null, reviewed: [] as string[], closed: 0, lookup: null as Promise<void> | null, opening: null as Game['opening'] }));
+const engine = vi.hoisted(() => ({ gate: null as Promise<void> | null, reviewed: [] as string[], closed: 0, lookup: null as Promise<void> | null, opening: null as Game['opening'], looks: [] as { fast?: boolean; scan: number; main: number }[] }));
 vi.mock('./sites/lichess', () => ({
   findLichess: async (name: string) => (name.trim().toLowerCase() === 'me' ? 'Me' : name.trim()),
   async *fetchLichess(_name: string, _ask: unknown, range: { max: number; since?: number; until?: number }) {
@@ -16,7 +16,10 @@ vi.mock('./sites/lichess', () => ({
 vi.mock('./evaluator', () => ({ createPool: () => ({ evaluate: vi.fn(), close: () => { engine.closed++; } }) }));
 vi.mock('./review', () => ({
   newProgress: () => ({ scan: new Map(), main: new Map(), check: new Map() }),
-  reviewGame: async (game: Game, _evaluate: unknown, { signal, onStep }: { signal: AbortSignal; onStep: (s: unknown) => void }) => {
+  reviewGame: async (game: Game, _evaluate: unknown, { signal, onStep, fast, progress }: { signal: AbortSignal; onStep: (s: unknown) => void; fast?: boolean; progress: { scan: Map<number, unknown>; main: Map<number, unknown> } }) => {
+    engine.looks.push({ fast, scan: progress.scan.size, main: progress.main.size });
+    progress.scan.set(0, []);
+    progress.main.set(0, []);
     onStep({ stage: 'scan', at: 1, evals: [0, 10], classes: ['book'], done: 25, total: 100 });
     await engine.gate;
     signal.throwIfAborted();
@@ -34,7 +37,7 @@ beforeEach(async () => {
   S().stop();
   await Promise.all([db.games.clear(), db.gameReviews.clear(), db.accounts.clear()]);
   Object.assign(site, { games: [], asked: [], fail: null });
-  Object.assign(engine, { gate: null, reviewed: [], closed: 0, lookup: null, opening: null });
+  Object.assign(engine, { gate: null, reviewed: [], closed: 0, lookup: null, opening: null, looks: [] });
   await reloadGames();
 });
 
@@ -156,6 +159,30 @@ describe('reviewing in the background', () => {
     expect(S()).toMatchObject({ reviews: {}, error: null });
     await S().analyse(undefined, 1);
     expect(Object.keys(S().reviews)).toHaveLength(1);
+  });
+  it('starts the longer looks over when a stopped fast review becomes a thorough one', async () => {
+    const { useStore } = await import('@/store');
+    const depth = (reviewDepth: 'fast' | 'deep') => useStore.setState((s) => ({ settings: { ...s.settings, reviewDepth } }));
+    const id = S().games[0]!.id;
+    const stopped = async () => {
+      let open = () => {};
+      engine.gate = new Promise((r) => { open = r; });
+      const running = S().analyse([id]);
+      const before = engine.looks.length;
+      await vi.waitFor(() => expect(engine.looks.length).toBeGreaterThan(before));
+      S().stop();
+      open();
+      await running;
+    };
+    depth('fast');
+    await stopped();
+    await stopped();
+    depth('deep');
+    await S().analyse([id]);
+    expect(engine.looks).toEqual([{ fast: true, scan: 0, main: 0 }, { fast: true, scan: 1, main: 1 }, { fast: false, scan: 1, main: 0 }]);
+    // A game that has its review can be reviewed once more, from the beginning.
+    await S().analyse([id]);
+    expect(engine.looks.at(-1)).toEqual({ fast: false, scan: 0, main: 0 });
   });
 });
 

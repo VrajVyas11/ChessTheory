@@ -49,6 +49,8 @@ export const isActive = (e: Evidence, repId: string | null): repId is string => 
 
 export const count = (n: number, one: string, many = `${one}s`): string => `${n} ${n === 1 ? one : many}`;
 export const times = (n: number): string => (n === 1 ? 'once' : n === 2 ? 'twice' : `${n} times`);
+/** "6 times in 14 games" */
+export const timesIn = (n: number, games: number): string => `${n} times in ${count(games, 'game')}`;
 export const percent = (n: number): string => `${Math.round(n)}%`;
 export const joined = (items: string[]): string => (items.length > 1 ? `${items.slice(0, -1).join(', ')} and ${items.at(-1)}` : items[0] ?? '');
 /** "2 wins, 1 draw and 5 losses" */
@@ -59,7 +61,7 @@ export function resultsOf(list: Facts[]): string {
 }
 
 /** The score the ratings predict, in percent. Null when too few ratings are known. */
-export function expectedScore(list: Facts[]): number | null {
+export function expectedScore(list: Pick<Facts, 'game'>[]): number | null {
   const known = list.flatMap(({ game: { me, opponent } }) => (me.rating && opponent.rating ? [1 / (1 + 10 ** ((opponent.rating - me.rating) / 400))] : []));
   return known.length >= list.length * 0.8 && known.length ? 100 * mean(known) : null;
 }

@@ -12,6 +12,7 @@ import { note } from '@/visits';
 import { MainAction } from './MainAction';
 import type { SessionInfo } from './TrainerView';
 import type { Trainer } from './useTrainer';
+import test from '../test/test.module.css';
 import s from './practice.module.css';
 
 /** What was learned, what to look at again, and one button for what comes next. */
@@ -36,7 +37,10 @@ export function Summary({ rep, t, info }: { rep: Repertoire; t: Trainer; info: S
             {next.line && <LineThumb rep={rep} line={next.line} eager />}
             <MainAction onClick={() => info.start(next.to)}><span>{next.label}</span><ArrowRight size={16} aria-hidden="true" /></MainAction>
           </div>
-          <ButtonLink variant="ghost" to={info.back.to}>{info.back.label}</ButtonLink>
+          <div className={test.quiet}>
+            {learned && lines.length > 0 && <ButtonLink variant="ghost" to="/test">Test me on what I've learned</ButtonLink>}
+            <ButtonLink variant="ghost" to={info.back.to}>{info.back.label}</ButtonLink>
+          </div>
         </div>
         <div className={s.resultPhoto}><Photo name="done" eager /></div>
       </section>

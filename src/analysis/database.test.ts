@@ -1,10 +1,12 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { START_FEN } from '@/domain/chess';
+import { GET } from '../../api/explorer';
 import {
   __resetDatabaseForTests,
   DbError,
   normaliseExplorerUci,
   queryDatabase,
+  RATING_BANDS,
   setPersonalToken,
 } from './database';
 
@@ -79,6 +81,26 @@ describe('queryDatabase', () => {
     const [url, init] = fetchMock.mock.calls[0]!;
     expect(String(url)).toMatch(/^https:\/\/explorer\.lichess\.ovh\/masters\?topGames=0&fen=/);
     expect((init?.headers as Record<string, string>)?.Authorization).toBe('Bearer lip_test_token');
+  });
+
+  it('asks for one rating group, through the site or with a personal token', async () => {
+    const fetchMock = vi.spyOn(globalThis, 'fetch').mockImplementation(async () => okResponse({ white: 1, draws: 0, black: 0, moves: [] }));
+    await queryDatabase(START_FEN, 'r1400');
+    expect(String(fetchMock.mock.calls[0]?.[0])).toContain('/api/explorer?source=r1400&');
+    __resetDatabaseForTests();
+    setPersonalToken('lip_test_token');
+    for (const source of ['r1400', 'r0', 'club'] as const) await queryDatabase(START_FEN, source);
+    expect(fetchMock.mock.calls.slice(1).map(([url]) => new URL(String(url)).searchParams.get('ratings'))).toEqual(['1400', '0', '1200,1400,1600,1800']);
+  });
+
+  it('has the same rating groups as the function of the site', async () => {
+    const fetchMock = vi.spyOn(globalThis, 'fetch').mockImplementation(async () => okResponse({ white: 1, draws: 0, black: 0, moves: [] }));
+    const ask = (source: string) => GET(new Request(`https://site.example/api/explorer?${new URLSearchParams({ source, fen: START_FEN.split(' ').slice(0, 4).join(' ') })}`));
+    for (const band of RATING_BANDS) {
+      expect((await ask(`r${band}`)).status).toBe(200);
+      expect(new URL(String(fetchMock.mock.lastCall?.[0])).searchParams.get('ratings')).toBe(String(band));
+    }
+    for (const source of ['r1300', 'r', 'r1000,1200', '1000']) expect((await ask(source)).status).toBe(400);
   });
 
   it('serialises requests so only one fetch runs at a time', async () => {

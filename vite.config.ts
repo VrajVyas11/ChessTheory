@@ -19,7 +19,7 @@ function api(): Plugin {
     // The same as the rewrite in vercel.json, which leaves addresses with a file of their own alone.
     server.middlewares.use((req, _res, next) => {
       const { pathname } = new URL(req.url ?? '/', 'http://localhost');
-      if (/^\/(learn|lines|explore|practice|train|spar|puzzles|games|insights|library|settings)(\/|$)/.test(pathname) && !existsSync(`dist${pathname}.html`)) req.url = '/app.html';
+      if (/^\/(learn|lines|explore|practice|train|test|repertoire|spar|puzzles|endgames|model|games|insights|library|settings)(\/|$)/.test(pathname) && !existsSync(`dist${pathname}.html`)) req.url = '/app.html';
       next();
     });
   } };
@@ -37,7 +37,7 @@ export default defineConfig(({ mode, isSsrBuild }) => {
     // Libraries change rarely, so a new version of the app leaves them in the browser's cache.
     build: isSsrBuild ? {} : { manifest: true, rolldownOptions: { output: {
       // The openings and puzzles get a folder of their own, so that the firewall can limit how fast somebody fetches them.
-      chunkFileNames: (chunk) => (/[\\/]src[\\/](content[\\/]openings|puzzles)[\\/][^\\/]+\.json$/.test(chunk.facadeModuleId ?? '') ? 'assets/book/[hash].js' : 'assets/[name]-[hash].js'),
+      chunkFileNames: (chunk) => (/[\\/]src[\\/](content[\\/]openings|puzzles|modelgames[\\/]data)[\\/][^\\/]+\.json$/.test(chunk.facadeModuleId ?? '') ? 'assets/book/[hash].js' : 'assets/[name]-[hash].js'),
       codeSplitting: { groups: [
       { name: 'react', test: /node_modules[\\/](react|react-dom|react-router|scheduler|zustand)[\\/]/ },
       { name: 'data', test: /node_modules[\\/](dexie|chess\.js|ts-fsrs)[\\/]/ },

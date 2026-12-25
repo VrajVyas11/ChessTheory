@@ -1,0 +1,77 @@
+/* The board and the panel are the ones of a lesson, from practice.module.css. Here is what only games have. */
+
+/* The kind of game keeps its place: the top of the panel, and above the board on a phone. */
+.top { min-width: 0; }
+.players { display: flex; align-items: center; justify-content: space-between; gap: 13px; min-height: 42px; color: var(--text-2); font-size: 0.84rem; font-variant-numeric: tabular-nums; }
+.players strong { font-weight: 600; color: var(--text-0); }
+@media (min-width: 881px) {
+  .stage > * { grid-row: 1; grid-column: 1; }
+  .stage > :last-child, .stage > .top { grid-column: 2; }
+  .stage > :last-child { padding-top: 74px; }
+  /* Beside a small board the choices and the result get the height they need. */
+  .panel.panel { min-height: max(100%, min(724px, var(--stage))); }
+  .top { z-index: 1; align-self: start; margin: 18px 22px 0; }
+}
+
+.body { flex: 0 1 auto !important; min-height: 0; overflow: auto; scrollbar-width: thin; display: flex; flex-direction: column; align-items: flex-start; gap: 18px; margin: 0 -5px; padding: 4px 5px; }
+.body > * { flex: none; max-width: 100%; }
+.wide { align-self: stretch; justify-self: stretch; }
+.field { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 7px 13px; width: 100%; }
+.field > span { font-size: 0.83rem; font-weight: 600; }
+.field > small { grid-column: 1 / -1; font-size: 0.81rem; color: var(--text-2); }
+/* Room for the longer of the two texts. */
+.says { min-height: 4.65em; line-height: 1.55; }
+.rules { margin: 0; padding-left: 16px; display: grid; gap: 5px; color: var(--text-2); font-size: 0.84rem; }
+/* On a low screen the button and the choices stay in sight, and what is under the button scrolls. */
+.start { flex: 0 1000 auto !important; min-height: 45px; overflow: auto; scrollbar-width: thin; display: grid; justify-items: start; gap: 14px; margin: 0 -5px; padding: 0 5px; }
+
+.rating { display: grid; gap: 9px; width: 100%; font-variant-numeric: tabular-nums; }
+.rating > p { display: flex; flex-wrap: wrap; align-items: baseline; gap: 7px; color: var(--text-2); }
+.rating > p strong { font-size: 1.44rem; font-weight: 600; color: var(--text-0); }
+.rating b { font-weight: 600; }
+.rating b[data-way='up'] { color: var(--state-success); }
+.rating b[data-way='down'] { color: var(--state-danger); }
+.history { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 7px; font-size: 0.84rem; font-weight: 550; }
+.history li { display: grid; padding: 5px 9px; border-radius: var(--r-sm); background: var(--surf-2); }
+.history span { font-size: 0.75rem; font-weight: 450; color: var(--text-2); }
+.outcome { display: grid; gap: 4px; }
+.outcome h2 { font-size: 1.44rem; font-weight: 600; line-height: 1.2; }
+.outcome p { color: var(--text-2); }
+.book { display: grid; justify-items: start; gap: 7px; width: 100%; padding-top: 13px; border-top: 1px solid var(--border-subtle); }
+.book h3 { font-size: 0.87rem; font-weight: 600; }
+
+/* The moves give up their room first. */
+.sheet.sheet { flex-shrink: 1000 !important; }
+
+/* The question takes the room of the button, so the moves above stay where they are. */
+.tools { min-height: 32px; font-size: 0.84rem; }
+.resign { margin-left: -13px; }
+
+@media (max-width: 880px) {
+  .body, .start, .sheet.sheet { flex: none !important; overflow: visible; }
+}
+@media (max-width: 860px) {
+  .players { font-size: 0.93rem; min-height: 46px; }
+  .body { gap: 20px; margin: 0 -6px; padding: 4px 6px; }
+  .field { gap: 8px 14px; }
+  .field > [role='radiogroup'] { width: 162px; }
+  .field > span { font-size: 0.92rem; }
+  .field > small { font-size: 0.9rem; }
+  .start { gap: 16px; margin: 0 -6px; padding: 0 6px; }
+  .rules { padding-left: 18px; font-size: 0.93rem; }
+  .history { gap: 8px; font-size: 0.93rem; }
+  .history span { font-size: 0.83rem; }
+  .outcome h2, .rating > p strong { font-size: 1.6rem; }
+  .book { gap: 8px; padding-top: 14px; }
+  .book h3 { font-size: 1rem; }
+  .tools { min-height: 38px; font-size: 0.93rem; }
+  .resign { margin-left: -14px; }
+}
+/* The choices matter more here than a board nothing happens on. */
+@media (max-width: 700px) { .preview { display: none; } }
+@media (max-width: 600px) {
+  .body, .next { order: 2; }
+  .start { order: 3; }
+  .tools { order: 4; }
+  .history li { padding: 5px 7px; }
+}

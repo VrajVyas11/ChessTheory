@@ -10,6 +10,19 @@ dist
 /src/content/openings/
 /src/content/catalogue.json
 /tools/content/
+/src/modelgames/data/
+/src/puzzles/openings.json
+/src/puzzles/openingCounts.json
+/src/modelgames/index.json
+/src/domain/structureBook.ts
+/src/endgames/lessons.ts
+/src/endgames/tablebase.json
+/src/coaches/lines/
+/src/coaches/people.ts
+
+# The recordings of the coaches and the tools that make them. The recordings are uploaded with the rest by the Vercel CLI
+/public/voice/
+/tools/voices/
 
 # Made by the build and the tests
 /public/engine/

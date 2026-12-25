@@ -18,8 +18,8 @@ describe('after a session', () => {
     return { ...c, [key]: review(undefined, key, rep.id, 'good', now) };
   }, {});
   const e4 = lines.filter((l) => l.chapterId === 'e4');
-  const chapter = { mode: 'learn', chapterId: 'e4', scope: '&chapter=e4', lines: e4, all: e4 };
-  const all = { mode: 'learn', chapterId: null, scope: '', lines, all: lines };
+  const chapter = { mode: 'learn', chapterId: 'e4', scope: '&chapter=e4', lines: e4, all: e4, limit: 12 };
+  const all = { mode: 'learn', chapterId: null, scope: '', lines, all: lines, limit: 12 };
 
   it('goes on with the next line of the chapter, then the next chapter', () => {
     expect(afterSession(rep, lines, know(e4.slice(0, 1)), names, chapter)).toMatchObject({ label: 'Next line: Pirc: 2.Nc3', to: '/train?mode=learn&chapter=e4', line: e4[1] });
@@ -30,5 +30,13 @@ describe('after a session', () => {
     expect(afterSession(rep, lines, know(e4, 0), names, { ...all, mode: 'review' }).label).toBe('Review 3 more moves');
     expect(afterSession(rep, lines, know(e4), names, { ...all, mode: 'review' }).label).toBe('Learn a new line: Indian: 1.d4');
     expect(afterSession(rep, lines, know(lines), names, all)).toEqual({ label: 'Play a practice game', to: '/spar' });
+  });
+
+  it('offers another round of weak spots while there are others to ask', () => {
+    const weeks = (list: Line[]) => know(list, Date.now() - 48 * 3_600_000);
+    const weak = { ...all, mode: 'weak' };
+    expect(afterSession(rep, lines, weeks(lines), names, weak)).toEqual({ label: '4 more weak spots', to: '/train?mode=weak' });
+    // What was found today rests, so nothing is asked twice.
+    expect(afterSession(rep, lines, know(lines), names, weak)).toEqual({ label: 'Play a practice game', to: '/spar' });
   });
 });

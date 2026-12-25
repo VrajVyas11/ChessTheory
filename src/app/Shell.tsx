@@ -1,4 +1,4 @@
-import { BookMarked, BookOpen, CalendarDays, ChartNoAxesColumn, Check, ChevronsUpDown, Compass, Ellipsis, Layers, Library, ListTree, Moon, PanelLeftClose, PanelLeftOpen, Puzzle, RotateCcw, Settings2, Sun, Swords, Target, TriangleAlert, Trophy, Zap, type LucideIcon } from 'lucide-react';
+import { BookMarked, BookOpen, CalendarDays, ChartNoAxesColumn, Check, ChevronsUpDown, CircleHelp, Compass, Ellipsis, Layers, Library, Moon, Network, PanelLeftClose, PanelLeftOpen, Puzzle, RotateCcw, Settings2, Sun, Swords, Target, TriangleAlert, Trophy, Zap, type LucideIcon } from 'lucide-react';
 import { useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router';
 import { sectionOf } from '@/pages/practice/section';
@@ -13,11 +13,11 @@ type Item = [label: string, to: string, icon: LucideIcon];
 const TODAY: Item = ['Today', '/', CalendarDays];
 const PHONE: Item[] = [TODAY, ['Learn', '/learn', BookOpen], ['Practice', '/practice', Swords], ['Games', '/games', Trophy]];
 const TOOLS: Item[] = [['Library', '/library', Library], ['Settings', '/settings', Settings2]];
-const GROUPS: { name: string; to?: string; items: Item[] }[] = [
-  { name: 'Learn', items: [['Openings', '/openings', BookMarked], ['Chapters', '/learn', BookOpen], ['All lines', '/lines', ListTree], ['Explore', '/explore', Compass]] },
-  { name: 'Practice', to: '/practice', items: [
+const GROUPS: { name: string; items: Item[] }[] = [
+  { name: 'Learn', items: [['Openings', '/openings', BookMarked], ['Your repertoire', '/learn', Network], ['Explore', '/explore', Compass]] },
+  { name: 'Practice', items: [
     ['Review', '/train?mode=review&from=practice', RotateCcw], ['New lines', '/train?mode=learn&from=practice', Layers],
-    ['Practice game', '/spar', Swords], ['Punish mistakes', '/train?mode=punish&from=practice', Zap], ['Weak spots', '/train?mode=weak&from=practice', Target], ['Puzzles', '/puzzles', Puzzle],
+    ['Test me', '/test', CircleHelp], ['Practice game', '/spar', Swords], ['Punish mistakes', '/train?mode=punish&from=practice', Zap], ['Weak spots', '/train?mode=weak&from=practice', Target], ['Puzzles', '/puzzles', Puzzle],
   ] },
   { name: 'Your games', items: [
     ['Games', '/games', Trophy], ['Insights', '/insights', ChartNoAxesColumn], ['Your mistakes', '/games/practice', TriangleAlert],
@@ -47,7 +47,7 @@ function Sections({ close, compact }: { close?: () => void; compact?: boolean })
   const params = new URLSearchParams(search);
   const selected = pathname === '/train'
     ? sectionOf(pathname, search) === '/practice' ? `/train?mode=${params.get('mode')}&from=practice` : sectionOf(pathname, search)
-    : pathname.startsWith('/learn/') ? '/learn' : pathname.startsWith('/games/') && pathname !== '/games/practice' ? '/games' : pathname;
+    : /^\/(learn\/|lines$|repertoire$)/.test(pathname) ? '/learn' : pathname === '/endgames' ? '/puzzles' : /^\/model(\/|$)/.test(pathname) ? '/openings' : pathname.startsWith('/games/') && pathname !== '/games/practice' ? '/games' : pathname;
   const item = ([label, to, Icon]: Item) => (
     <Link key={label} className={s.link} aria-current={selected === to ? 'page' : undefined} to={to} onClick={close} title={compact ? label : undefined} aria-label={label}>
       <Icon size={18} strokeWidth={1.8} aria-hidden="true" /><span>{label}</span>{label === 'Review' && <DueCount />}
@@ -55,10 +55,9 @@ function Sections({ close, compact }: { close?: () => void; compact?: boolean })
   );
   return <>
     {!close && <div className={s.group}>{item(TODAY)}</div>}
-    {GROUPS.map(({ name, to, items }) => (
+    {GROUPS.map(({ name, items }) => (
       <div key={name} className={s.group}>
-        {to ? <Link className={s.label} to={to} onClick={close} aria-current={pathname === to ? 'page' : undefined}>{name}</Link>
-          : <p className={s.label}>{name}</p>}
+        <p className={s.label}>{name}</p>
         {items.map(item)}
       </div>
     ))}
@@ -98,7 +97,7 @@ function RepertoireMenu({ compact }: { compact: boolean }) {
       else if (pathname === '/train' && (params.has('chapter') || params.has('line') || params.has('opening'))) {
         const section = params.get('from') === 'explore' ? '/explore' : params.get('mode') === 'line' ? '/lines' : sectionOf(pathname, search);
         void navigate(section, { replace: true });
-      } else if (pathname === '/spar' && params.has('opening')) void navigate('/spar', { replace: true });
+      } else if (pathname === '/spar' && (params.has('opening') || params.has('from'))) void navigate(params.get('mode') === 'rated' ? '/spar?mode=rated' : '/spar', { replace: true });
       setActive(id);
     }
     close();
@@ -152,6 +151,8 @@ export function Shell({ children }: { children: ReactNode }) {
   const [narrow, setNarrow] = useState(() => matchMedia('(max-width: 1150px)').matches);
   const compact = preference ?? narrow;
   const [more, setMore] = useState(false);
+  // Moves are played here. On a phone the room of the bar goes to the coach's buttons, and each of these pages has its own way out.
+  const playing = pathname === '/train' || pathname === '/spar';
   const control = compact ? 'Expand sidebar' : 'Collapse sidebar';
   useLayoutEffect(() => {
     const media = matchMedia('(max-width: 1150px)');
@@ -164,8 +165,9 @@ export function Shell({ children }: { children: ReactNode }) {
   }, [pathname]);
 
   const saveError = useStore(st => st.saveError);
+  const damaged = useStore(st => st.damaged);
   return (
-    <div className={cx(s.shell, compact && s.compact)}>
+    <div className={cx(s.shell, compact && s.compact, playing && s.playing)}>
       <a className={s.skip} href="#main">Skip to content</a>
       <header className={s.rail}>
         <div className={s.brandRow}>
@@ -193,6 +195,11 @@ export function Shell({ children }: { children: ReactNode }) {
         {saveError && (
           <p className={s.alert} role="alert">
             Changes aren't being saved in this browser ({saveError}). Download a backup from the Library so you don't lose work.
+          </p>
+        )}
+        {damaged.length > 0 && (
+          <p className={s.alert} role="alert">
+            Can't be read any more in this browser and left out: {damaged.join(', ')}. If you have a backup, restore it in the Library.
           </p>
         )}
         {children}

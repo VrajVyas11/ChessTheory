@@ -9,6 +9,8 @@ import { chapterLines, LevelPicker, noteFor, ProgressMeter, ScoreSheet, squaresO
 import { dayKey, getLines, streak, useActive, useLevel, useStore } from '@/store';
 import { progressOf, type StudyCard } from '@/train';
 import { ButtonLink, Empty, IconButton } from '@/ui';
+import { ReadyLine } from './ReadyLine';
+import { DailyPuzzle } from './DailyPuzzle';
 import { count, dateKey, session } from './session';
 import { usePreview } from './usePreview';
 import s from './today.module.css';
@@ -43,7 +45,7 @@ export default function Today() {
           <div className={s.focus}>
             <p>{game ? rep.name : opening?.name ?? rep.name} · {rep.color === 'white' ? 'White' : 'Black'}</p>
             <h2>{game ? now.title : chapter?.name ?? now.title}</h2>
-            <span>{now.detail}</span>
+            <span>{now.about ?? now.detail}</span>
             <ButtonLink to={now.url} size="lg" variant="primary">{now.action}<ArrowRight size={16} /></ButtonLink>
           </div>
         </div>
@@ -68,6 +70,8 @@ export default function Today() {
         </ol>
       </section>
       <Preview key={line.id + now.url} rep={rep} line={line} start={now.run?.guided ? undefined : now.run?.startAt ?? 0} />
+      <ReadyLine rep={rep} level={level} lines={lines} next={next} />
+      <DailyPuzzle />
       <Suspense fallback={null}><FromGames /></Suspense>
       <Activity mastered={progress.mastered} />
       <div className={s.recaps}>

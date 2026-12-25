@@ -6,10 +6,13 @@ export default defineConfig({
   fullyParallel: true,
   workers: 3,
   timeout: 45_000,
-  use: { baseURL: process.env.BASE_URL ?? 'http://localhost:5180', channel: 'chrome', trace: 'retain-on-failure' },
+  use: { baseURL: process.env.BASE_URL ?? 'http://localhost:5180', channel: 'chrome', trace: 'retain-on-failure',
+    // Tests answer some requests themselves, which a service worker would hide from them. offline.spec.ts switches it on.
+    serviceWorkers: 'block' },
   projects: [
     { name: 'desktop', use: { ...devices['Desktop Chrome'], channel: 'chrome', viewport: { width: 1440, height: 900 } } },
     { name: 'phone', use: { ...devices['Pixel 7'], channel: 'chrome' }, grep: /@phone/ },
   ],
-  webServer: { command: 'npm run dev -- --open false', url: 'http://localhost:5180', reuseExistingServer: true },
+  // With BASE_URL the site is already running somewhere.
+  webServer: process.env.BASE_URL ? undefined : { command: 'npm run dev -- --open false', url: 'http://localhost:5180', reuseExistingServer: true },
 });

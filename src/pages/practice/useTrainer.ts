@@ -23,7 +23,7 @@ interface State {
   helped: string[];
   /** The same from an earlier, unfinished pass. It still counts when the move is graded, so going back can't wipe out a mistake. */
   owed: Record<string, 'again' | 'hard'>;
-  /** Decisions of this run that already have their grade. */
+  /** Decisions of this pass that already have their grade. */
   answered: string[];
   score: { right: number; wrong: number; missed: string[] };
   /** Lines played from memory to the end, by id. */
@@ -36,6 +36,8 @@ type Action =
   | { type: 'miss'; miss: Miss; decision: string }
   | { type: 'retry' }
   | { type: 'hint'; decision: string }
+  /** Help that shows nothing in the lesson itself, such as looking at the engine. */
+  | { type: 'helped'; decision: string }
   | { type: 'answered'; decision: string; clean: boolean }
   | { type: 'end-run' }
   /** Starts this step of the current line over, whichever step is open now. */
@@ -44,6 +46,12 @@ type Action =
 
 /** A pass begins one move before the learner's first, so the opponent's move is seen being played. */
 const enter = (run: Run | undefined, phase: Phase = run?.guided ? 'guide' : 'recall') => ({ at: Math.max(0, (run?.startAt ?? 0) - 1), phase, miss: null, hint: 0 as const, wrong: [], helped: [] });
+
+/** A good move, only not the one of this line. It doesn't count as wrong. */
+export const forgiven = ({ verdict: { kind } }: Miss): boolean => kind === 'other-line' || kind === 'alternative';
+
+/** The moves that went wrong get another pass at the end. This is that pass, and there is no third. */
+export const isRepeat = (run: Run): boolean => run.graded.size === 0;
 
 export function initTrainer(runs: Run[]): State {
   return { queue: runs, run: 0, ...enter(runs[0]), owed: {}, answered: [], score: { right: 0, wrong: 0, missed: [] }, completed: [], finished: runs.length === 0 };
@@ -77,7 +85,7 @@ export function nextUp(s: State): Next {
   const after = reduceTrainer(s, { type: 'end-run' });
   const run = after.queue[after.run];
   if (after.finished || !run) return { kind: 'end' };
-  return { kind: run.graded.size ? 'line' : 'missed', run };
+  return { kind: isRepeat(run) ? 'missed' : 'line', run };
 }
 
 export function reduceTrainer(s: State, a: Action): State {
@@ -91,11 +99,13 @@ export function reduceTrainer(s: State, a: Action): State {
         completed: s.phase === 'recall' && s.at + 1 === run.line.nodeIds.length && !s.completed.includes(run.line.id) ? [...s.completed, run.line.id] : s.completed,
       };
     case 'miss':
-      return { ...s, miss: a.miss, wrong: s.phase === 'recall' && a.miss.verdict.kind !== 'other-line' && !s.wrong.includes(a.decision) ? [...s.wrong, a.decision] : s.wrong };
+      return { ...s, miss: a.miss, wrong: s.phase === 'recall' && !forgiven(a.miss) && !s.wrong.includes(a.decision) ? [...s.wrong, a.decision] : s.wrong };
     case 'retry':
       return { ...s, miss: null };
     case 'hint':
       return { ...s, hint: Math.min(2, s.hint + 1) as 0 | 1 | 2, helped: s.helped.includes(a.decision) ? s.helped : [...s.helped, a.decision] };
+    case 'helped':
+      return s.helped.includes(a.decision) ? s : { ...s, helped: [...s.helped, a.decision] };
     case 'answered':
       return {
         ...s,
@@ -108,7 +118,7 @@ export function reduceTrainer(s: State, a: Action): State {
     case 'end-run': {
       if (s.phase === 'guide') return { ...s, ...enter(run, 'recall') };
       // Ask missed moves once more before the session ends.
-      const again = s.wrong.filter((d) => run.graded.has(d));
+      const again = isRepeat(run) ? [] : s.wrong;
       const queue = again.length ? [...s.queue, { ...run, guided: false, graded: new Set<string>(), startAt: Math.max(0, Math.min(...again.map((d) => run.line.nodeIds.indexOf(d) + 1))) }] : s.queue;
       if (s.run + 1 >= queue.length) return { ...s, queue, finished: true };
       return { ...s, queue, run: s.run + 1, ...enter(queue[s.run + 1]), owed: {}, answered: [] };
@@ -137,7 +147,11 @@ export function useTrainer(rep: Repertoire, runs: Run[]) {
   const ids = run?.line.nodeIds ?? [];
   const node: RepNode = rep.nodes[ids[s.at - 1] ?? rep.rootId]!;
   const expected = ids[s.at] ? rep.nodes[ids[s.at]!] : undefined;
-  const ourTurn = isOurTurn(rep, node);
+  // On the way from one weak spot to the next the learner's moves are played, too.
+  const played = (n: RepNode | undefined) => s.phase === 'recall' && !!run?.why && !!n && isOurTurn(rep, n) && !run.why.has(n.id);
+  const byItself = !!expected && played(node);
+  const passing = byItself || (s.at > (run?.startAt ?? 0) && played(rep.nodes[node.parentId ?? '']));
+  const ourTurn = isOurTurn(rep, node) && !byItself;
   const lineDone = !!run && s.at >= ids.length;
   const gradedNow = useRef(new Set<string>());
 
@@ -160,35 +174,42 @@ export function useTrainer(rep: Repertoire, runs: Run[]) {
     const t = setTimeout(() => {
       dispatch({ type: 'advance' });
       playSound(expected.san.includes('x') ? 'capture' : 'move');
-    }, s.at < (run?.startAt ?? 0) ? FIRST_REPLY_MS : REPLY_MS[s.phase]);
+    }, s.at < (run?.startAt ?? 0) ? FIRST_REPLY_MS : byItself ? REPLY_MS.guide : REPLY_MS[s.phase]);
     return () => clearTimeout(t);
-  }, [expected, ourTurn, s.miss, s.finished, s.phase, s.at, run?.startAt, pass]);
+  }, [expected, ourTurn, s.miss, s.finished, s.phase, s.at, run?.startAt, byItself, pass]);
 
   const onMove = useCallback((uci: string) => {
     if (!expected || !ourTurn || s.miss || !run || accepted.current === step) return;
     const verdict = judge(rep, node, expected, uci, index);
     if (!verdict) return;
+    const decisionKey = positionKey(node.fen);
+    const count = (result: Grade) => {
+      if (s.phase !== 'recall' || gradedNow.current.has(decisionKey)) return;
+      gradedNow.current.add(decisionKey);
+      grade(rep, node.id, result);
+      dispatch({ type: 'answered', decision: node.id, clean: result === 'good' });
+    };
     if (verdict.kind === 'right') {
       accepted.current = step;
-      const decisionKey = positionKey(node.fen);
-      if (s.phase === 'recall' && run.graded.has(node.id) && !gradedNow.current.has(decisionKey)) {
-        gradedNow.current.add(decisionKey);
-        const result: Grade = s.wrong.includes(node.id) ? 'again' : s.owed[node.id] ?? (s.helped.includes(node.id) ? 'hard' : 'good');
-        grade(rep, node.id, result);
-        dispatch({ type: 'answered', decision: node.id, clean: result === 'good' });
-      }
+      const result: Grade = s.owed[node.id] ?? (s.helped.includes(node.id) ? 'hard' : 'good');
+      // A move on the way that is found counts for nothing, so that easy moves don't inflate the numbers. Help with it does count.
+      if (run.graded.has(node.id) || (result !== 'good' && !isRepeat(run))) count(result);
       dispatch({ type: 'advance' });
       playSound(expected.san.includes('x') ? 'capture' : 'move');
       return;
     }
     playSound('bad');
-    dispatch({ type: 'miss', decision: node.id, miss: { verdict, uci, fen: play(node.fen, uci)!.fen } });
-  }, [rep, node, expected, ourTurn, s.miss, s.phase, s.wrong, s.helped, s.owed, run, index, grade, step]);
+    const miss = { verdict, uci, fen: play(node.fen, uci)!.fen };
+    dispatch({ type: 'miss', decision: node.id, miss });
+    // Counted at once: whoever leaves now has still missed it.
+    if (!forgiven(miss)) count('again');
+  }, [rep, node, expected, ourTurn, s.miss, s.phase, s.helped, s.owed, run, index, grade, step]);
 
   return {
-    ...s, run, node, expected, ourTurn, landing, lineDone, onMove, next: useMemo(() => nextUp(s), [s]),
+    ...s, run, node, expected, ourTurn, landing, lineDone, /** The move just made, or the next one, is played without asking. */ passing, onMove, next: useMemo(() => nextUp(s), [s]),
     retry: useCallback(() => dispatch({ type: 'retry' }), []),
     giveHint: useCallback(() => dispatch({ type: 'hint', decision: node.id }), [node.id]),
+    markHelped: useCallback((decision: string) => dispatch({ type: 'helped', decision }), []),
     endRun: useCallback(() => { playSound('done'); dispatch({ type: 'end-run' }); }, []),
     go: useCallback((phase: Phase) => { setPass((n) => n + 1); dispatch({ type: 'go', phase }); }, []),
     finish: useCallback(() => dispatch({ type: 'finish' }), []),

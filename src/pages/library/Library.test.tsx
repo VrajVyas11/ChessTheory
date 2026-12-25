@@ -315,7 +315,7 @@ describe('Library', () => {
     fireEvent.change(input, { target: { files: [badFile] } });
 
     const dialog = await screen.findByRole('dialog', { name: 'Restore backup' });
-    expect(dialog).toHaveTextContent('replaces all current repertoires');
+    expect(dialog).toHaveTextContent('replaces what this browser holds');
 
     await user.click(within(dialog).getByRole('button', { name: 'Replace current data' }));
     expect(await within(dialog).findByRole('alert')).toHaveTextContent('This file is not a Chess Theory backup.');

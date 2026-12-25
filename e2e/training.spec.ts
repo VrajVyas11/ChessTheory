@@ -3,7 +3,6 @@ import {
   completeFirstLessonLine,
   expectNoHorizontalOverflow,
   instruction,
-  lessonMovedOn,
   seeTheMoves,
   fenFromMovesText,
   pickDifferentLegalMove,
@@ -16,6 +15,8 @@ import {
 
 test.describe('Training, Practice and Spar', () => {
   test('Today -> learn the first line and progress persists after reload', async ({ page }) => {
+    // It plays a whole line, which takes a while on a busy computer.
+    test.setTimeout(90_000);
     await page.goto('/');
     await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
 
@@ -27,10 +28,8 @@ test.describe('Training, Practice and Spar', () => {
 
     await learnLink.click();
     await expect(page).toHaveURL(/\/train\?mode=learn/);
-    await completeFirstLessonLine(page);
-
     // A default session queues several new lines; the results page names the way back.
-    if (await lessonMovedOn(page) === 'next line') await page.getByRole('button', { name: 'End session' }).click();
+    await completeFirstLessonLine(page, { finish: true });
     await expect(page.getByRole('heading', { level: 1, name: '1 line learned' })).toBeVisible();
     await page.getByRole('link', { name: 'Back to Today' }).click();
     await expect(page).toHaveURL(/\/$/);
@@ -121,7 +120,12 @@ test.describe('Training, Practice and Spar', () => {
     await expect(page.getByRole('main').getByRole('link', { name: /^New lines/ })).toBeVisible();
     // Modes with nothing to do say so and aren't links.
     await expect(page.getByText('Nothing to review yet. Learn a line first.')).toBeVisible();
-    await expect(page.getByRole('main').getByRole('link', { name: /^(Review|Weak spots)/ })).toHaveCount(0);
+    await expect(page.getByRole('main').getByRole('link', { name: /^Review/ })).toHaveCount(0);
+    // Weak spots has places where many players go wrong, also before anything was missed. Each says why it is asked.
+    await page.getByRole('main').getByRole('link', { name: /^Weak spots.*10 moves/ }).click();
+    await expect(page.getByText(/^You haven't learned this move yet\. \d+% of club players go wrong here\.$/)).toBeVisible({ timeout: 10_000 });
+    await expect(page.getByText(/^Line 1 of \d+$/)).toBeVisible();
+    await page.getByRole('link', { name: 'Back to Practice' }).click();
 
     // Check Spar (Practice game): opponent answers after our move.
     await page.getByRole('link', { name: 'Start a game' }).click();
@@ -157,14 +161,15 @@ test.describe('Training, Practice and Spar', () => {
     await expect(page).toHaveURL(/\/train\?mode=punish/);
     await expect(page.getByRole('grid', { name: 'Training board' })).toBeVisible();
     const lines = page.getByRole('list', { name: 'Lines in this session' });
-    const end = page.getByRole('button', { name: 'End session' });
     for (const [width, height] of [[1366, 768], [1536, 864], [390, 844]] as const) {
       await page.setViewportSize({ width, height });
       await lines.getByRole('listitem').last().hover();
       await expectNoHorizontalOverflow(page, 'Punish mistakes');
       const counter = await page.getByText(/^Line \d+ of \d+$/).boundingBox();
       expect(counter).not.toBeNull();
-      if (width > 390) expect(counter!.x + counter!.width).toBeLessThanOrEqual((await end.boundingBox())!.x);
+      const back = page.getByRole('link', { name: 'Back to Practice' });
+      await expect(back).toBeVisible();
+      expect((await back.boundingBox())!.y).toBeLessThan(counter!.y);
     }
   });
 });

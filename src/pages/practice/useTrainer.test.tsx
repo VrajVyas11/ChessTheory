@@ -188,6 +188,82 @@ describe('useTrainer', () => {
     expect(result.current.finished).toBe(true);
     expect(grade).toHaveBeenCalledTimes(2);
   });
+  it('counts a wrong move at once, so that leaving does not lose it', () => {
+    const { result, unmount } = setup();
+    tick();
+    act(() => result.current.onMove('a7a6'));
+    expect(grade.mock.calls.map((c) => c[2])).toEqual(['again']);
+    expect(result.current.score).toMatchObject({ right: 0, wrong: 1 });
+    act(() => result.current.retry());
+    act(() => result.current.onMove('b7b6'));
+    unmount();
+    expect(grade).toHaveBeenCalledTimes(1);
+  });
+  it('does not count a sound move that the repertoire answers differently', () => {
+    const made = fixture();
+    const first = made.nodes.root!.children[0]!;
+    const rep = { ...made, nodes: { ...made.nodes, [first]: { ...made.nodes[first]!, alts: ['c5'] } } };
+    const { result } = renderHook(() => useTrainer(rep, [lineRun(rep, linesOf(rep)[0]!, false, {})]), { wrapper });
+    tick();
+    act(() => result.current.onMove('c7c5'));
+    expect(result.current.miss?.verdict.kind).toBe('alternative');
+    act(() => result.current.retry());
+    act(() => result.current.onMove('d7d6'));
+    expect(grade.mock.calls.map((c) => c[2])).toEqual(['good']);
+    expect(result.current.wrong).toEqual([]);
+  });
+  const partly = (answer: (t: ReturnType<typeof useTrainer>) => void) => {
+    const rep = fixture();
+    const line = linesOf(rep)[0]!;
+    const { result } = renderHook(() => useTrainer(rep, [{ line, startAt: 0, graded: new Set([line.decisions[1]!]), guided: false }]), { wrapper });
+    tick();
+    act(() => answer(result.current));
+    return { result, line };
+  };
+  it('counts a mistake on the way to the due move, and asks for it again', () => {
+    const { result, line } = partly((t) => t.onMove('a7a6'));
+    expect(grade.mock.calls.map((c) => [c[1], c[2]])).toEqual([[line.decisions[0], 'again']]);
+    act(() => result.current.retry());
+    act(() => result.current.onMove('d7d6'));
+    tick();
+    act(() => result.current.onMove('g8f6'));
+    expect(result.current.score).toMatchObject({ right: 1, wrong: 1 });
+    expect(result.current.next.kind).toBe('missed');
+  });
+  it('counts help on the way, and leaves an easy move there uncounted', () => {
+    partly((t) => t.onMove('d7d6'));
+    expect(grade).not.toHaveBeenCalled();
+    const { result } = partly((t) => t.giveHint());
+    act(() => result.current.onMove('d7d6'));
+    expect(grade.mock.calls.map((c) => c[2])).toEqual(['hard']);
+  });
+  it('plays the moves between two weak spots by itself', () => {
+    const rep = addLine(createRepertoire({ id: 'w', name: '', color: 'black' }), 'root', ['e4', 'd6', 'd4', 'Nf6', 'Nc3', 'g6']).rep;
+    const line = linesOf(rep)[0]!;
+    const asked = [line.decisions[0]!, line.decisions[2]!];
+    const { result } = renderHook(() => useTrainer(rep, [{ line, startAt: 1, graded: new Set(asked), guided: false, why: new Map(asked.map((d) => [d, 'x'])) }]), { wrapper });
+    tick();
+    act(() => result.current.onMove('d7d6'));
+    expect(result.current.passing).toBe(false);
+    tick();
+    expect(result.current).toMatchObject({ at: 3, ourTurn: false, passing: true });
+    tick();
+    expect(result.current).toMatchObject({ at: 4, passing: true });
+    tick();
+    expect(result.current).toMatchObject({ at: 5, ourTurn: true, passing: false });
+    act(() => result.current.onMove('g7g6'));
+    expect(result.current.lineDone).toBe(true);
+    expect(grade.mock.calls.map((c) => c[1])).toEqual(asked);
+  });
+  it('counts a look at the engine as help without showing a hint', () => {
+    const { result } = setup();
+    tick();
+    act(() => { result.current.markHelped(result.current.node.id); result.current.markHelped(result.current.node.id); });
+    expect(result.current).toMatchObject({ hint: 0, miss: null, at: 1 });
+    expect(result.current.helped).toHaveLength(1);
+    act(() => result.current.onMove('d7d6'));
+    expect(grade.mock.calls.map((c) => c[2])).toEqual(['hard']);
+  });
   it('starts with White, prevents duplicate callbacks and cancels opponent timers on unmount', () => {
     const { result, unmount } = setup(false, 'white');
     expect(result.current.node.parentId).toBeNull();

@@ -1,11 +1,16 @@
 /**
  * Opening statistics from Lichess, which needs a token for them. The token stays here: visitors send only a position
- * and one of three databases, the address is put together from those, and only the numbers go back.
+ * and one of the databases below, the address is put together from those, and only the numbers go back.
  * Runs as a Vercel Function, and in the dev server through vite.config.ts.
  */
 const EXPLORER = 'https://explorer.lichess.ovh';
 const PLAYERS = 'lichess?variant=standard&speeds=blitz,rapid,classical&recentGames=0&topGames=0&ratings=';
-const SOURCES = new Map([['masters', 'masters?topGames=0'], ['club', `${PLAYERS}1200,1400,1600,1800`], ['strong', `${PLAYERS}2200,2500`]]);
+/** One rating group of Lichess each, for the opponent in rated games. The same list is in src/analysis/database.ts. */
+const BANDS = [0, 1000, 1200, 1400, 1600, 1800, 2000, 2200, 2500];
+const SOURCES = new Map([
+  ['masters', 'masters?topGames=0'], ['club', `${PLAYERS}1200,1400,1600,1800`], ['strong', `${PLAYERS}2200,2500`],
+  ...BANDS.map((from): [string, string] => [`r${from}`, `${PLAYERS}${from}`]),
+]);
 const PAUSE_MS = 60_000;
 let pausedUntil = 0;
 

@@ -1,5 +1,6 @@
 import { create } from 'zustand';
 import { db } from '@/store/db';
+import { soundAccount, soundGame, soundReview } from './backup';
 import { createPool, type Evaluation, type Evaluator } from './evaluator';
 import { newProgress, reviewGame, workFor, type Progress } from './review';
 import { flip, flipReview } from './replay';
@@ -32,12 +33,12 @@ let starting: Promise<void> | null = null;
 let doneBefore = 0;
 /** Carrying on after a reload, which the user didn't ask for just now. */
 let resuming = false;
-/** What a stopped review had already looked at. */
-const started = new Map<string, Progress>();
+/** What a stopped review had already looked at, and whether it was a fast one. */
+const started = new Map<string, { progress: Progress; fast?: boolean }>();
 
 /** The waiting games and the half-finished one, kept so that a reload can carry on. */
 const KEPT = 'chess-theory:review';
-interface Kept { waiting: string[]; total: number; looks?: { scan: [number, Evaluation[]][]; main: [number, Evaluation[]][]; check: [number, Evaluation[]][] } }
+interface Kept { waiting: string[]; total: number; looks?: { fast?: boolean; scan: [number, Evaluation[]][]; main: [number, Evaluation[]][]; check: [number, Evaluation[]][] } }
 function readKept(): Kept | null {
   try {
     const kept = JSON.parse(localStorage.getItem(KEPT) ?? 'null') as Kept | null;
@@ -102,11 +103,12 @@ export const useGames = create<GamesState>()((set, get) => {
     try {
       const [accounts, games, reviews] = await Promise.all([db.accounts.toArray(), db.games.toArray(), db.gameReviews.toArray()]);
       if (get().ready) return;
-      set({ ready: true, accounts, games: newestFirst(games), reviews: Object.fromEntries(reviews.map((r) => [r.gameId, r])) });
+      // A damaged record is left out, or it would stop every page that lists the games.
+      set({ ready: true, accounts: accounts.filter(soundAccount), games: newestFirst(games.filter(soundGame)), reviews: Object.fromEntries(reviews.filter(soundReview).map((r) => [r.gameId, r])) });
       const kept = readKept();
       if (kept) {
         const { looks } = kept;
-        if (looks) started.set(kept.waiting[0]!, { scan: new Map(looks.scan), main: new Map(looks.main), check: new Map(looks.check) });
+        if (looks) started.set(kept.waiting[0]!, { fast: looks.fast, progress: { scan: new Map(looks.scan), main: new Map(looks.main), check: new Map(looks.check) } });
         doneBefore = Math.max(0, (kept.total || 0) - kept.waiting.length);
         resuming = true;
         void get().analyse(kept.waiting);
@@ -219,10 +221,14 @@ export const useGames = create<GamesState>()((set, get) => {
   async function reviewOne(found: Game, evaluator: Evaluator, signal: AbortSignal) {
     let game = found;
     const { id } = game;
-    const progress: Progress = started.get(id) ?? newProgress();
-    started.set(id, progress);
-    keep({ waiting: queue, total: get().analysis.total });
     const { useStore } = await import('@/store');
+    signal.throwIfAborted();
+    const fast = useStore.getState().settings.reviewDepth === 'fast';
+    const before = started.get(id);
+    // Only the first look is the same at both depths. A thorough review must not lean on a fast one.
+    const progress: Progress = !before ? newProgress() : (before.fast ?? fast) === fast ? before.progress : { ...newProgress(), scan: before.progress.scan };
+    started.set(id, { progress, fast });
+    keep({ waiting: queue, total: get().analysis.total });
     const own = ownPositions(Object.values(useStore.getState().repertoires).filter((r) => game.foreign || r.color === game.color));
     const book = await openingOf(game.ucis, own);
     signal.throwIfAborted();
@@ -233,7 +239,6 @@ export const useGames = create<GamesState>()((set, get) => {
       set((s) => ({ games: s.games.map((g) => (g.id === id ? game : g)) }));
     }
     signal.throwIfAborted();
-    const fast = useStore.getState().settings.reviewDepth === 'fast';
     let from = 0;
     let first = 0;
     let keptAt = performance.now();
@@ -253,7 +258,7 @@ export const useGames = create<GamesState>()((set, get) => {
         } });
         if (now - keptAt > KEEP_MS) {
           keptAt = now;
-          keep({ waiting: queue, total: get().analysis.total, looks: { scan: [...progress.scan], main: [...progress.main], check: [...progress.check] } });
+          keep({ waiting: queue, total: get().analysis.total, looks: { fast, scan: [...progress.scan], main: [...progress.main], check: [...progress.check] } });
         }
       },
     });

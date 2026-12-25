@@ -2,15 +2,20 @@ import { create } from 'zustand';
 import { BUNDLED_ID, isShipped, loadShipped } from '@/content';
 import { basedOn, changesOf, withChanges, type Changes } from '@/domain/own';
 import { positionIndex, linesOf, removeNode } from '@/domain/tree';
-import { isValidFen } from '@/domain/chess';
 import type { Color, Level, Line, Repertoire } from '@/domain/types';
 import { hasGames, readGames, type GamesBackup } from '@/games/backup';
 import { reloadGames, useGames } from '@/games/store';
 import { PUZZLES_KEY, readProgress, usePuzzles } from '@/puzzles/store';
 import type { PuzzleProgress } from '@/puzzles/types';
+import { ENDGAMES_KEY, readEndgames, useEndgames, type EndgameProgress } from '@/endgames/store';
+import { MODEL_KEY, readModelResults, useModelGames, type ModelResults } from '@/modelgames/store';
+import { RATINGS_KEY, readRatings, useRatings } from '@/ratings/store';
+import type { Ratings } from '@/ratings/types';
 import { DEFAULT_THEME, readThemes, themeOf, type ThemeChoice } from '@/theme';
-import { nodeCardKey, review, type Cards, type Grade } from '@/train';
+import { nodeCardKey, review, type Cards, type Grade, type StudyCard } from '@/train';
 import { db, type DayLog, type SavedLine } from './db';
+import { isLevel, soundCard, soundDay, soundRepertoire, soundSaved } from './sound';
+import { listen, tell } from './tabs';
 
 export type { DayLog, SavedLine } from './db';
 
@@ -29,19 +34,33 @@ export interface Settings extends ThemeChoice {
   reviewDepth: 'fast' | 'deep';
   coordinates: boolean;
   board: 'teal' | 'green' | 'wood';
+  /** Id of the coach who explains things, see src/coaches. */
+  coach: string;
+  /** The coach talks, with recorded lines. */
+  speak: boolean;
 }
 
 const DEFAULTS: Settings = {
-  sound: true, openings: [BUNDLED_ID], levels: {}, newPerSession: 3, reviewsPerSession: 12, engineSeconds: 30, reviewDepth: 'deep', coordinates: true, board: 'teal',
+  sound: true, openings: [BUNDLED_ID], levels: {}, newPerSession: 3, reviewsPerSession: 12, engineSeconds: 30, reviewDepth: 'deep', coordinates: true, board: 'teal', coach: 'clara', speak: false,
   theme: DEFAULT_THEME, lastTheme: DEFAULT_THEME, themes: [],
 };
 
-/** Fills in what is missing and drops what this version no longer knows, such as the blue board or a deleted theme. */
+/** Fills in what is missing and drops what this version no longer knows, such as the blue board or a deleted theme, and what is damaged. */
 function readSettings(stored: unknown): Settings {
-  const settings = { ...DEFAULTS, ...(stored ?? {}) as Partial<Settings> };
+  const settings = { ...DEFAULTS, ...(stored && typeof stored === 'object' ? stored : {}) as Partial<Settings> };
   const themes = readThemes(settings.themes);
+  const flag = (key: 'sound' | 'coordinates' | 'speak') => (typeof settings[key] === 'boolean' ? settings[key] : DEFAULTS[key]);
+  const whole = (key: 'newPerSession' | 'reviewsPerSession', least: number, most: number) =>
+    (Number.isFinite(settings[key]) ? Math.min(most, Math.max(least, Math.round(settings[key]))) : DEFAULTS[key]);
+  const { levels } = settings;
   return {
     ...settings, openings: Array.isArray(settings.openings) ? [...new Set(settings.openings.filter(isShipped))] : DEFAULTS.openings,
+    levels: levels && typeof levels === 'object' ? Object.fromEntries(Object.entries(levels).filter(([, level]) => isLevel(level))) : {},
+    sound: flag('sound'), coordinates: flag('coordinates'), speak: flag('speak'),
+    newPerSession: whole('newPerSession', 1, 10), reviewsPerSession: whole('reviewsPerSession', 5, 40),
+    engineSeconds: Number.isFinite(settings.engineSeconds) && settings.engineSeconds >= 0 ? settings.engineSeconds : DEFAULTS.engineSeconds,
+    reviewDepth: settings.reviewDepth === 'fast' ? 'fast' : 'deep',
+    coach: typeof settings.coach === 'string' ? settings.coach : DEFAULTS.coach,
     themes, theme: themeOf(settings.theme, themes).id, lastTheme: themeOf(settings.lastTheme, themes).id,
     board: ['teal', 'green', 'wood'].includes(settings.board) ? settings.board : DEFAULTS.board,
   };
@@ -49,6 +68,10 @@ function readSettings(stored: unknown): Settings {
 
 interface State {
   ready: boolean;
+  /** The app couldn't start: not even the first opening could be loaded. */
+  failed: boolean;
+  /** Names of repertoires in this browser that can't be read any more. */
+  damaged: string[];
   /** Set when saving to this browser fails, so the user can export before losing work. */
   saveError: string | null;
   repertoires: Record<string, Repertoire>;
@@ -90,46 +113,106 @@ export const dayKey = (t = Date.now()): string => {
 
 export const useStore = create<State>()((set, get) => {
   /** Saves in the background; the UI never waits for the disk, but failures are reported. */
-  const save = (work: Promise<unknown>) => {
+  let writes = 0;
+  const save = (work: Promise<unknown>, then?: () => void) => {
+    writes++;
     work.then(
-      () => get().saveError && set({ saveError: null }),
+      () => { if (get().saveError) set({ saveError: null }); then?.(); },
       (e: unknown) => set({ saveError: e instanceof Error ? e.message : 'Saving failed' }),
     );
   };
   const keep = (key: string, value: unknown) => save(db.kv.put({ key, value }));
+  const changed = () => tell({ kind: 'work' });
   const putRep = (rep: Repertoire) => {
     set((s) => ({ repertoires: { ...s.repertoires, [rep.id]: rep } }));
-    save(db.repertoires.put(rep));
+    save(db.repertoires.put(rep), changed);
+  };
+  /** Shows the change at once, and makes it to what is stored, so that two tabs add up instead of overwriting each other. */
+  const change = (make: (s: Settings) => Settings) => {
+    set({ settings: make(get().settings) });
+    save(db.transaction('rw', db.kv, async () => {
+      const value = make(readSettings((await db.kv.get('settings'))?.value));
+      await db.kv.put({ key: 'settings', value });
+    }), () => tell({ kind: 'settings' }));
+  };
+  const useOpening = (id: string) => {
+    if (!get().settings.openings.includes(id)) change((s) => ({ ...s, openings: [...new Set([...s.openings, id])] }));
   };
 
+  /** What this browser holds. A damaged record is left out, so that it can't stop the rest. */
+  async function read() {
+    const [reps, cards, saved, days, kv] = await Promise.all([db.repertoires.toArray(), db.cards.toArray(), db.saved.toArray(), db.days.toArray(), db.kv.toArray()]);
+    const held = get().repertoires;
+    const sound = reps.filter((r) => soundRepertoire(r, false));
+    return {
+      // One that hasn't changed stays the same object, and with it everything worked out from it.
+      reps: sound.map((r) => (held[r.id] && JSON.stringify(held[r.id]) === JSON.stringify(r) ? held[r.id]! : r)),
+      damaged: reps.filter((r) => !sound.includes(r)).map((r) => (typeof r?.name === 'string' && r.name ? r.name : 'A repertoire')),
+      cards: Object.fromEntries(cards.filter(soundCard).map((c) => [c.key, c])),
+      saved: saved.filter(soundSaved),
+      days: Object.fromEntries(days.filter(soundDay).map((d) => [d.day, d])),
+      stored: Object.fromEntries(kv.map((r) => [r.key, r.value])) as Record<string, unknown>,
+    };
+  }
+  type Read = Awaited<ReturnType<typeof read>>;
+  const NOTHING: Read = { reps: [], damaged: [], cards: {}, saved: [], days: {}, stored: {} };
+
+  /** The same with the shipped openings. Rejects when not one repertoire can be shown. */
+  async function complete({ reps, damaged, cards, saved, days, stored }: Read) {
+    const settings = readSettings(stored.settings);
+    const shipped = await loadOpenings(settings.openings.filter((id) => !reps.some((r) => r.id === id)));
+    if (!shipped.length && !reps.length) shipped.push(await loadShipped(BUNDLED_ID));
+    return { repertoires: Object.fromEntries([...shipped, ...reps].map((r) => [r.id, r])), damaged, cards, saved, days, settings };
+  }
+
+  /** Takes over what another tab has changed. The repertoire this tab is working on stays the active one. */
+  async function refresh() {
+    let before: number;
+    let next: Awaited<ReturnType<typeof complete>>;
+    do {
+      before = writes;
+      next = await complete(await read());
+    } while (before !== writes);
+    set((s) => ({
+      ...next,
+      activeId: next.repertoires[s.activeId] ? s.activeId : Object.keys(next.repertoires)[0]!,
+      // Undoing would bring back a version from before the other tab's change.
+      undoStack: Object.fromEntries(Object.entries(s.undoStack).filter(([id]) => next.repertoires[id] === s.repertoires[id])),
+    }));
+  }
+  listen((news) => {
+    if (!get().ready) return;
+    if (news.kind === 'graded') set((s) => ({ cards: { ...s.cards, [news.card.key]: news.card }, days: { ...s.days, [news.day.day]: news.day } }));
+    else if (news.kind === 'restored') location.reload();
+    else refresh().catch(() => undefined);
+  });
+  // A page the browser had put to sleep hasn't heard what happened since.
+  if (typeof window !== 'undefined') window.addEventListener('pageshow', (e) => { if (e.persisted && get().ready) refresh().catch(() => undefined); });
+
   return {
-    ready: false, saveError: null, repertoires: {}, activeId: BUNDLED_ID, cards: {}, saved: [], days: {}, settings: DEFAULTS, undoStack: {},
+    ready: false, failed: false, damaged: [], saveError: null, repertoires: {}, activeId: BUNDLED_ID, cards: {}, saved: [], days: {}, settings: DEFAULTS, undoStack: {},
 
     async hydrate() {
+      let held = NOTHING;
+      let saveError: string | null = null;
       try {
-        const [reps, cards, saved, days, kv] = await Promise.all([
-          db.repertoires.toArray(), db.cards.toArray(), db.saved.toArray(), db.days.toArray(), db.kv.toArray(),
+        [held] = await Promise.all([
+          read(),
           // A backup can be made at any moment, so the games and puzzles are in memory from the start.
-          useGames.getState().hydrate(), usePuzzles.getState().hydrate(),
+          useGames.getState().hydrate(), usePuzzles.getState().hydrate(), useRatings.getState().hydrate(), useModelGames.getState().hydrate(), useEndgames.getState().hydrate(),
         ]);
-        const stored = Object.fromEntries(kv.map((r) => [r.key, r.value]));
-        const settings = readSettings(stored.settings);
-        const shipped = await loadOpenings(settings.openings.filter((id) => !reps.some((r) => r.id === id)));
-        if (!shipped.length && !reps.length) shipped.push(await loadShipped(BUNDLED_ID));
-        const repertoires = Object.fromEntries([...shipped, ...reps].map((r) => [r.id, r]));
-        const activeId = typeof stored.activeId === 'string' && repertoires[stored.activeId] ? stored.activeId : Object.keys(repertoires)[0]!;
-        set({
-          ready: true, repertoires, activeId, saved,
-          cards: Object.fromEntries(cards.map((c) => [c.key, c])),
-          days: Object.fromEntries(days.map((d) => [d.day, d])),
-          settings,
-        });
       } catch (e) {
-        const bundled = await loadShipped(BUNDLED_ID);
+        saveError = e instanceof Error ? e.message : 'This browser is not allowing storage';
+      }
+      try {
+        const next = await complete(held);
+        const { activeId } = held.stored;
         set({
-          ready: true, activeId: bundled.id, repertoires: { [bundled.id]: bundled },
-          saveError: e instanceof Error ? e.message : 'This browser is not allowing storage',
+          ...next, ready: true, failed: false, saveError,
+          activeId: typeof activeId === 'string' && next.repertoires[activeId] ? activeId : Object.keys(next.repertoires)[0]!,
         });
+      } catch {
+        set({ failed: true });
       }
     },
 
@@ -168,20 +251,19 @@ export const useStore = create<State>()((set, get) => {
       }));
       keep('activeId', get().activeId);
       const { openings } = get().settings;
-      if (openings.includes(id)) get().updateSettings({ openings: openings.filter((o) => o !== id) });
+      if (openings.includes(id)) change((s) => ({ ...s, openings: s.openings.filter((o) => o !== id) }));
       save(db.transaction('rw', db.repertoires, db.cards, db.saved, async () => {
         await db.repertoires.delete(id);
         await db.cards.where('repId').equals(id).delete();
         await db.saved.where('repId').equals(id).delete();
-      }));
+      }), changed);
     },
     async addOpening(id) {
       if (!get().repertoires[id]) {
         const rep = await loadShipped(id);
         set((s) => ({ repertoires: { ...s.repertoires, [id]: rep } }));
       }
-      const { openings } = get().settings;
-      if (!openings.includes(id)) get().updateSettings({ openings: [...openings, id] });
+      useOpening(id);
       get().setActive(id);
     },
     async restoreShipped(id) {
@@ -191,9 +273,8 @@ export const useStore = create<State>()((set, get) => {
         repertoires: { ...s.repertoires, [id]: fresh },
         undoStack: { ...s.undoStack, [id]: before ? [...(s.undoStack[id] ?? []), before].slice(-UNDO_LIMIT) : [] },
       }));
-      const { openings } = get().settings;
-      if (!openings.includes(id)) get().updateSettings({ openings: [...openings, id] });
-      save(db.repertoires.delete(id));
+      useOpening(id);
+      save(db.repertoires.delete(id), changed);
     },
     deleteMove(repId, nodeId) {
       const rep = get().repertoires[repId];
@@ -204,28 +285,41 @@ export const useStore = create<State>()((set, get) => {
       const node = rep.nodes[nodeId];
       if (!node) return;
       const key = nodeCardKey(rep, node);
-      const held = get().cards[key];
-      const card = review(held, key, rep.id, grade);
-      const day = dayKey();
-      const d = get().days[day] ?? { day, reviews: 0, right: 0, learned: 0 };
-      const next = { day, reviews: d.reviews + 1, right: d.right + (grade === 'again' ? 0 : 1), learned: d.learned + (held ? 0 : 1) };
-      set((s) => ({ cards: { ...s.cards, [key]: card }, days: { ...s.days, [day]: next } }));
-      save(Promise.all([db.cards.put(card), db.days.put(next)]));
+      const now = Date.now();
+      const day = dayKey(now);
+      const add = (held: StudyCard | undefined, d: DayLog = { day, reviews: 0, right: 0, learned: 0 }) => ({
+        card: review(held, key, rep.id, grade, now),
+        day: { day, reviews: d.reviews + 1, right: d.right + (grade === 'again' ? 0 : 1), learned: d.learned + (held ? 0 : 1) },
+      });
+      const show = (next: ReturnType<typeof add>) => set((s) => ({ cards: { ...s.cards, [key]: next.card }, days: { ...s.days, [day]: next.day } }));
+      const mine = add(get().cards[key], get().days[day]);
+      show(mine);
+      // Added to what is stored, which another tab may have changed.
+      let stored = mine;
+      save(db.transaction('rw', db.cards, db.days, async () => {
+        const [card, log] = await Promise.all([db.cards.get(key), db.days.get(day)]);
+        stored = add(soundCard(card) ? card : undefined, soundDay(log) ? log : undefined);
+        await Promise.all([db.cards.put(stored.card), db.days.put(stored.day)]);
+      }), () => {
+        if (stored.card.right + stored.card.wrong !== mine.card.right + mine.card.wrong && get().cards[key] === mine.card) set((s) => ({ cards: { ...s.cards, [key]: stored.card } }));
+        if (stored.day.reviews !== mine.day.reviews && get().days[day] === mine.day) set((s) => ({ days: { ...s.days, [day]: stored.day } }));
+        tell({ kind: 'graded', card: stored.card, day: stored.day });
+      });
     },
     async resetProgress(repId) {
       set((s) => ({ cards: Object.fromEntries(Object.entries(s.cards).filter(([, c]) => c.repId !== repId)) }));
-      save(db.cards.where('repId').equals(repId).delete());
+      save(db.cards.where('repId').equals(repId).delete(), changed);
     },
 
     toggleSaved(repId, nodeId, name) {
       const id = `${repId}|${nodeId}`;
       if (get().saved.some((l) => l.id === id)) {
         set((s) => ({ saved: s.saved.filter((l) => l.id !== id) }));
-        save(db.saved.delete(id));
+        save(db.saved.delete(id), changed);
       } else {
         const line: SavedLine = { id, repId, nodeId, name, createdAt: Date.now() };
         set((s) => ({ saved: [...s.saved, line] }));
-        save(db.saved.put(line));
+        save(db.saved.put(line), changed);
       }
     },
     renameSaved(id, name) {
@@ -233,16 +327,14 @@ export const useStore = create<State>()((set, get) => {
       if (!line) return;
       const next = { ...line, name };
       set((s) => ({ saved: s.saved.map((l) => (l.id === id ? next : l)) }));
-      save(db.saved.put(next));
+      save(db.saved.put(next), changed);
     },
 
     updateSettings(patch) {
-      const settings = { ...get().settings, ...patch };
-      set({ settings });
-      keep('settings', settings);
+      change((s) => ({ ...s, ...patch }));
     },
     setLevel(repId, level) {
-      get().updateSettings({ levels: { ...get().settings.levels, [repId]: level } });
+      change((s) => ({ ...s, levels: { ...s.levels, [repId]: level } }));
     },
 
     async exportBackup() {
@@ -252,7 +344,7 @@ export const useStore = create<State>()((set, get) => {
         const base = basedOn(r);
         return base ? changesOf(r, await shipped(base)) : r;
       }));
-      return JSON.stringify({ app: 'chess-theory', version: 1, exportedAt: new Date().toISOString(), repertoires: own, cards: Object.values(cards), saved, days: Object.values(days), settings, activeId, accounts, games, gameReviews: Object.values(reviews), puzzles: usePuzzles.getState().progress });
+      return JSON.stringify({ app: 'chess-theory', version: 1, exportedAt: new Date().toISOString(), repertoires: own, cards: Object.values(cards), saved, days: Object.values(days), settings, activeId, accounts, games, gameReviews: Object.values(reviews), puzzles: usePuzzles.getState().progress, ratings: useRatings.getState().ratings, modelGames: useModelGames.getState().best, endgames: useEndgames.getState().progress });
     },
     async importBackup(json) {
       const data = await readBackup(json);
@@ -264,6 +356,9 @@ export const useStore = create<State>()((set, get) => {
         await db.days.bulkPut(data.days);
         await db.kv.bulkPut([{ key: 'settings', value: data.settings }, { key: 'activeId', value: data.activeId }]);
         if (data.puzzles) await db.kv.put({ key: PUZZLES_KEY, value: data.puzzles });
+        if (data.ratings) await db.kv.put({ key: RATINGS_KEY, value: data.ratings });
+        if (data.modelGames) await db.kv.put({ key: MODEL_KEY, value: data.modelGames });
+        if (data.endgames) await db.kv.put({ key: ENDGAMES_KEY, value: data.endgames });
         if (!data.own) return;
         await Promise.all([db.accounts.clear(), db.games.clear(), db.gameReviews.clear()]);
         await db.accounts.bulkPut(data.own.accounts);
@@ -271,6 +366,7 @@ export const useStore = create<State>()((set, get) => {
         await db.gameReviews.bulkPut(data.own.gameReviews);
       });
       set({ undoStack: {} });
+      tell({ kind: 'restored' });
       await reloadGames();
       await get().hydrate();
     },
@@ -291,6 +387,10 @@ interface Backup {
   own: GamesBackup | null;
   /** Null in older backups. The puzzle progress in this browser stays then. */
   puzzles: PuzzleProgress | null;
+  /** The same for these. */
+  ratings: Ratings | null;
+  modelGames: ModelResults | null;
+  endgames: EndgameProgress | null;
 }
 
 /** Checks the file before anything is replaced, so a wrong file can't wipe existing data. */
@@ -310,33 +410,14 @@ async function readBackup(json: string): Promise<Backup> {
   const lists = [d?.repertoires, d?.cards, d?.saved, d?.days];
   // The app was called Fianchetto until December 2026.
   const sound = (d?.app === 'chess-theory' || d?.app === 'fianchetto') && lists.every(Array.isArray)
-    && d.repertoires!.every(validRepertoire)
-    && d.cards!.every((c) => c?.key && typeof c.repId === 'string' && Number.isFinite(c.due)
-      && Number.isFinite(c.right) && Number.isFinite(c.wrong) && c.fsrs
-      && Number.isFinite(new Date(c.fsrs.due).getTime()))
-    && d.saved!.every((s) => s && typeof s.id === 'string' && typeof s.repId === 'string' && typeof s.nodeId === 'string')
-    && d.days!.every((day) => day && typeof day.day === 'string' && Number.isFinite(day.reviews) && Number.isFinite(day.right) && Number.isFinite(day.learned))
+    && d.repertoires!.every((r) => soundRepertoire(r)) && d.cards!.every(soundCard) && d.saved!.every(soundSaved) && d.days!.every(soundDay)
     && (!hasGames(d) || readGames(d) !== null)
-    && (!d.puzzles || readProgress(d.puzzles) !== null);
+    && (!d.puzzles || readProgress(d.puzzles) !== null)
+    && (!d.ratings || readRatings(d.ratings) !== null)
+    && (!d.modelGames || readModelResults(d.modelGames) !== null)
+    && (!d.endgames || readEndgames(d.endgames) !== null);
   if (!sound) damaged();
-  return { ...(d as Backup), settings: readSettings(d.settings), activeId: d.activeId ?? BUNDLED_ID, own: readGames(d), puzzles: readProgress(d.puzzles) };
-}
-
-function validRepertoire(r: Repertoire): boolean {
-  if (!r || typeof r.id !== 'string' || !r.nodes?.[r.rootId] || !Array.isArray(r.chapters)
-    || !Array.isArray(r.openings) || !['white', 'black'].includes(r.color)) return false;
-  const visited = new Set<string>();
-  const stack: [string, string | null][] = [[r.rootId, null]];
-  while (stack.length) {
-    const [id, parent] = stack.pop()!;
-    const n = r.nodes[id];
-    if (!n || visited.has(id) || n.id !== id || n.parentId !== parent || typeof n.fen !== 'string'
-      || !Array.isArray(n.children) || ![1, 2, 3, 4].includes(n.level)) return false;
-    if (!isValidFen(n.fen)) return false;
-    visited.add(id);
-    stack.push(...n.children.map((child): [string, string | null] => [child, id]));
-  }
-  return visited.size === Object.keys(r.nodes).length && r.chapters.every((c) => !!c && !!r.nodes[c.nodeId]);
+  return { ...(d as Backup), settings: readSettings(d.settings), activeId: d.activeId ?? BUNDLED_ID, own: readGames(d), puzzles: readProgress(d.puzzles), ratings: readRatings(d.ratings), modelGames: readModelResults(d.modelGames), endgames: readEndgames(d.endgames) };
 }
 
 // ---- Derived data, cached per repertoire object (repertoires are immutable) ----

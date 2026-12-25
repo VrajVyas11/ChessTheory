@@ -1,8 +1,10 @@
 import { shortOfTime, tooFast } from '../clock';
 import { isMistake } from '../judge';
-import { count, examplesOf, lossOf, MIN_CASES, percent, PRACTISE, resultsOf, showGame, type Evidence, type Found, type Spot } from './shared';
+import { drillAddress } from '../tasks';
+import { count, examplesOf, lossOf, MIN_CASES, percent, PRACTISE, resultsOf, showGame, timesIn, type Evidence, type Found, type Spot } from './shared';
 
 const timed = (e: Evidence): Spot[] => e.reviewed.filter((f) => f.game.clock).flatMap((f) => f.review!.moves.map((review) => ({ f, ply: review.ply, review })));
+const timedGames = (e: Evidence): number => e.reviewed.filter((f) => f.game.clock).length;
 const slips = (spots: Spot[]): Spot[] => spots.filter((s) => isMistake(s.review!.judgement));
 
 export function losesOnTime(e: Evidence): Found[] {
@@ -16,7 +18,8 @@ export function losesOnTime(e: Evidence): Found[] {
     id: 'loses-on-time', kind: 'weakness', area: 'time', title: 'Your clock loses games',
     detail: `${these.length} of your ${count(losses.length, 'loss', 'losses')} came on time.${fine.length ? ` In ${fine.length} of them the position was still about level or better.` : ''}`,
     advice: 'Decide faster in positions you know, and aim to have half your time left at move 20. Games with a few extra seconds per move also help.',
-    count: these.length, total: losses.length, examples: examplesOf(spots), action: showGame(spots[0]!), cost: these.length * 0.4,
+    count: these.length, total: losses.length, examples: examplesOf(spots), action: showGame(spots[0]!),
+    tally: `${these.length} of ${count(losses.length, 'loss', 'losses')}`, cost: these.length * 0.4,
   }];
 }
 
@@ -40,7 +43,8 @@ export function timeTrouble(e: Evidence): Found[] {
     id: 'time-trouble', kind: 'weakness', area: 'time', title: 'You make mistakes when time runs short',
     detail: `With less than a tenth of your time left, ${percent(rate * 100)} of your moves were mistakes, against ${percent(usual * 100)} before that. It happened in ${count(list.length, 'game')}, which ended in ${resultsOf(list)}.`,
     advice: 'Spend less time on moves where nothing is attacked, so that you still have time when it matters.',
-    count: these.length, total: inside.length, examples: examplesOf(these), action: PRACTISE, cost: lossOf(these) * 0.7,
+    count: these.length, total: inside.length, examples: examplesOf(these), action: PRACTISE,
+    tally: timesIn(these.length, timedGames(e)), drill: drillAddress({ cause: 'time-pressure' }), cost: lossOf(these) * 0.7,
   }];
 }
 
@@ -52,6 +56,7 @@ export function rushes(e: Evidence): Found[] {
     id: 'rushed', kind: 'weakness', area: 'time', title: 'You move too fast when you have time',
     detail: `You played ${count(inside.length, 'move')} within two seconds although plenty of time was left. ${these.length} of them were mistakes. That is ${percent(rate * 100)}, against ${percent(usual * 100)} of your other moves.`,
     advice: 'Take one breath before each move and ask what your opponent threatens. Two extra seconds a move cost you about a minute per game.',
-    count: these.length, total: inside.length, examples: examplesOf(these), action: PRACTISE, cost: lossOf(these) * 0.8,
+    count: these.length, total: inside.length, examples: examplesOf(these), action: PRACTISE,
+    tally: timesIn(these.length, timedGames(e)), drill: drillAddress({ cause: 'rushed' }), cost: lossOf(these) * 0.8,
   }];
 }

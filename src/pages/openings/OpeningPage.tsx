@@ -10,6 +10,8 @@ import { useStore } from '@/store';
 import { Badge, Button, ButtonLink, Empty } from '@/ui';
 import { AddButton } from './AddButton';
 import { groupOf, numbered } from './groups';
+import { ModelGames } from './ModelGames';
+import { OpeningPuzzles } from './OpeningPuzzles';
 import { commonSlips, mainLines } from './overview';
 import s from './openings.module.css';
 
@@ -42,12 +44,13 @@ function Page({ opening: o }: { opening: ShippedOpening }) {
           <p className={s.moves}>{numbered(o.moves)}</p>
           <p className={s.lead}><strong>{o.tagline}.</strong> {o.about}</p>
           <p className={s.facts}><Badge>For {o.color === 'white' ? 'White' : 'Black'}</Badge><Badge>{o.style}</Badge><span>{o.chapters} chapters · {o.lines} lines</span></p>
-          <AddButton opening={o} added={added} size="lg" />
+          <div className={s.actions}><AddButton opening={o} added={added} size="lg" /><OpeningPuzzles id={o.id} /></div>
         </div>
       </header>
       {rep ? <Contents rep={rep} opening={o} />
         : failed ? <Empty title="The chapters didn’t load" action={<Button onClick={() => setFailed(false)}>Try again</Button>}>Check your connection.</Empty>
         : <p role="status" className={s.wait}>Loading the chapters…</p>}
+      <ModelGames opening={o} title={`Master games in the ${o.name}`} />
       {alike.length > 0 && (
         <section className={s.group} aria-labelledby="alike">
           <h2 id="alike">Similar openings</h2>

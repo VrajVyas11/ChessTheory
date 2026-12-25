@@ -24,3 +24,14 @@ it('adds up what two open tabs solve instead of keeping only the last one', asyn
   await a.S().hydrate();
   expect(a.S().progress).toMatchObject({ tries: 3, bestRush: 7, done });
 });
+
+it('counts only the first try at a day\'s puzzle, and reads progress from before there was one', async () => {
+  const { db } = await import('@/store/db');
+  await db.kv.put({ key: 'puzzles', value: { rating: 1350, tries: 2, streak: 0, bestStreak: 1, done: { x: 'solved' }, bestRush: 3 } });
+  const a = await tab();
+  expect(a.S().progress).toMatchObject({ rating: 1350, bestRush: 3, daily: {} });
+  a.S().finishDaily('2026-05-01', false);
+  a.S().finishDaily('2026-05-01', true);
+  a.S().finishDaily('2026-05-02', true);
+  await vi.waitFor(async () => expect(await a.stored()).toMatchObject({ rating: 1350, daily: { '2026-05-01': 'failed', '2026-05-02': 'solved' } }));
+});

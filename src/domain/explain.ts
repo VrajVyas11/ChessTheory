@@ -130,8 +130,9 @@ export function explainMove(fenBefore: string, input: string): Explanation | nul
       if (king && advanced && Math.abs(coords(king.square)[0] - f) <= 1 && (f <= 2 || f >= 5) && after.board().flat().some(p => p?.type === 'p' && p.color === side && p.square !== m.to && Math.abs(coords(p.square)[0] - f) === 1 && Math.abs(coords(p.square)[1] - r) <= 1)) add('Pawns on the king’s wing', `The pawn advances to ${m.to} beside a friendly pawn, on the wing occupied by the king on ${king.square}.`, [[m.from, m.to]]);
       const oldFile = coords(m.from)[0];
       const pawnsOnFile = (board: Chess, file: number) => board.board().flat().filter(p => p?.type === 'p' && coords(p.square)[0] === file).length;
-      if (oldFile !== f && pawnsOnFile(before, oldFile) && !pawnsOnFile(after, oldFile)) add('An open file', `The capture leaves the ${m.from[0]}-file without any pawns.`, [[`${m.from[0]}1`, `${m.from[0]}8`]]);
-      if (oldFile !== f && !pawnsOnFile(before, f) && pawnsOnFile(after, f)) add('Closing an open file', `The pawn on ${m.to} now blocks the previously open ${m.to[0]}-file.`, [[`${m.to[0]}1`, `${m.to[0]}8`]]);
+      // No arrow along the file: with a piece on it, that would look like a move that jumps.
+      if (oldFile !== f && pawnsOnFile(before, oldFile) && !pawnsOnFile(after, oldFile)) add('An open file', `The capture leaves the ${m.from[0]}-file without any pawns.`, [[m.from, m.to]]);
+      if (oldFile !== f && !pawnsOnFile(before, f) && pawnsOnFile(after, f)) add('Closing an open file', `The pawn on ${m.to} now blocks the previously open ${m.to[0]}-file.`, [[m.from, m.to]]);
       const blocked = after.get(square(f, r + direction));
       if (blocked?.type === 'p' && blocked.color === enemy) add('Locking the pawns', `The pawns on ${m.to} and ${square(f, r + direction)} block one another's advance.`, [[m.to, square(f, r + direction)]]);
     }

@@ -12,13 +12,14 @@ export default function Privacy() {
       <p>Your progress, repertoires, notes, games, reviews and settings are saved in this browser only. We can’t see them. If you clear the browser’s data they are gone, unless you have <Link to="/library">downloaded a backup</Link>.</p>
 
       <h2>What is counted</h2>
-      <p>We use Google Analytics to learn how people find {NAME} and which pages help them. Google receives:</p>
+      <p>We use Google Analytics and Vercel Web Analytics to learn how people find {NAME} and which pages help them. Google receives:</p>
       <ul>
         <li>the pages you open, and the site or link you came from</li>
         <li>your rough location, language, device and browser</li>
         <li>that you added an opening, finished a session or imported games, but not the games</li>
         <li>outside Europe, an age group and interests (Google signals), if you allow that in your Google account</li>
       </ul>
+      <p>Vercel receives the page, the site you came from, your country, device and browser, and how fast the page opened. It sets no cookies.</p>
       <p>We never send your username, games, positions or notes. Google sets cookies whose names start with <code>_ga</code> to recognise a returning browser. Read <a href="https://policies.google.com/technologies/partner-sites" target="_blank" rel="noreferrer">how Google uses this data</a>.</p>
 
       <h2>Your choice</h2>

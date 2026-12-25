@@ -47,7 +47,7 @@ export function nothingToDo(rep: Repertoire, cards: Cards, { mode, level, scope,
     const due = progressOf(rep, everything.flatMap((l) => l.decisions), cards, now).due;
     return {
       title: 'Weak spots', photo: 'empty',
-      why: 'You have no weak spots now. A move you get wrong comes here, and stays until you know it.',
+      why: 'You have no weak spots right now. A move you get wrong comes here, and a move you find rests until tomorrow.',
       next: due ? { label: `Review ${due} ${due === 1 ? 'move' : 'moves'}`, to: `/train?mode=review${scope}` } : learn,
     };
   }

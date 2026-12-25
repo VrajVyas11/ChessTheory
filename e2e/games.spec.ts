@@ -46,6 +46,7 @@ test('Your games: import, review with the engine, see the mistake and replay it'
   // Stage one: the summary, with classes for both sides.
   await expect(page.getByRole('button', { name: 'Start review' })).toBeVisible({ timeout: 60_000 });
   await expect(page.getByText(/^\d+\.\d\s*accuracy$/)).toHaveCount(2);
+  await expect(page.getByRole('row', { name: /^Game rating/ }).getByRole('cell')).toHaveText([/^\d{3,4}$/, /^\d{3,4}$/]);
   await expect(page.getByRole('row', { name: /^Book/ })).toBeVisible();
   await page.getByRole('button', { name: /(mistake|blunder|miss) by Black, step through them/ }).first().click();
 
@@ -76,6 +77,17 @@ test('Your games: import, review with the engine, see the mistake and replay it'
   await page.getByRole('button', { name: 'Back to the game' }).click();
   await page.keyboard.press('ArrowRight');
   await expect(page.getByRole('list', { name: 'Moves' }).locator('[aria-current]')).toHaveText(/^e4/);
+  await page.getByRole('button', { name: 'Summary' }).click();
+  await page.getByRole('button', { name: 'Start review' }).click();
+  // The button to go on never moves, whichever buttons stand beside it.
+  const on = page.getByRole('button', { name: /^Next$/ });
+  const places = new Set<string>();
+  for (let i = 0; i < 8; i++) {
+    const box = (await on.boundingBox())!;
+    places.add(`${Math.round(box.x)} ${Math.round(box.y)} ${Math.round(box.width)}`);
+    await on.click();
+  }
+  expect([...places]).toHaveLength(1);
   await page.getByRole('button', { name: 'Summary' }).click();
   await expect(page.getByRole('button', { name: 'Start review' })).toBeVisible();
 

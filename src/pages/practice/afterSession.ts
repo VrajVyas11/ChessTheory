@@ -1,7 +1,7 @@
 import { courseChapters } from '@/domain/tree';
 import type { Line, Repertoire } from '@/domain/types';
 import type { LineName } from '@/shared';
-import { lessonRuns, progressOf, type Cards } from '@/train';
+import { lessonRuns, progressOf, weakRuns, type Cards } from '@/train';
 
 export interface AfterSession { label: string; to: string; /** Shown as a picture beside the button. */ line?: Line }
 
@@ -13,13 +13,23 @@ interface Session {
   /** Lines at the learner's level, and at every level, inside that part. */
   lines: Line[];
   all: Line[];
+  /** Most moves in one session. */
+  limit: number;
 }
+
+/** Another session of weak spots is offered while there are this many. */
+const ENOUGH = 3;
 
 /** The one thing to do after a session: more of the same while there is any, then the next step in the course. */
 export function afterSession(rep: Repertoire, everything: Line[], cards: Cards, names: Map<string, LineName>, ses: Session): AfterSession {
   const nameOf = (l: Line) => names.get(l.id)?.full ?? '';
   const due = progressOf(rep, ses.all.flatMap((l) => l.decisions), cards).due;
   if (ses.mode === 'review' && due) return { label: `Review ${due} more ${due === 1 ? 'move' : 'moves'}`, to: `/train?mode=review${ses.scope}` };
+
+  if (ses.mode === 'weak') {
+    const more = weakRuns(rep, ses.lines, ses.all, cards, ses.limit).reduce((n, r) => n + r.graded.size, 0);
+    if (more >= ENOUGH) return { label: `${more} more weak spots`, to: `/train?mode=weak${ses.scope}` };
+  }
 
   const here = lessonRuns(rep, ses.lines, cards, 1)[0]?.line;
   if (here && (ses.mode === 'learn' || ses.chapterId)) return { label: `Next line: ${nameOf(here)}`, to: `/train?mode=learn${ses.scope}`, line: here };

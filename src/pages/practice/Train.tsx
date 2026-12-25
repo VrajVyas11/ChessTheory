@@ -3,7 +3,7 @@ import { useNavigate, useSearchParams } from 'react-router';
 import { courseChapters } from '@/domain/tree';
 import { LEVELS, type Level, type Line, type Repertoire } from '@/domain/types';
 import { getLines, useActive, useLevel, useStore } from '@/store';
-import { lessonRuns, lineRun, punishRuns, reviewRuns, weakRuns, type Cards, type Run } from '@/train';
+import { lessonRuns, lineRun, missedRuns, nodeCardKey, punishRuns, reviewRuns, weakRuns, type Cards, type Run } from '@/train';
 import { lineNames } from '@/shared';
 import { afterSession } from './afterSession';
 import { nothingToDo } from './nothing';
@@ -15,7 +15,11 @@ const TITLES: Record<string, string> = {
   learn: 'New lines', review: 'Review', weak: 'Weak spots', punish: 'Punish mistakes', test: 'Chapter test', line: 'One line',
 };
 
-export function planRuns(mode: string, rep: Repertoire, lines: Line[], all: Line[], cards: Cards, lineId: string | null, sizes: { fresh: number; review: number }): Run[] {
+/** Marks the sessions with moves that nobody has taught yet, so that they aren't praised as remembered. */
+export const markFresh = (rep: Repertoire, cards: Cards, runs: Run[]): Run[] =>
+  runs.map((r) => (r.guided ? r : { ...r, fresh: [...r.graded].some((d) => !cards[nodeCardKey(rep, rep.nodes[d]!)]) }));
+
+export function planRuns(mode: string, rep: Repertoire, lines: Line[], all: Line[], cards: Cards, lineId: string | null, sizes: { fresh: number; review: number }, onlyMissed = false): Run[] {
   switch (mode) {
     case 'learn': {
       // Started from a line: that one first, then the ones after it.
@@ -25,8 +29,8 @@ export function planRuns(mode: string, rep: Repertoire, lines: Line[], all: Line
       return [first, ...lessonRuns(rep, [...lines.slice(at + 1), ...lines.slice(0, at)], cards, sizes.fresh - 1, first.graded)];
     }
     case 'review': return reviewRuns(rep, all, cards, sizes.review);
-    case 'weak': return weakRuns(rep, all, cards, sizes.review);
-    case 'punish': return punishRuns(rep, lines, sizes.review);
+    case 'weak': return onlyMissed ? missedRuns(rep, all, cards, sizes.review) : weakRuns(rep, lines, all, cards, sizes.review);
+    case 'punish': return punishRuns(rep, lines, sizes.review, Math.random, cards);
     case 'test': return lines.filter((l) => l.decisions.length > 0).slice(0, 40).map((l) => lineRun(rep, l, false, cards));
     case 'line': {
       // The line as it stands at this level comes first: at a higher level it may go on for longer.
@@ -55,31 +59,34 @@ function Session({ rep: current, params, again }: { rep: Repertoire; params: URL
   const mode = params.get('mode') ?? 'review';
   const chapterId = params.get('chapter');
   const opening = params.get('opening');
+  // One branch of the tree: every line that goes through this move.
+  const branch = params.get('node');
 
   const scoped = useMemo(() => {
     const inside = (list: Line[]) => list.filter((l) => {
+      if (branch && !l.nodeIds.includes(branch)) return false;
       const id = l.chapterId ?? 'all';
       if (chapterId) return id === chapterId;
       return !opening || courseChapters(rep).find((c) => c.id === id)?.opening === opening;
     });
     // Reviews look at every level: a move learned at a higher level still needs reviewing.
     return { lines: inside(getLines(rep, level)), all: inside(getLines(rep, 4)), linesAt: (l: Level) => inside(getLines(rep, l)) };
-  }, [rep, level, chapterId, opening]);
+  }, [rep, level, chapterId, opening, branch]);
   const names = useMemo(() => new Map([...lineNames(rep, getLines(rep, 4)), ...lineNames(rep, getLines(rep, level))]), [rep, level]);
   const [runs] = useState(() => {
     const { cards, settings } = useStore.getState();
-    return planRuns(mode, rep, scoped.lines, scoped.all, cards, params.get('line'), { fresh: settings.newPerSession, review: settings.reviewsPerSession });
+    return markFresh(rep, cards, planRuns(mode, rep, scoped.lines, scoped.all, cards, params.get('line'), { fresh: settings.newPerSession, review: settings.reviewsPerSession }, params.get('only') === 'missed'));
   });
 
   const back = backFrom(params);
   // Kept for the next session, so that it starts from the same place.
   const from = params.get('from');
-  const scope = (chapterId ? `&chapter=${chapterId}` : opening ? `&opening=${opening}` : '') + (from === 'practice' ? '&from=practice' : '');
+  const scope = (chapterId ? `&chapter=${chapterId}` : opening ? `&opening=${opening}` : '') + (branch ? `&node=${branch}` : '') + (from === 'practice' || from === 'repertoire' ? `&from=${from}` : '');
   if (!runs.length) return <NothingToDo rep={rep} back={back} about={nothingToDo(rep, useStore.getState().cards, { mode, level, scope, linesAt: scoped.linesAt, names })} />;
   return (
     <TrainerView rep={rep} runs={runs} info={{
       title: TITLES[mode] ?? 'Practice', names, back,
-      after: () => afterSession(rep, getLines(rep, level), useStore.getState().cards, names, { mode, chapterId, scope, ...scoped }),
+      after: () => afterSession(rep, getLines(rep, level), useStore.getState().cards, names, { mode, chapterId, scope, limit: useStore.getState().settings.reviewsPerSession, ...scoped }),
       start: (to) => { navigate(to); again(); },
     }} />
   );

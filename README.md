@@ -18,6 +18,7 @@
   <a href="#start-in-three-steps">Start</a> ·
   <a href="#learn-an-opening">Learn</a> ·
   <a href="#practise-until-it-sticks">Practise</a> ·
+  <a href="#pick-your-coach">Coaches</a> ·
   <a href="#review-your-games">Review your games</a> ·
   <a href="#explore-any-position">Explore</a> ·
   <a href="#choose-your-theme">Themes</a> ·
@@ -28,7 +29,7 @@
 Chess Theory teaches you chess openings move by move, brings back the moves you forget with spaced repetition, and shows you what went wrong in your own Chess.com and Lichess games.
 
 <table align="center">
-  <tr><th>74 openings</th><th>19,000+ lines</th><th>1,000 puzzles</th><th>Stockfish 19</th></tr>
+  <tr><th>74 openings</th><th>19,000+ lines</th><th>4,000+ puzzles</th><th>Stockfish 19</th></tr>
   <tr><td align="center">35 for White, 39 for Black</td><td align="center">in four levels</td><td align="center">from real games</td><td align="center">runs in your browser</td></tr>
 </table>
 
@@ -48,6 +49,10 @@ See each move with the reason behind it, then play the whole line without help.
 
 From the Italian Game and the London System to the Najdorf and the Nimzo-Indian. Search by name or by moves, and filter by style.
 
+<a href="https://chesstheory.vercel.app"><img src="docs/images/tree.webp" alt="The Italian Game as a tree: every reply Black can play, how often it is played, and your answer" width="100%"></a>
+
+*Your repertoire* draws the whole opening as a tree: what your opponent can play, how often they do, and your answer. Marks show what you have learned and what you missed before. Zoom out, fold branches, or train any of them from there.
+
 <table>
   <tr>
     <td width="50%" valign="top"><img src="docs/images/chapters.webp" alt="The chapters of the Italian Game in order, with the next line at the top" width="100%"><br><b>Chapters in a clear order</b><br>Start with the main ideas. Four levels, from Beginner to Advanced, add more lines when you are ready.</td>
@@ -55,24 +60,48 @@ From the Italian Game and the London System to the Najdorf and the Nimzo-Indian.
   </tr>
   <tr>
     <td width="50%" valign="top"><img src="docs/images/lines.webp" alt="All lines of an opening with a preview board" width="100%"><br><b>Every line in one list</b><br>Search, mark favourites, and train any line directly.</td>
-    <td width="50%" valign="top"><img src="docs/images/library.webp" alt="The library with two repertoires, the PGN import and the backup" width="100%"><br><b>Your own repertoires</b><br>Build one yourself or import a PGN, and save a backup of everything.</td>
+    <td width="50%" valign="top"><img src="docs/images/library.webp" alt="The library with two repertoires, the PGN import and the backup" width="100%"><br><b>Your own repertoires</b><br>Build one yourself, import a PGN or a Lichess study, and save a backup of everything.</td>
   </tr>
 </table>
+
+- **Not sure what to play?** *Openings that suit you* suggests some from your own games, or from three short questions.
+- **How ready are you?** The app shows in how many games you will know your answers, and which gap to close first.
+- **What comes after the opening?** Every chapter tells you the plans, the pawn moves and the trades that fit the positions you reach.
 
 ## Practise until it sticks
 
 Moves you miss come back soon. Moves you know come back less and less often.
 
+<a href="https://chesstheory.vercel.app"><img src="docs/images/practice.webp" alt="The practice page with a practice game, rated games, new lines, puzzles, master games and endgames" width="100%"></a>
+
 <table>
   <tr>
-    <td width="50%" valign="top"><img src="docs/images/practice.webp" alt="The practice page with a practice game, new lines, mistakes to punish and puzzles" width="100%"><br><b>A practice mode for every need</b><br>New lines, reviews, weak spots, and positions where your opponent goes wrong.</td>
-    <td width="50%" valign="top"><img src="docs/images/spar.webp" alt="A practice game in the Two Knights with White to move" width="100%"><br><b>A practice game</b><br>Meet the replies people choose most often, then play on against Stockfish.</td>
+    <td width="50%" valign="top"><img src="docs/images/spar.webp" alt="A practice game in the Two Knights with White to move" width="100%"><br><b>A practice game</b><br>Meet the replies people choose most often, with new ones from game to game. Then play on against Stockfish.</td>
+    <td width="50%" valign="top"><img src="docs/images/rated.webp" alt="A rated game in the Italian Game with Odin as the coach" width="100%"><br><b>Rated games</b><br>Play against the moves people at your level choose, and get a rating for each opening.</td>
   </tr>
   <tr>
-    <td width="50%" valign="top"><img src="docs/images/puzzles.webp" alt="A rated puzzle with White to move" width="100%"><br><b>Rated puzzles</b><br>Positions from real games, chosen near your level.</td>
+    <td width="50%" valign="top"><img src="docs/images/puzzles.webp" alt="A rated puzzle with Black to move" width="100%"><br><b>Puzzles from real games</b><br>Chosen near your level, or from the opening you are learning. There is a new one for everybody each day.</td>
     <td width="50%" valign="top"><img src="docs/images/rush.webp" alt="Puzzle Rush with the clock running" width="100%"><br><b>Rush</b><br>Solve as many as you can in three minutes. The third miss ends the round.</td>
   </tr>
+  <tr>
+    <td width="50%" valign="top"><img src="docs/images/model.webp" alt="A game Karpov against Kasparov, where Kasparov's next move has to be found" width="100%"><br><b>Master games</b><br>Five for every opening. Guess the winner's moves and see how close you were.</td>
+    <td width="50%" valign="top"><img src="docs/images/endgame.webp" alt="The opposition, an endgame with king and pawn, explained by Athena" width="100%"><br><b>Endgames</b><br>The 18 you need most, each with the idea behind it, played out against Stockfish.</td>
+  </tr>
 </table>
+
+<a href="https://chesstheory.vercel.app"><img src="docs/images/weak.webp" alt="A weak spots session: the coach asks for a move and a note says how many club players go wrong there" width="100%"></a>
+
+- **Weak spots** asks up to ten moves at a time: the ones you missed, the ones you needed a hint for, and the places where many club players go wrong. Each one says why it is asked, and it goes straight to the next, so you don't replay whole lines.
+- **Punish mistakes** starts right after your opponent has gone wrong. Find the best answer.
+- **Test me** asks random questions from the lines you have finished.
+- **Reviews stay short.** You set how many moves one session has. If you were away and many are waiting, it starts with the ones that come up most in real games.
+- **When a move is wrong,** Stockfish shows the reply and what it costs. A good move that just isn't in your repertoire never counts against you.
+
+## Pick your coach
+
+<p align="center"><a href="https://chesstheory.vercel.app/settings"><img src="docs/images/coaches.webp" alt="The eight coaches to choose from, each with a picture and a sentence about them" width="560"></a></p>
+
+Eight coaches, each with their own character and voice. Anubis weighs your moves, Gilgamesh expects better from you, and Clara keeps you calm. Their picture changes when you play a brilliant move or a blunder. Press the small speaker next to the coach to hear them.
 
 ## Review your games
 
@@ -86,8 +115,8 @@ Import your games from **Chess.com** or **Lichess** with just your username, or 
     <td width="50%" valign="top"><img src="docs/images/insights.webp" alt="Insights with patterns found across fourteen games" width="100%"><br><b>Your habits</b><br>What keeps costing you points across all your games, with examples and advice.</td>
   </tr>
   <tr>
-    <td width="50%" valign="top"><img src="docs/images/games.webp" alt="The list of games with result, opening and accuracy" width="100%"><br><b>All your games together</b><br>Search and filter them, and see where you left your opening.</td>
-    <td width="50%" valign="top"><img src="docs/images/mistakes.webp" alt="A position from an own game where a better move has to be found" width="100%"><br><b>Try your mistakes again</b><br>Get the same position back and find the better move.</td>
+    <td width="50%" valign="top"><img src="docs/images/games.webp" alt="The list of games with result, opening and accuracy" width="100%"><br><b>All your games together</b><br>Filter them by site, colour, speed or rated games, and see where you left your opening.</td>
+    <td width="50%" valign="top"><img src="docs/images/mistakes.webp" alt="A position from an own game where a better move has to be found" width="100%"><br><b>Try your mistakes again</b><br>Get the same position back and find the better move. Mistakes you make again and again get a round of their own.</td>
   </tr>
 </table>
 
@@ -114,7 +143,7 @@ Open **Settings** in the app and pick one of nine themes, or choose three colour
 
 <a href="https://chesstheory.vercel.app"><img src="docs/images/phone.webp" alt="Chess Theory on a phone: today's session, the openings, a puzzle and a game review" width="100%"></a>
 
-The same app and the same features, made to fit a small screen.
+The same app and the same features, made to fit a small screen: board, coach and buttons stay in view together while you train. Install it from <i>Settings</i> and it also opens without a connection.
 
 ## Questions
 
@@ -127,13 +156,13 @@ It is free and there is no account. Open the page and start.
 <details>
 <summary><b>Where is my progress saved?</b></summary>
 <br>
-In your own browser, on your own device. Nobody else can see it. If you clear the browser's data, your progress goes too, so download a backup now and then under <i>Library</i>. The same file moves your progress to another device.
+In your own browser, on your own device. Nobody else can see it. If you clear the browser's data, your progress goes too, so download a backup now and then under <i>Library</i>. The same file moves your progress to another device. You can have the app open in several tabs; they keep each other up to date.
 </details>
 
 <details>
 <summary><b>Do you track me?</b></summary>
 <br>
-Visits are counted with Google Analytics, to see how people find the app and which pages help them. Your username, games and progress are never sent. In Europe nothing is counted until you say yes, and everyone can switch it off in <i>Settings</i>. The <a href="https://chesstheory.vercel.app/privacy">privacy page</a> has the details.
+Visits are counted with Google Analytics and Vercel Web Analytics, to see how people find the app and which pages help them. Vercel Speed Insights measures how fast the pages load. Your username, games and progress are never sent. In Europe nothing is counted until you say yes, and everyone can switch it off in <i>Settings</i>. The <a href="https://chesstheory.vercel.app/privacy">privacy page</a> has the details.
 </details>
 
 <details>
@@ -173,6 +202,7 @@ Start with the [developer guide](docs/DEVELOPMENT.md) and [how the code is organ
 ## Licences and thanks
 
 - **The opening content is not open source.** The lines, plans and explanations are not in this repository, see [CONTENT-LICENSE.md](CONTENT-LICENSE.md).
-- Puzzles and opening statistics come from [Lichess](https://database.lichess.org) (CC0).
+- Puzzles and opening statistics come from [Lichess](https://database.lichess.org) (CC0). The master games are from its masters database.
+- The voices were made with Kokoro and Qwen3-TTS (Apache 2.0). No real person was copied.
 - Stockfish is licensed under the GPL-3.0.
 - The photographs are made from "Chess Set" by Riley Queen ([Poly Haven](https://polyhaven.com), CC0). The typeface is Sora (SIL Open Font License).

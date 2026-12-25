@@ -1,7 +1,8 @@
-import { mean, type Facts } from '../facts';
+import { mean } from '../facts';
 import { PHASE_NAME, PIECE_NAME, PIECES_NAME } from '../names';
-import type { Cause, MoveReview, Phase } from '../types';
-import { count, examplesOf, lossOf, percent, PRACTISE, type Evidence, type Found, type Spot } from './shared';
+import { afterCapture, drillAddress, pieceTaken } from '../tasks';
+import type { Cause, Phase } from '../types';
+import { count, examplesOf, lossOf, percent, PRACTISE, timesIn, type Evidence, type Found, type Spot } from './shared';
 
 const all = (e: Evidence): Spot[] => e.reviewed.flatMap((f) => f.mistakes.map((review) => ({ f, ply: review.ply, review })));
 const movesOf = (e: Evidence): Spot[] => e.reviewed.flatMap((f) => f.review!.moves.map((review) => ({ f, ply: review.ply, review })));
@@ -41,6 +42,7 @@ export function phases(e: Evidence): Found[] {
       detail: worse ? `${slips.length} of your ${count(total, 'mistake')} came there. ${rate}` : `Only ${slips.length} of your ${count(total, 'mistake')} came there. ${rate}`,
       advice: worse ? PHASE_ADVICE[phase] : PHASE_PRAISE[phase],
       count: slips.length, total, examples: examplesOf(slips), action: worse ? PRACTISE : null,
+      ...(worse && { tally: `${slips.length} mistakes in ${count(e.reviewed.length, 'game')}`, drill: drillAddress({ phase }) }),
       cost: worse ? lossOf(slips) * 0.5 : ((there - here) / 100) * inside.length,
     }];
   });
@@ -71,7 +73,8 @@ export function repeatedCauses(e: Evidence): Found[] {
     return [{
       id: `cause:${cause}`, kind: 'weakness', area: cause === 'king-safety' || cause === 'passive' || cause === 'pawn-push' ? 'plans' : 'tactics', title: text.title,
       detail: `In ${these.length} of your ${count(slips.length, 'mistake')} ${text.what}. It happened in ${count(games(these), 'game')} and cost ${percent((lossOf(these) * 100) / these.length)} of your winning chances each time on average.`,
-      advice: text.advice, count: these.length, total: slips.length, examples: examplesOf(these), action: PRACTISE, cost: lossOf(these),
+      advice: text.advice, count: these.length, total: slips.length, examples: examplesOf(these), action: PRACTISE,
+      tally: timesIn(these.length, e.reviewed.length), drill: drillAddress({ cause: cause as Cause }), cost: lossOf(these),
     }];
   });
 }
@@ -82,7 +85,7 @@ export function hungPieceType(e: Evidence): Found[] {
   if (hung.length < 5) return [];
   const byType = new Map<string, Spot[]>();
   for (const s of hung) {
-    const type = pieceTaken(s.f, s.review!);
+    const type = pieceTaken(s.f.game, s.review!);
     if (type) byType.set(type, [...(byType.get(type) ?? []), s]);
   }
   const [type, these] = [...byType].sort((a, b) => b[1].length - a[1].length)[0] ?? ['', []];
@@ -92,21 +95,14 @@ export function hungPieceType(e: Evidence): Found[] {
     id: `hung:${type}`, kind: 'weakness', area: 'tactics', title: `It is mostly your ${many} that ${type === 'q' ? 'gets' : 'get'} taken`,
     detail: `Of the ${hung.length} pieces you left hanging, ${these.length} were ${type === 'q' ? 'your queen' : many}.`,
     advice: `Whenever you move a ${PIECE_NAME[type]}, or move something that protects one, check that square twice.`,
-    count: these.length, total: hung.length, examples: examplesOf(these), action: PRACTISE, cost: lossOf(these) * 0.4,
+    count: these.length, total: hung.length, examples: examplesOf(these), action: PRACTISE,
+    tally: timesIn(these.length, e.reviewed.length), drill: drillAddress({ cause: 'hung-piece', piece: type }), cost: lossOf(these) * 0.4,
   }];
-}
-
-function pieceTaken(f: Facts, m: MoveReview): string | null {
-  const at = m.reply?.uci.slice(2, 4);
-  const last = f.steps.slice(0, m.ply).findLast((s) => s.to === at);
-  if (last) return last.color === f.game.color ? last.piece : null;
-  const row = f.game.color === 'white' ? '1' : '8';
-  return at?.[1] === row ? 'rnbqkbnr'['abcdefgh'.indexOf(at[0]!)]! : null;
 }
 
 /** Moves right after the opponent took something go wrong more often than others. */
 export function afterCaptures(e: Evidence): Found[] {
-  const isAfter = (s: Spot) => !!s.f.steps[s.ply - 2]?.captured;
+  const isAfter = (s: Spot) => afterCapture(s.f.game, s.ply);
   const [after, others] = [movesOf(e).filter(isAfter), movesOf(e).filter((s) => !isAfter(s))];
   const these = all(e).filter(isAfter);
   const rate = these.length / after.length;
@@ -116,6 +112,7 @@ export function afterCaptures(e: Evidence): Found[] {
     id: 'after-captures', kind: 'weakness', area: 'tactics', title: 'You slip right after your opponent captures',
     detail: `${percent(rate * 100)} of your moves after a capture were mistakes, against ${percent(usual * 100)} of the others. That is ${these.length} of ${count(after.length, 'move')}.`,
     advice: 'Taking back is not the only choice. Stop after each capture and look for a check, another capture or a better way to take back.',
-    count: these.length, total: after.length, examples: examplesOf(these), action: PRACTISE, cost: lossOf(these) * 0.5,
+    count: these.length, total: after.length, examples: examplesOf(these), action: PRACTISE,
+    tally: timesIn(these.length, e.reviewed.length), drill: drillAddress({ after: 'capture' }), cost: lossOf(these) * 0.5,
   }];
 }

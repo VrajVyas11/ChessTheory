@@ -2,7 +2,7 @@ import { moveNumber } from '@/domain/chess';
 import type { Repertoire } from '@/domain/types';
 import { mean, scoreOf, type Facts } from '../facts';
 import { bookKey, openingKeys } from '../replay';
-import { chanceSwing, count, examplesOf, expectedScore, isActive, joined, MIN_CASES, percent, resultsOf, reviewAt, shortfall, showGame, times, type Evidence, type Found, type Spot } from './shared';
+import { chanceSwing, count, examplesOf, expectedScore, isActive, joined, MIN_CASES, percent, resultsOf, reviewAt, shortfall, showGame, times, timesIn, type Evidence, type Found, type Spot } from './shared';
 
 const PER_KIND = 3;
 /** A move this good, in winning chances lost, is a choice and not a mistake. */
@@ -78,7 +78,7 @@ function youLeft(e: Evidence, group: Departure[]): Found | null {
       title: before ? `You often don't play your repertoire against ${before}` : 'You often don\'t play your repertoire with White',
       detail: `In ${group.length} of ${count(all.length, 'game')} you played ${played} instead of ${instead}. Those games ended in ${resultsOf(these)}.`,
       advice: `If you want to play your repertoire, start with ${expected[0]}. If you prefer ${best.san}, add it to a repertoire so that you can train it.`,
-      count: group.length, total: all.length, examples: examplesOf(group).map((x) => ({ ...x, better: bookMove(rep, nodeId) })),
+      count: group.length, total: all.length, tally: timesIn(group.length, all.length), examples: examplesOf(group).map((x) => ({ ...x, better: bookMove(rep, nodeId) })),
       action: active ? { label: 'Train your repertoire here', to: `/train?mode=line&line=${next}` } : showGame(first),
       cost: group.length * Math.max(0.01, shortfall(these, others)),
     };
@@ -90,7 +90,7 @@ function youLeft(e: Evidence, group: Departure[]): Found | null {
     advice: fine
       ? `The engine has nothing against ${best.san}. Either learn ${expected[0]} or add ${best.san} to your repertoire, so that you know what comes next.`
       : `Learn ${moveNumber(first.ply)}${expected[0]} and the moves after it, so that you stay in positions you have studied.`,
-    count: group.length, total: all.length, examples: examplesOf(group).map((x) => ({ ...x, better: x.better ?? bookMove(rep, nodeId) })),
+    count: group.length, total: all.length, tally: timesIn(group.length, all.length), examples: examplesOf(group).map((x) => ({ ...x, better: x.better ?? bookMove(rep, nodeId) })),
     action: !active ? showGame(first)
       : fine ? { label: `Add ${best.san} in Explore`, to: `/explore?node=${nodeId}&try=${uci.f.game.ucis[uci.ply - 1]}` }
         : { label: 'Train this line', to: `/train?mode=line&line=${next}` },
@@ -115,7 +115,7 @@ function unanswered(e: Evidence, group: Departure[]): Found {
     title: `Your repertoire has no answer to ${moveAt(first)}`,
     detail: `Opponents played it in ${group.length} of the ${count(all.length, 'game')} that reached this position. Those games ended in ${resultsOf(these)}.`,
     advice: `Decide on one answer to ${moveAt(first)} and add it, so that you don't have to work it out during the game each time.`,
-    count: group.length, total: all.length, examples: examplesOf(answers),
+    count: group.length, total: all.length, tally: timesIn(group.length, all.length), examples: examplesOf(answers),
     action: isActive(e, rep.id) ? { label: `Add an answer to ${f.game.sans[ply - 1]}`, to: `/explore?node=${nodeId}&try=${f.game.ucis[ply - 1]}` } : showGame(first),
     cost: group.length * Math.max(0.05, shortfall(these, all.filter((x) => !these.includes(x)))),
   };
@@ -148,7 +148,7 @@ export function openingResults(e: Evidence): Found[] {
       title: bad ? `The ${row.name} costs you points as ${side}`.replace('The Flank openings cost', 'Flank openings cost') : `You do well in the ${row.name} as ${side}`,
       detail: `You scored ${percent(score)} in ${count(list.length, 'game')}: ${resultsOf(list)}. ${against}`,
       advice: bad ? 'Go through the plans of this opening, then replay the games you lost and find where they turned.' : 'Keep playing it. It is worth learning its lines one level deeper.',
-      count: bad ? wanted.length : row.wins, total: list.length, examples: examplesOf(spots),
+      count: bad ? wanted.length : row.wins, total: list.length, tally: bad ? `Lost ${wanted.length} of ${count(list.length, 'game')}` : undefined, examples: examplesOf(spots),
       action: row.chapterId && isActive(e, repId) ? { label: 'Open the chapter', to: `/learn/${row.chapterId}` } : spots[0] ? showGame(spots[0]) : null,
       cost: (Math.abs(gap) / 100) * list.length,
     }];

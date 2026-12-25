@@ -3,7 +3,7 @@ import { addLine, addMove, annotate, createRepertoire, linesOf, positionIndex } 
 import { START_FEN, destinations } from '@/domain/chess';
 import type { Cards } from './srs';
 import { cardKey, isDue, learnedShare, lineStrength, nodeCardKey, progressOf, review, strength } from './srs';
-import { decisionsUnder, lessonRuns, lineRun, pickReply, punishRuns, reviewRuns, weakRuns } from './runs';
+import { decisionsUnder, lessonRuns, lineRun, pickReply, punishRuns, reviewRuns, missedRuns } from './runs';
 import { judge } from './judge';
 
 const base = () => createRepertoire({ id: 'test', name: 'Test', color: 'black' });
@@ -62,7 +62,7 @@ describe('run planning', () => {
       const key = nodeCardKey(rep, rep.nodes[d]!);
       cards[key] = review(undefined, key, rep.id, 'again', 0);
     }
-    for (const runs of [reviewRuns(rep, lines, cards, 20, 1e12), weakRuns(rep, lines, cards, 20)]) {
+    for (const runs of [reviewRuns(rep, lines, cards, 20, 1e12), missedRuns(rep, lines, cards, 20)]) {
       const graded = runs.flatMap((r) => [...r.graded].map((d) => nodeCardKey(rep, rep.nodes[d]!)));
       expect(new Set(graded).size).toBe(graded.length);
       expect(graded).toHaveLength(Object.keys(cards).length);

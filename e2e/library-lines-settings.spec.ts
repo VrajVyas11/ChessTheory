@@ -90,7 +90,7 @@ test.describe('Library, Lines and Settings', () => {
 
   test('Lines: search, filter by chapter and status, and open a line in training', async ({ page }) => {
     await page.goto('/lines');
-    await expect(page.getByRole('heading', { name: 'Learn', level: 1 })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Your repertoire', level: 1 })).toBeVisible();
     const counter = page.getByRole('status').filter({ hasText: /lines$/ });
     const initialCount = await counter.textContent();
 

@@ -9,6 +9,8 @@ import { TrainerView, trainerShapes } from './TrainerView';
 const state = vi.hoisted(() => ({ trainer: null as Trainer | null }));
 vi.mock('./useTrainer', () => ({ useTrainer: () => state.trainer }));
 vi.mock('./Coach', () => ({ Coach: () => null }));
+vi.mock('./useTryOut', () => ({ useTryOut: () => ({ open: vi.fn(), now: null }), costsHint: () => null }));
+vi.mock('@/analysis', () => ({}));
 vi.mock('./useOpinion', () => ({ useOpinion: () => null }));
 vi.mock('@/board', () => ({ Board: () => null, MiniBoard: ({ fen }: { fen: string }) => <span data-testid="thumb">{fen}</span>, playSound: vi.fn() }));
 vi.mock('@/store', () => ({ useStore: (select: (s: { settings: { coordinates: boolean } }) => unknown) => select({ settings: { coordinates: true } }) }));
@@ -17,7 +19,7 @@ const first = addLine(createRepertoire({ id: 'view', name: 'Pirc', color: 'black
 const { rep } = addLine(first.rep, 'root', ['d4', 'Nf6']);
 const lines = linesOf(rep);
 const runs = lines.map((line) => ({ line, startAt: 1, graded: new Set(line.decisions), guided: true }));
-const info = { title: 'Test', names: lineNames(rep, lines), back: { to: '/', label: 'Back' }, after: vi.fn(), start: vi.fn() };
+const info = { title: 'Test', names: lineNames(rep, lines), back: { to: '/practice', label: 'Back to Practice' }, after: vi.fn(), start: vi.fn() };
 const trainer = (over: Partial<Trainer>) => ({
   phase: 'guide', at: 1, run: runs[0], queue: runs, node: rep.nodes[lines[0]!.nodeIds[0]!], expected: rep.nodes[lines[0]!.id], ourTurn: true, landing: false, lineDone: false,
   completed: [], hint: 0, miss: null, score: { right: 0, wrong: 0, missed: [] }, go: vi.fn(), finish: vi.fn(), ...over,
@@ -66,11 +68,16 @@ it('does not count the extra pass over missed moves as another line', () => {
   expect(within(screen.getByRole('list', { name: 'Lines in this session' })).getAllByRole('listitem')).toHaveLength(2);
 });
 
-it('ends the session at the results once a line is finished', () => {
-  state.trainer = trainer({ completed: [lines[0]!.id] });
-  render(view());
-  fireEvent.click(screen.getByRole('button', { name: 'End session' }));
-  expect(state.trainer.finish).toHaveBeenCalled();
+it.each([
+  ['seeing the moves', {}], ['the opponent replying', { ourTurn: false }], ['a wrong move', { miss: { uci: 'd7d5', fen: rep.nodes.root!.fen, verdict: { kind: 'off-book', san: 'd5', uci: 'd7d5' } } }],
+  ['playing from memory', { phase: 'recall', completed: [lines[0]!.id] }], ['the end of a line', { phase: 'recall', lineDone: true, at: 2, completed: [lines[0]!.id] }],
+] as [string, Partial<Trainer>][])('keeps one way out in the same place: %s', (_, over) => {
+  state.trainer = trainer(over);
+  const { container } = render(view());
+  const back = screen.getByRole('link', { name: 'Back to Practice' });
+  expect(back).toHaveAttribute('href', '/practice');
+  expect(container.firstElementChild!.firstElementChild).toBe(back);
+  expect(screen.queryByRole('button', { name: 'End session' })).toBeNull();
 });
 
 it('draws nothing until the reply has landed', () => {

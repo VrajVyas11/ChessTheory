@@ -258,3 +258,80 @@ describe('puzzle progress in backups', () => {
     await expect(useStore.getState().importBackup(JSON.stringify({ ...older, puzzles: { done: { abc: 'maybe' } } }))).rejects.toThrow();
   });
 });
+
+describe('two tabs', () => {
+  /** What another tab writes: this one keeps what it has in memory. */
+  const elsewhere = async (change: (s: Record<string, unknown>) => Record<string, unknown>) => {
+    const stored = (await db.kv.get('settings'))?.value as Record<string, unknown> | undefined;
+    await db.kv.put({ key: 'settings', value: change(stored ?? {}) });
+  };
+  it('add up in the settings and the openings instead of overwriting each other', async () => {
+    useStore.getState().setLevel('bundled', 2);
+    await settle();
+    await elsewhere((s) => ({ ...s, openings: ['bundled', 'italian'], board: 'wood', levels: { ...(s.levels as object), italian: 3 } }));
+    useStore.getState().updateSettings({ sound: false });
+    useStore.getState().setLevel('bundled', 4);
+    await settle();
+    expect((await db.kv.get('settings'))!.value).toMatchObject({ openings: ['bundled', 'italian'], board: 'wood', sound: false, levels: { bundled: 4, italian: 3 } });
+  });
+  it('add up in the moves studied', async () => {
+    const r = rep();
+    const { grade } = useStore.getState();
+    grade(r, 'root', 'good');
+    await settle();
+    const [card] = await db.cards.toArray();
+    const [day] = await db.days.toArray();
+    await db.cards.put({ ...card!, wrong: 2, reps: 3 });
+    await db.days.put({ ...day!, reviews: 40, right: 30 });
+    grade(r, 'root', 'again');
+    await vi.waitFor(async () => expect(await db.days.get(dayKey())).toMatchObject({ reviews: 41, right: 30 }));
+    expect(await db.cards.get(card!.key)).toMatchObject({ right: 1, wrong: 3 });
+    await vi.waitFor(() => expect(useStore.getState().days[dayKey()]).toMatchObject({ reviews: 41 }));
+    expect(useStore.getState().cards[card!.key]).toMatchObject({ wrong: 3 });
+  });
+  it('tell each other what changed, and keep their own place', async () => {
+    const other = new BroadcastChannel('chess-theory:work');
+    try {
+      const r = rep();
+      await db.repertoires.put(r);
+      await elsewhere((s) => ({ ...s, openings: ['bundled', 'italian'] }));
+      other.postMessage({ kind: 'work' });
+      await vi.waitFor(() => expect(Object.keys(useStore.getState().repertoires).sort()).toEqual(['bundled', 'italian', 'user']));
+      expect(useStore.getState().activeId).toBe('bundled');
+      other.postMessage({ kind: 'graded', card: { key: 'k', repId: 'user' }, day: { day: dayKey(), reviews: 7, right: 7, learned: 0 } });
+      await vi.waitFor(() => expect(useStore.getState().days[dayKey()]?.reviews).toBe(7));
+      expect(useStore.getState().cards.k).toBeDefined();
+    } finally { other.close(); }
+  });
+});
+
+describe('a damaged or missing start', () => {
+  it('leaves out damaged records and says which repertoire it was', async () => {
+    const r = rep();
+    useStore.getState().grade(r, 'root', 'good');
+    await settle();
+    await db.repertoires.bulkPut([r, { ...r, id: 'broken', name: 'Old one', nodes: {} }]);
+    await db.cards.put({ key: 'bad', repId: 'user' } as never);
+    await db.days.put({ day: 'x' } as never);
+    await db.games.put({ id: 'g' } as never);
+    await db.kv.put({ key: 'settings', value: { levels: { bundled: 9, user: 2, x: null }, newPerSession: 'many', reviewsPerSession: 500, sound: 'yes', coach: 5, engineSeconds: null, openings: 'all', board: 'pink' } });
+    useStore.setState({ ready: false });
+    await useStore.getState().hydrate();
+    const s = useStore.getState();
+    expect(s).toMatchObject({ ready: true, damaged: ['Old one'], saveError: null });
+    expect(Object.keys(s.repertoires).sort()).toEqual(['bundled', 'user']);
+    expect(Object.keys(s.cards)).toHaveLength(1);
+    expect(Object.keys(s.days)).toEqual([dayKey()]);
+    expect(s.settings).toMatchObject({ levels: { user: 2 }, newPerSession: 3, reviewsPerSession: 40, sound: true, coach: 'clara', engineSeconds: 30, openings: ['bundled'], board: 'teal' });
+  });
+  it('says so when not even the first opening can be loaded', async () => {
+    const content = await import('@/content');
+    const load = vi.spyOn(content, 'loadShipped').mockRejectedValue(new Error('Failed to fetch'));
+    useStore.setState({ ready: false, failed: false });
+    await expect(useStore.getState().hydrate()).resolves.toBeUndefined();
+    expect(useStore.getState()).toMatchObject({ ready: false, failed: true });
+    load.mockRestore();
+    await useStore.getState().hydrate();
+    expect(useStore.getState()).toMatchObject({ ready: true, failed: false });
+  });
+});

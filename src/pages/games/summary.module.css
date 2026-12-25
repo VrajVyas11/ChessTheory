@@ -19,6 +19,7 @@
 .decided { display: grid; grid-template-columns: minmax(0, 1fr) 135px; gap: 18px; align-items: center; }
 .decided:not(:has(> button)) { grid-template-columns: 1fr; }
 .decided > div { display: grid; gap: 9px; }
+.verdict { display: grid; align-content: start; gap: 6px; }
 .decided h2 { font-size: 1rem; }
 .decided p { color: var(--text-1); }
 .decided > button { display: grid; gap: 6px; justify-items: center; padding: 0; border: 0; background: none; color: var(--secondary-text); font-size: .76rem; font-weight: 600; cursor: pointer; border-radius: var(--r-sm); }
@@ -41,6 +42,12 @@
 .table .phases tr:first-child { border-top: 1px solid var(--border-default); }
 .table td .grade { display: flex; justify-content: center; align-items: center; gap: 6px; color: var(--text-1); }
 .old { max-width: none; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 9px 18px; padding: 13px 18px; border-radius: var(--r-lg); background: var(--surf-0); box-shadow: var(--shadow-card); color: var(--text-1); }
+.table .guess tr { border-top: 1px solid var(--border-default); }
+.table .guess tr, .table .guess th { height: 54px; }
+.guess th span { display: grid; line-height: 1.35; }
+.guess small { color: var(--text-2); font-size: .74rem; font-weight: 450; }
+.guess b { display: inline-block; min-width: 54px; padding: 4px 8px; border-radius: var(--r-sm); background: var(--side-black); color: var(--side-white); font-size: .9rem; font-weight: 700; line-height: 1.3; font-variant-numeric: tabular-nums; box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--text-0) 26%, transparent); }
+.guess b[data-side=white] { background: var(--side-white); color: var(--side-black); }
 @media (min-width: 861px) and (max-height: 740px) {
   .table tbody tr, .table tbody th { height: 29px; }
   .table .phases tr:first-child th { height: 32px; }
@@ -86,6 +93,9 @@
   .accuracy { flex-direction: column; gap: 0; align-items: start; }
   .players > div:nth-child(2) .accuracy { align-items: end; }
   .decided { grid-template-columns: minmax(0, 1fr) 104px; gap: 12px; }
+  /* The words take the whole width, the button and the board share the row below. */
+  .decided > div { display: contents; }
+  .decided > div > :first-child { grid-column: 1 / -1; }
   .buttons { position: relative; }
   .table thead th:not(:first-child), .table td { width: 76px; }
 }

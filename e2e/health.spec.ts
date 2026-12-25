@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test';
 import { completeFirstLessonLine, lessonMovedOn, expectNoHorizontalOverflow, trackErrors } from './helpers';
 
-const ROUTES = ['/', '/learn', '/practice', '/train?mode=learn', '/train?mode=review', '/train?mode=punish', '/train?mode=weak', '/spar', '/puzzles', '/explore', '/lines', '/games', '/games/practice', '/insights', '/openings', '/openings/italian', '/library', '/settings'];
+const ROUTES = ['/', '/learn', '/practice', '/train?mode=learn', '/train?mode=review', '/train?mode=punish', '/train?mode=weak', '/spar', '/puzzles', '/puzzles?daily=1', '/puzzles?opening=italian', '/endgames', '/model', '/explore', '/lines', '/repertoire', '/test', '/games', '/games/practice', '/insights', '/openings', '/openings/italian', '/library', '/settings'];
 
 test.describe('Phone layout @phone', () => {
   test.beforeEach(async ({ page }, testInfo) => {
@@ -27,9 +27,9 @@ test.describe('Phone layout @phone', () => {
     // Everything else is one tap away, in the More sheet.
     await mainNav.getByRole('button', { name: 'More' }).tap();
     const more = page.getByRole('dialog', { name: 'More' });
-    for (const label of ['All lines', 'Explore', 'Weak spots', 'Insights', 'Library', 'Settings']) await expect(more.getByRole('link', { name: label })).toBeVisible();
-    await more.getByRole('link', { name: 'All lines' }).tap();
-    await expect(page).toHaveURL(/\/lines$/);
+    for (const label of ['Your repertoire', 'Explore', 'Weak spots', 'Insights', 'Library', 'Settings']) await expect(more.getByRole('link', { name: label })).toBeVisible();
+    await more.getByRole('link', { name: 'Your repertoire' }).tap();
+    await expect(page).toHaveURL(/\/learn$/);
     await expect(more).toBeHidden();
 
     // No horizontal overflow across all screens.
@@ -57,7 +57,7 @@ test.describe('Side menu', () => {
     const nav = page.getByRole('navigation', { name: 'Main' });
     await expect(nav.getByRole('link', { name: 'Settings' })).toBeVisible();
     const links = await nav.getByRole('link').evaluateAll((all) => all.map((a) => ({ label: a.getAttribute('aria-label') ?? a.textContent!.trim(), to: a.getAttribute('href')! })));
-    expect(links.map((l) => l.label)).toEqual(expect.arrayContaining(['Today', 'Openings', 'Chapters', 'All lines', 'Review', 'Practice game', 'Puzzles', 'Explore', 'Games', 'Insights', 'Your mistakes', 'Library', 'Settings']));
+    expect(links.map((l) => l.label)).toEqual(expect.arrayContaining(['Today', 'Openings', 'Your repertoire', 'Review', 'Practice game', 'Puzzles', 'Explore', 'Games', 'Insights', 'Your mistakes', 'Library', 'Settings']));
     for (const { label, to } of links) {
       const link = nav.getByRole('link', { name: label, exact: true });
       await link.click();
@@ -71,7 +71,9 @@ test.describe('Side menu', () => {
     await page.goto('/');
     const nav = page.getByRole('navigation', { name: 'Main' });
     await expect(page.getByRole('main')).toBeVisible();
-    const wide = (await page.getByRole('main').boundingBox())!.width;
+    // The page that came with the file is swapped for the live one while this looks, so it may find nothing at first.
+    let wide = 0;
+    await expect.poll(async () => (wide = (await page.getByRole('main').boundingBox())?.width ?? 0)).toBeGreaterThan(0);
     await page.getByRole('button', { name: 'Collapse sidebar' }).click();
     await page.reload();
     await expect(page.getByRole('button', { name: 'Expand sidebar' })).toBeVisible();

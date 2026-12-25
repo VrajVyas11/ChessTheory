@@ -27,14 +27,14 @@ def rows(path):
         return
 
 
-def good(r):
+def good(r, popularity=90, plays=700, deviation=90, dull=DULL):
     if None in r.values() or None in r:
         return None   # the last line of a cut file
     themes = set(r['Themes'].split())
     moves = r['Moves'].split()
-    if themes & DULL or not 4 <= len(moves) <= 12:
+    if themes & dull or not 4 <= len(moves) <= 12:
         return None   # at least two moves to find
-    if int(r['Popularity']) < 90 or int(r['NbPlays']) < 700 or int(r['RatingDeviation']) > 90:
+    if int(r['Popularity']) < popularity or int(r['NbPlays']) < plays or int(r['RatingDeviation']) > deviation:
         return None
     ideas = [t for t in IDEAS if t in themes]
     if not ideas:
@@ -87,4 +87,5 @@ def main():
     print(collections.Counter(t for p in out for t in p['themes']).most_common())
 
 
-main()
+if __name__ == '__main__':
+    main()

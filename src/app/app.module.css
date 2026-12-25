@@ -1,6 +1,7 @@
 /* One spacing grid for the side menu: 16px outside, 12px inside every row, 20px icons, 12px to the text.
+   The 16 rows share the height of the window, so that the last one, Settings, always fits.
    The logo, the repertoire, the group names and all icons share the same left edge. */
-.shell { --bar: 0px; --rail: 256px; --row: 36px; --part: 20px; padding-left: var(--rail); min-height: 100dvh; }
+.shell { --bar: 0px; --rail: 256px; --row: clamp(27px, (100dvh - 254px) / 16, 36px); --part: clamp(10px, (100dvh - 792px) / 4, 20px); padding-left: var(--rail); min-height: 100dvh; }
 .rail { position: fixed; z-index: 20; inset: 0 auto 0 0; width: var(--rail); display: flex; flex-direction: column; padding: 18px 0 14px; background: var(--navbar-bg); border-right: 1px solid var(--navbar-border); }
 
 .brandRow { display: flex; align-items: center; justify-content: space-between; padding: 0 9px 0 25px; }
@@ -29,9 +30,7 @@
 .nav { flex: 1; min-height: 0; display: flex; flex-direction: column; overflow: hidden auto; scrollbar-width: thin; margin-top: 14px; padding: 4px 14px 0; }
 .group { display: grid; gap: 2px; }
 .group + .group { margin-top: var(--part); }
-.label { padding: 0 11px; margin-bottom: 5px; color: var(--text-warm-muted); font-size: .7rem; line-height: 0.9rem; font-weight: 600; text-decoration: none; border-radius: var(--r-sm); }
-a.label { justify-self: start; }
-a.label:hover, .label[aria-current] { color: var(--primary-text); }
+.label { padding: 0 11px; margin-bottom: 5px; color: var(--text-warm-muted); font-size: .7rem; line-height: 0.9rem; font-weight: 600; }
 .link { display: flex; align-items: center; gap: 11px; height: var(--row); padding: 0 11px; border-radius: var(--r-pill); color: var(--text-1); font-size: .81rem; font-weight: 500; text-decoration: none; }
 .link svg { flex: none; color: var(--text-warm-muted); }
 .link:hover { background: var(--surf-2); color: var(--text-0); }
@@ -40,12 +39,14 @@ a.label:hover, .label[aria-current] { color: var(--primary-text); }
 .due { margin-left: auto; min-width: 22px; padding: 2px 6px; border-radius: var(--r-pill); background: var(--secondary); color: var(--on-secondary); font-size: .69rem; line-height: 1.25; font-weight: 600; text-align: center; }
 .nav .tools { margin-top: auto; padding-top: var(--part); }
 .phone { display: none; }
-/* Below this height the last entry, Settings, would not fit. */
-@media (max-height: 885px) { .shell { --row: 31px; --part: 13px; } .label { margin-bottom: 3px; } }
+@media (max-height: 890px) { .menu { margin-top: 12px; } .nav { margin-top: 8px; } .label { margin-bottom: 3px; } }
 
 .skip { position: absolute; left: 11px; top: -54px; z-index: 60; padding: 9px 14px; background: var(--surf-1); color: var(--text-0); border-radius: var(--r-pill); box-shadow: var(--shadow-panel); }
 .skip:focus { top: 11px; }
 .loading { display: grid; place-items: center; min-height: 60vh; color: var(--text-2); max-width: none; }
+.failed { min-height: 80vh; display: grid; align-content: center; justify-items: center; gap: 14px; padding: 24px; text-align: center; }
+.failed h1 { font-size: 1.7rem; font-weight: 600; }
+.failed p { max-width: 44ch; color: var(--text-2); }
 .main { padding: 25px clamp(14px, 2.4vw, 36px) 29px; min-width: 0; max-width: 1375px; width: 100%; margin-inline: auto; }
 .main:focus { outline: none; box-shadow: none; }
 .alert { max-width: none; margin-bottom: 16px; padding: 11px 16px; border: 1px solid var(--state-danger-border); border-radius: var(--r); background: var(--surf-0); color: var(--state-danger); }
@@ -85,6 +86,8 @@ a.label:hover, .label[aria-current] { color: var(--primary-text); }
   .rail:has(.sheet) dialog { margin: auto auto 0; border-radius: var(--r-lg) var(--r-lg) 0 0; }
   .sheet .link { height: 44px; }
   .main { padding: 20px 16px 96px; }
+  .playing .phone { display: none; }
+  .playing .main { padding: 12px 16px calc(16px + env(safe-area-inset-bottom)); }
 }
 @media (max-width: 860px) and (min-height: 941px) { .shell { --part: 22px; } .label { margin-bottom: 6px; } }
 /* Small phones: the name and the repertoire share one row. */

@@ -25,6 +25,10 @@ const TWO = `${ONE}
 `;
 afterEach(() => vi.unstubAllGlobals());
 
+it('says that a text is no game at all', () => {
+  for (const text of ['hello', 'hello there, what is this?']) expect(readPgnGames(text)).toEqual({ games: [], problems: [expect.stringMatching(/^No game was found in this text\./)] });
+});
+
 describe('games by any players', () => {
   it('reads one game from either side', () => {
     const { games, problems } = readPgnGames(ONE);

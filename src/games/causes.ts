@@ -171,7 +171,7 @@ const cap = (s: string): string => s[0]!.toUpperCase() + s.slice(1);
 const takerName = (p: Played): string => `the ${piece(p.move.piece)} on ${p.move.from}`;
 
 /** The same position with the other side to move, or null when that would leave a king in check. */
-function flip(fen: string): string | null {
+export function flip(fen: string): string | null {
   const parts = fen.split(' ');
   const me = sideToMove(fen);
   if (attackers(fen, kingSquare(fen, me), other(me)).length) return null;

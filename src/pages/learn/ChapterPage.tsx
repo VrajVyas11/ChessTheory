@@ -9,6 +9,7 @@ import { progressOf } from '@/train';
 import { ButtonLink, cx, Empty } from '@/ui';
 import { LinePreview } from '../lines/LinePreview';
 import { useWide } from '../lines/useWide';
+import { ChapterStructures } from './ChapterStructures';
 import { courseProgress } from './course';
 import s from './learn.module.css';
 
@@ -101,15 +102,18 @@ function Page({ chapterId }: { chapterId: string }) {
               <ul>{chapter.plans.map((x) => <li key={x}>{x}</li>)}</ul>
             </details>
           )}
+          <ChapterStructures rep={rep} chapter={chapter} lines={lines} />
           <div className={s.linesHead}>
             <h2>{here ? (here.learned ? <><ProgressRing value={here.learned / lines.length} size={18} />{here.learned === lines.length ? 'All lines learned' : `${here.learned} of ${lines.length} lines learned`}</> : lines.length === 1 ? '1 line' : `${lines.length} lines`) : 'Lines'}</h2>
+            {/* Random questions from the finished lines. With all of them finished and nothing to review, the large button below does this. */}
+            {here && here.learned > 0 && (here.next || due > 0) && <ButtonLink size="sm" to={`/test?chapter=${chapterId}`}>Test me on this chapter</ButtonLink>}
             <LevelPicker rep={rep} />
           </div>
           {here && !here.next && (
             <div className={s.stepActions}>
               {due > 0
                 ? <ButtonLink variant={picked ? 'default' : 'primary'} size="lg" to={`/train?mode=review&chapter=${chapterId}`}>Review {due} {due === 1 ? 'move' : 'moves'}<ArrowRight size={16} aria-hidden="true" /></ButtonLink>
-                : <ButtonLink variant={picked ? 'default' : 'primary'} size="lg" to={`/train?mode=test&chapter=${chapterId}`}>Test yourself on this chapter<ArrowRight size={16} aria-hidden="true" /></ButtonLink>}
+                : <ButtonLink variant={picked ? 'default' : 'primary'} size="lg" to={`/test?chapter=${chapterId}`}>Test yourself on this chapter<ArrowRight size={16} aria-hidden="true" /></ButtonLink>}
             </div>
           )}
           {here ? (

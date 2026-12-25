@@ -2,10 +2,13 @@ import type { Difficulty, Puzzle, PuzzleFilter, PuzzleProgress } from './types';
 
 const RANGES: Record<Exclude<Difficulty, 'match'>, [number, number]> = { easy: [0, 1300], medium: [1300, 1800], hard: [1800, 9999] };
 
-/** `theme` is an idea's id, 'ours' for the repertoire's openings, 'missed' for puzzles that went wrong, or empty for all. */
+/** The theme that stands for one shipped opening. */
+export const openingTheme = (id: string): string => `opening:${id}`;
+
+/** `theme` is an idea's id, an opening from `openingTheme`, 'ours' for the repertoire's openings, 'missed' for puzzles that went wrong, or empty for all. */
 export function matching(puzzles: readonly Puzzle[], { theme, difficulty }: PuzzleFilter, done: PuzzleProgress['done']): Puzzle[] {
   const [low, high] = difficulty === 'match' ? [0, 9999] : RANGES[difficulty];
-  const about = (p: Puzzle) => !theme || (theme === 'ours' ? p.ours : theme === 'missed' ? done[p.id] === 'failed' : p.themes.includes(theme));
+  const about = (p: Puzzle) => !theme || (theme === 'ours' ? p.ours : theme === 'missed' ? done[p.id] === 'failed' : p.themes.includes(theme) || !!p.openings?.some((id) => openingTheme(id) === theme));
   return puzzles.filter((p) => p.rating >= low && p.rating < high && about(p));
 }
 

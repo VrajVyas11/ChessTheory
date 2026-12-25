@@ -1,0 +1,144 @@
+/* The emblems. The grounds come from the theme or from the pieces: teal, black and orange. Otis is Edmund's opposite. */
+.portrait {
+  --ground: var(--own); --relief: var(--own-relief); --edge: var(--ground); --beads: var(--relief);
+  --rim: color-mix(in oklab, var(--beads) 45%, var(--edge)); flex: none; display: block; border-radius: 50%;
+}
+.portrait[data-coach='clara'] { --own: var(--secondary); --own-relief: var(--on-secondary); }
+.portrait[data-coach='edmund'] { --own: var(--side-black); --own-relief: var(--side-white); }
+.portrait[data-coach='rhea'] { --own: var(--primary-solid); --own-relief: var(--on-primary); }
+.portrait[data-coach='otis'] { --own: var(--side-white); --own-relief: var(--side-black); }
+/* The figures from the myths: olive, night blue, lapis and black with gold. */
+.portrait[data-coach='athena'] { --own: color-mix(in oklab, var(--cls-best) 45%, color-mix(in oklab, var(--cls-inaccuracy) 45%, var(--side-black))); --own-relief: var(--side-white); }
+.portrait[data-coach='odin'] { --own: color-mix(in oklab, var(--cls-great) 42%, var(--side-black)); --own-relief: var(--side-white); }
+.portrait[data-coach='gilgamesh'] { --own: color-mix(in oklab, var(--cls-mistake) 62%, var(--side-black)); --own-relief: var(--side-white); }
+.portrait[data-coach='anubis'] { --own: var(--side-black); --own-relief: color-mix(in oklab, var(--cls-inaccuracy) 62%, var(--side-white)); }
+
+/* The medal takes the colour of the move: the whole of it, or for the black and the white one its rim and a touch of its ground. */
+.portrait[data-tinted] { --edge: var(--tone); --beads: var(--on-state); --ground: var(--tone); --relief: var(--on-state); --tone: var(--move); }
+.portrait[data-tinted]:is([data-coach='edmund'], [data-coach='anubis']) { --ground: color-mix(in oklab, var(--tone) 26%, var(--own)); --relief: var(--own-relief); }
+.portrait[data-tinted][data-coach='otis'] { --ground: color-mix(in oklab, var(--tone) 24%, var(--own)); --relief: var(--own-relief); }
+/* The light colours of a dark theme are deepened, so that a piece stays light on them and doesn't change sides with the mood. */
+@supports (color: oklch(from red l c h)) {
+  .portrait[data-tinted] { --tone: oklch(from var(--move) min(l, .54) c h); --beads: var(--side-white); }
+  .portrait[data-tinted]:not([data-coach='edmund'], [data-coach='otis'], [data-coach='anubis']) { --relief: var(--side-white); }
+  .portrait[data-coach='clara'] { --own: oklch(from var(--secondary) min(l, .54) c h); --own-relief: var(--side-white); }
+  .portrait[data-coach='rhea'] { --own: oklch(from var(--primary-solid) min(l, .54) c h); --own-relief: var(--side-white); }
+}
+.portrait[data-mood='pleased'] { --move: var(--cls-best); }
+.portrait[data-mood='great'] { --move: var(--cls-great); }
+.portrait[data-mood='brilliant'] { --move: var(--cls-brilliant); }
+.portrait[data-mood='book'] { --move: var(--cls-book); }
+.portrait[data-mood='inaccuracy'] { --move: var(--cls-inaccuracy); }
+.portrait[data-mood='mistake'] { --move: var(--cls-mistake); }
+.portrait[data-mood='miss'] { --move: var(--cls-miss); }
+.portrait[data-mood='blunder'] { --move: var(--cls-blunder); }
+
+.edge { fill: var(--edge); }
+.field { fill: var(--ground); }
+.line { stroke: var(--rim); }
+.edge, .field { transition: fill .28s var(--ease); }
+/* How the piece stands. The numbers are units of the drawing, 96 across. */
+.body { transform-origin: 48px 88px; transition: transform .32s var(--ease); }
+.front, .back { animation: engrave .28s var(--ease); }
+@keyframes engrave { from { opacity: 0; } }
+[data-mood='thinking'] .body { transform: translate(0, 5px) scale(.92); }
+[data-mood='pleased'] .body { transform: scale(1.05); }
+[data-mood='great'] .body { transform: translate(0, 6px) scale(1.24); }
+[data-mood='brilliant'] .body { transform: translate(0, 2px) scale(.96); }
+[data-mood='book'] .body { transform: translate(0, -16px) scale(.72); }
+[data-mood='inaccuracy'] .body { transform: rotate(11deg); }
+[data-mood='mistake'] .body { transform: translate(-6px, 4px) rotate(27deg); }
+[data-mood='miss'] .body { transform: translate(24px, 2px) scale(.74); }
+[data-mood='blunder'] .body { transform: translate(-19px, -30px) rotate(97deg) scale(.64); }
+[data-mood='finished'] .body { transform: translate(0, -6px) scale(.76); }
+/* The knight hangs its head and turns away. The tower bends less than the others. */
+:is([data-coach='rhea'], [data-coach='anubis'])[data-mood='inaccuracy'] .body { transform: translate(3px, 2px) rotate(-11deg); }
+:is([data-coach='rhea'], [data-coach='anubis'])[data-mood='mistake'] .body { transform: translate(12px, 6px) rotate(-31deg); }
+:is([data-coach='rhea'], [data-coach='anubis'])[data-mood='miss'] .body { transform: translate(22px, 2px) scale(-.74, .74); }
+:is([data-coach='rhea'], [data-coach='anubis'])[data-mood='blunder'] .body { transform: translate(19px, -30px) rotate(-97deg) scale(.64); }
+[data-coach='edmund'][data-mood='inaccuracy'] .body { transform: rotate(7deg); }
+[data-coach='edmund'][data-mood='mistake'] .body { transform: translate(-3px, 3px) rotate(17deg); }
+
+/* ---- Speaking: the coach on the left, and a bubble that starts at the same height in every state ---- */
+/* The box around it is only there to measure the room. */
+.speaker { flex: none; width: 100%; min-width: 0; container-type: inline-size; }
+.says { --face: 88px; --tail: 12px; flex: none; display: grid; grid-template-columns: var(--face) minmax(0, 1fr); gap: 10px 16px; align-items: stretch; }
+.actions { grid-column: 1 / -1; min-width: 0; }
+.who { position: relative; display: grid; justify-items: center; align-content: start; }
+.face { display: grid; grid-template-columns: 100%; justify-items: center; width: var(--face); gap: 5px; padding: 0; border: 0; border-radius: var(--r-lg); background: none; color: var(--text-1); font-size: .79rem; font-weight: 600; line-height: 1.2; cursor: pointer; }
+.face svg { width: var(--face); height: var(--face); transition: scale .15s var(--ease); }
+.face span { margin-inline: -9px; white-space: nowrap; }
+.face:hover { color: var(--text-0); }
+.face:hover svg { scale: 1.03; }
+.face:focus-visible { border-radius: var(--r-lg); }
+.voice { position: absolute; top: calc(var(--face) - 25px); right: -4px; display: grid; place-items: center; width: 27px; height: 27px; padding: 0; border: 0; border-radius: 50%; background: var(--surf-0); color: var(--text-2); box-shadow: 0 0 0 1px var(--border-default); cursor: pointer; }
+.voice:hover { color: var(--text-0); box-shadow: 0 0 0 1px var(--border-strong); }
+.voice[aria-pressed='true'] { background: var(--secondary); color: var(--on-secondary); box-shadow: 0 0 0 2px var(--surf-0); }
+.voice:focus-visible { border-radius: 50%; }
+/* Room for a finger around a small button. */
+.voice::after { content: ''; position: absolute; inset: -7px; }
+.bubble { position: relative; min-width: 0; border-radius: var(--r-lg); background: var(--bubble, var(--surf-2)); }
+.words { height: 100%; padding: 13px 16px; border-radius: inherit; overflow: auto; scrollbar-width: thin; }
+/* The tail has the colour of the bubble and reaches a little way under it, so that there is no seam. */
+.bubble::before { content: ''; position: absolute; top: calc(var(--face) / 2 - 10px); left: calc(1px - var(--tail)); width: var(--tail); height: 20px; background: inherit; clip-path: path('M12 0C11 6 7 9.4 0 10 7 10.6 11 14 12 20Z'); }
+@container (max-width: 310px) { .says { --face: 66px; column-gap: 14px; } }
+.says[data-small] { --face: 64px; column-gap: 13px; }
+.says[data-small] .words { padding: 10px 12px 11px; }
+.says[data-small] .face { font-size: .74rem; }
+.says[data-small] .voice { width: 24px; height: 24px; top: calc(var(--face) - 21px); }
+
+/* ---- Choosing ---- */
+.picker { container-type: inline-size; }
+.picker, .groups { display: grid; gap: 14px; }
+.group { display: grid; gap: 8px; }
+.group > h3 { font-size: .81rem; font-weight: 600; letter-spacing: 0; color: var(--text-2); }
+.choices { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px; }
+.choice { position: relative; display: grid; min-width: 0; border-radius: var(--r-lg); box-shadow: inset 0 0 0 1px var(--border-default); }
+.choice:hover { box-shadow: inset 0 0 0 1px var(--border-strong); }
+.choice:has(:checked) { background: var(--primary-bg); box-shadow: inset 0 0 0 2px var(--primary); }
+.choice:has(input:focus-visible) { box-shadow: var(--focus); }
+/* The last column belongs to the button, which can't stand inside the label. */
+.choice > label { display: grid; grid-template-columns: 54px minmax(0, 1fr) 62px; grid-template-rows: 54px auto; gap: 9px 12px; align-content: start; align-items: center; padding: 12px 13px 13px; border-radius: inherit; cursor: pointer; }
+.choice svg[data-coach] { width: 54px; height: 54px; }
+.choice strong { display: grid; gap: 2px; font-weight: 600; line-height: 1.25; color: var(--text-0); }
+.choice i { font-size: .77rem; font-style: normal; font-weight: 450; color: var(--text-2); }
+.choice small { grid-column: 1 / -1; align-self: start; font-size: .79rem; line-height: 1.45; color: var(--text-1); }
+.choice > button { position: absolute; top: 24px; right: 9px; display: inline-flex; align-items: center; justify-content: center; gap: 5px; width: 66px; height: 30px; padding: 0; border: 0; border-radius: var(--r-pill); background: none; color: var(--secondary-text); font-size: .79rem; font-weight: 600; cursor: pointer; }
+.choice > button:hover { background: var(--surf-2); }
+.choice:has(:checked) > button:hover { background: var(--primary-bg-h); }
+@container (max-width: 500px) { .choices { grid-template-columns: minmax(0, 1fr); } }
+.sample { display: grid; gap: 5px; padding: 13px 16px; border-radius: var(--r-lg); background: var(--surf-2); }
+.sample h3 { font-size: .77rem; font-weight: 600; letter-spacing: 0; color: var(--text-2); }
+.sample > div { display: grid; }
+.sample p { grid-area: 1 / 1; visibility: hidden; font-size: .87rem; line-height: 1.5; color: var(--text-0); }
+.sample p[data-on] { visibility: visible; }
+
+.aloud { display: grid; grid-template-columns: minmax(0, 1fr) auto 22px; align-items: center; gap: 7px; cursor: pointer; }
+.aloud > span { display: grid; gap: 3px; padding-right: 15px; }
+.aloud strong { font-weight: 600; color: var(--text-0); }
+.aloud small { font-size: .81rem; color: var(--text-1); }
+.aloud b { font-size: .83rem; font-weight: 560; color: var(--text-1); }
+.aloud input { appearance: none; width: 38px; height: 22px; padding: 3px; margin: 0; border: 0; border-radius: var(--r-pill); background: var(--text-2); cursor: pointer; }
+.aloud input::before { content: ''; display: block; width: 16px; height: 16px; border-radius: var(--r-pill); background: var(--bg-base-start); transition: translate .15s var(--ease); }
+.aloud input:checked { background: var(--secondary); }
+.aloud input:checked::before { translate: 16px; }
+@media (forced-colors: active) { .aloud input { appearance: auto; } .aloud input::before { display: none; } }
+
+@media (max-width: 860px) {
+  .says { --face: 60px; column-gap: 14px; }
+  .says[data-small] { --face: 48px; }
+  .face, .says[data-small] .face { font-size: .74rem; }
+  .voice, .says[data-small] .voice { width: 26px; height: 26px; top: calc(var(--face) - 20px); right: -8px; }
+  .picker, .groups { gap: 16px; }
+  .choices { gap: 10px; }
+  .choice i, .choice > button, .group > h3 { font-size: .84rem; }
+  .choice small, .sample h3 { font-size: .86rem; }
+  .sample { gap: 6px; padding: 14px 16px; }
+  .sample p { font-size: .94rem; }
+  .aloud { grid-template-columns: minmax(0, 1fr) auto 26px; gap: 8px; }
+  .aloud small { font-size: .9rem; }
+  .aloud b { font-size: .92rem; }
+  .aloud input { width: 42px; height: 24px; }
+  .aloud input::before { width: 18px; height: 18px; }
+  .aloud input:checked::before { translate: 18px; }
+}
