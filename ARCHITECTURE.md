@@ -17,6 +17,7 @@ imported, edited and saved.
 | `src/modelgames` | Master games of each opening to guess through, one file each, loaded when used. No components | domain, analysis (types), games, content, store (db only) |
 | `src/ratings` | The rating of rated practice games, per opening. No components | domain, analysis, store (db only) |
 | `src/coaches` | The coaches: portraits, moods, what they say about a move, and playing their recordings | domain, games, content, shared, store, ui |
+| `src/sync` | The optional login and what keeps several devices the same: packing, merging, sending. No components | domain, content, store, games, puzzles, endgames, modelgames, ratings, train |
 | `src/shared` | Pieces several pages use: line pictures, names, notes, the level switch | domain, board, store, train, ui |
 | `src/art` | The photographs | nothing else |
 | `src/store` | App state and IndexedDB persistence | domain, train, games, puzzles, theme |

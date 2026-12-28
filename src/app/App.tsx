@@ -6,6 +6,7 @@ import { isNewcomer, useStore } from '@/store';
 import { keepOffline } from './offline';
 import { preloadPages } from './pages';
 import { Screens } from './Screens';
+import { resume } from '@/sync';
 import { useBoardColour } from './useBoardColour';
 import { useTheme } from './useTheme';
 import { Question } from '@/visits/Question';
@@ -25,6 +26,7 @@ export function App() {
   useEffect(() => setSoundEnabled(sound), [sound]);
   useEffect(() => (ready ? preloadPages() : undefined), [ready]);
   useEffect(() => { if (ready) keepOffline(); }, [ready]);
+  useEffect(() => { if (ready) void resume(); }, [ready]);
   useEffect(() => {
     // public/before-paint.js reads this: the ready-made pages in the files are for people who are new here.
     if (ready) try { localStorage.setItem('chess-theory:started', newcomer ? '' : '1'); } catch { /* Then the ready-made page shows for a moment. */ }

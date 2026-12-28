@@ -4,7 +4,7 @@ import { basedOn, changesOf, withChanges, type Changes } from '@/domain/own';
 import { positionIndex, linesOf, removeNode } from '@/domain/tree';
 import type { Color, Level, Line, Repertoire } from '@/domain/types';
 import { hasGames, readGames, type GamesBackup } from '@/games/backup';
-import { reloadGames, useGames } from '@/games/store';
+import { reloadGames, rereadGames, useGames } from '@/games/store';
 import { PUZZLES_KEY, readProgress, usePuzzles } from '@/puzzles/store';
 import type { PuzzleProgress } from '@/puzzles/types';
 import { ENDGAMES_KEY, readEndgames, useEndgames, type EndgameProgress } from '@/endgames/store';
@@ -42,13 +42,13 @@ export interface Settings extends ThemeChoice {
   speak: boolean;
 }
 
-const DEFAULTS: Settings = {
+export const DEFAULTS: Settings = {
   sound: true, openings: [BUNDLED_ID], levels: {}, newPerSession: 3, reviewsPerSession: 12, fromMoveOne: true, engineSeconds: 30, reviewDepth: 'deep', coordinates: true, board: 'teal', coach: 'clara', speak: false,
   theme: DEFAULT_THEME, lastTheme: DEFAULT_THEME, themes: [],
 };
 
 /** Fills in what is missing and drops what this version no longer knows, such as the blue board or a deleted theme, and what is damaged. */
-function readSettings(stored: unknown): Settings {
+export function readSettings(stored: unknown): Settings {
   const settings = { ...DEFAULTS, ...(stored && typeof stored === 'object' ? stored : {}) as Partial<Settings> };
   const themes = readThemes(settings.themes);
   const flag = (key: 'sound' | 'coordinates' | 'speak' | 'fromMoveOne') => (typeof settings[key] === 'boolean' ? settings[key] : DEFAULTS[key]);
@@ -112,6 +112,13 @@ export const dayKey = (t = Date.now()): string => {
   const d = new Date(t);
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 };
+
+let takeOverHere: (games: boolean) => Promise<void>;
+/** Shows what a sync has written, in this tab and the others. */
+export async function takeOver(games: boolean): Promise<void> {
+  tell({ kind: 'synced', games });
+  await takeOverHere(games);
+}
 
 export const useStore = create<State>()((set, get) => {
   /** Saves in the background; the UI never waits for the disk, but failures are reported. */
@@ -182,10 +189,16 @@ export const useStore = create<State>()((set, get) => {
       undoStack: Object.fromEntries(Object.entries(s.undoStack).filter(([id]) => next.repertoires[id] === s.repertoires[id])),
     }));
   }
+  /** The same for everything that has a store of its own. */
+  async function refreshAll(games: boolean) {
+    await Promise.all([refresh(), usePuzzles.getState().hydrate(), useRatings.getState().hydrate(), useModelGames.getState().hydrate(), useEndgames.getState().hydrate(), games && rereadGames()]);
+  }
+  takeOverHere = refreshAll;
   listen((news) => {
     if (!get().ready) return;
     if (news.kind === 'graded') set((s) => ({ cards: { ...s.cards, [news.card.key]: news.card }, days: { ...s.days, [news.day.day]: news.day } }));
     else if (news.kind === 'restored') location.reload();
+    else if (news.kind === 'synced') refreshAll(news.games).catch(() => undefined);
     else refresh().catch(() => undefined);
   });
   // A page the browser had put to sleep hasn't heard what happened since.

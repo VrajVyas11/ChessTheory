@@ -65,6 +65,17 @@ Without a token everything works except the "Club" and "Strong" statistics in Ex
 
 If the app has to reach another website, add it to `connect-src` in `vercel.json`. `e2e/security.spec.ts` runs the app under those headers.
 
+## The optional login
+
+People can log in with Google to keep their devices the same (`src/sync`). The browser stays the place where everything is saved; a sync brings it together with a copy at [Supabase](https://supabase.com), so the app works the same without a login, without a connection, and when Supabase is down.
+
+- `supabase/migrations` has the tables and the three functions the app may call. Run them in order in the project's SQL editor. Nobody can reach the tables directly, and the functions only touch the rows of whoever is logged in. Google also sends a name, a picture and, for a moment, a key of its own; triggers drop these before they are saved, so only the email address and Google's account number stay.
+- `src/sync/config.ts` has the address and the publishable key. Both are public. A secret key never belongs in this project.
+- At Supabase only Google is switched on under Authentication, and `/settings` of every address of the site is an allowed redirect. The Google client's only redirect is the callback address that Supabase shows.
+- The free plan has 500 MB for the database and 5 GB of traffic a month. Each account is limited to 10 MB. A project nobody uses for a week is paused and has to be woken up in the dashboard.
+- Changing what is stored: add it to `snapshot`, `tidy` and `write` in `pack.ts`, say in `merge.ts` what happens when two devices changed it, allow its kind in `sync_push`, and put it on the privacy page.
+- Of a shipped opening only the player's own changes are sent, never the opening.
+
 ## The opening content is private
 
 `src/content/openings`, `src/content/catalogue.json`, `src/domain/structureBook.ts`, `src/endgames/lessons.ts`, `src/coaches/lines`, `src/coaches/people.ts`, `src/modelgames/index.json`, `src/modelgames/data`, `src/puzzles/openings.json`, `src/puzzles/openingCounts.json`, `src/endgames/tablebase.json`, `public/voice`, `tools/voices` and `tools/content` are in `.gitignore` and never go to GitHub, not even with `git add -f`: the history would keep them. A fresh clone therefore doesn't build or pass its tests until these files are put in place. Keep a backup of them somewhere private. See [CONTENT-LICENSE.md](../CONTENT-LICENSE.md).

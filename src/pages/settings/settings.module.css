@@ -30,6 +30,10 @@
 .labelCol strong { font-weight: 600; color: var(--text-0); }
 .labelCol span { font-size: 0.81rem; color: var(--text-1); }
 
+.labelCol .email { overflow-wrap: anywhere; }
+.labelCol .notice, .notice { color: var(--text-0); font-size: 0.81rem; }
+.buttons { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 7px; }
+
 .rangeWrap { display: flex; align-items: center; gap: 11px; }
 .rangeWrap input[type='range'] { width: 144px; accent-color: var(--secondary-text); cursor: pointer; }
 .rangeVal { min-width: 25px; text-align: right; font-weight: 600; font-variant-numeric: tabular-nums; }
@@ -75,6 +79,8 @@
   .row { gap: 12px 24px; padding: 12px 0; }
   .rowStack { gap: 10px; padding: 12px 0; }
   .labelCol span { font-size: 0.9rem; }
+  .labelCol .notice, .notice { font-size: 0.9rem; }
+  .buttons { gap: 8px; }
   .rangeWrap { gap: 12px; }
   .rangeWrap input[type='range'] { width: 160px; }
   .rangeVal { min-width: 28px; }
@@ -90,7 +96,9 @@
 }
 @media (max-width: 600px) {
   .row { gap: 10px; }
-  .row:has(.rangeWrap), .row:has([role="radiogroup"]) { grid-template-columns: 1fr; }
+  .row:has(.rangeWrap), .row:has([role="radiogroup"]), .account .row { grid-template-columns: 1fr; }
+  .account .row > button { justify-self: start; }
+  .buttons { justify-content: flex-start; }
   .rangeWrap { width: 100%; }
   .rangeWrap input[type='range'] { flex: 1; width: auto; }
   .tokenRow { flex-wrap: wrap; }

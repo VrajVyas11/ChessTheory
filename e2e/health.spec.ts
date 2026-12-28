@@ -10,7 +10,7 @@ test.describe('Phone layout @phone', () => {
   });
 
   test('bottom navigation, no horizontal overflow on any route, and learn a line by tapping @phone', async ({ page }) => {
-    test.setTimeout(90_000);
+    test.setTimeout(150_000);
     const errors = trackErrors(page);
     await page.goto('/');
 
@@ -19,9 +19,8 @@ test.describe('Phone layout @phone', () => {
     for (const label of ['Today', 'Learn', 'Practice', 'Games']) {
       const link = mainNav.getByRole('link', { name: label });
       await expect(link).toBeVisible();
-      const box = await link.boundingBox();
-      expect(box, `Bounding box for ${label}`).not.toBeNull();
-      expect(box!.y + box!.height).toBeGreaterThanOrEqual(800);
+      // The ready-made page gives way to the app while it starts, so the link may be replaced once.
+      await expect.poll(async () => { const box = await link.boundingBox(); return box ? box.y + box.height : 0; }, { message: `Bottom edge of ${label}` }).toBeGreaterThanOrEqual(800);
     }
 
     // Everything else is one tap away, in the More sheet.

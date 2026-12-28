@@ -155,19 +155,19 @@ The same app and the same features, made to fit a small screen: board, coach and
 <details>
 <summary><b>Is it free, and do I need an account?</b></summary>
 <br>
-It is free and there is no account. Open the page and start.
+It is free, and you don't need an account. Open the page and start. If you want the same progress on several devices, you can log in with Google.
 </details>
 
 <details>
 <summary><b>Where is my progress saved?</b></summary>
 <br>
-In your own browser, on your own device. Nobody else can see it. If you clear the browser's data, your progress goes too, so download a backup now and then under <i>Library</i>. The same file moves your progress to another device. You can have the app open in several tabs; they keep each other up to date.
+In your own browser, on your own device. Nobody else can see it, unless you log in: then a copy is kept in your account and your devices stay the same. If you clear the browser's data, your progress goes too, so download a backup now and then under <i>Library</i>. The same file moves your progress to another device. You can have the app open in several tabs; they keep each other up to date.
 </details>
 
 <details>
 <summary><b>There are two addresses. Which one should I use?</b></summary>
 <br>
-<a href="https://chess-theory.pages.dev">chess-theory.pages.dev</a> is the main one. <a href="https://chesstheory.vercel.app">chesstheory.vercel.app</a> is the same app. Stay with one of them, because each address keeps its own progress. To move from one to the other, download a backup under <i>Library</i> and load it at the other address.
+<a href="https://chess-theory.pages.dev">chess-theory.pages.dev</a> is the main one. <a href="https://chesstheory.vercel.app">chesstheory.vercel.app</a> is the same app. Without a login each address keeps its own progress, so stay with one of them. If you log in under <i>Settings</i>, both have the same.
 </details>
 
 <details>

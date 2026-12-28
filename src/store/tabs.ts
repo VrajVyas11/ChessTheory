@@ -8,6 +8,8 @@ export type News =
   | { kind: 'settings' }
   /** Repertoires, saved lines or progress changed. */
   | { kind: 'work' }
+  /** Progress from the player's other devices has arrived. */
+  | { kind: 'synced'; games: boolean }
   /** A backup replaced everything. */
   | { kind: 'restored' };
 

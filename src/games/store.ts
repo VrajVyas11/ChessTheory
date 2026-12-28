@@ -439,6 +439,15 @@ export const useGames = create<GamesState>()((set, get) => {
   };
 });
 
+/** After a sync: accounts and games may have come or gone. A running import or review goes on. */
+export async function rereadGames(): Promise<void> {
+  if (!useGames.getState().ready) return;
+  const [accounts, games, reviews] = await Promise.all([db.accounts.toArray(), db.games.toArray(), db.gameReviews.toArray()]);
+  useGames.setState({ accounts: accounts.filter(soundAccount), games: newestFirst(games.filter(soundGame)), reviews: Object.fromEntries(reviews.filter(soundReview).map((r) => [r.gameId, r])) });
+  // Games of an account that came from another device haven't been looked for yet.
+  lookedAt = 0;
+}
+
 /** After a restore: drops whatever was running and shows what is stored now. */
 export async function reloadGames(): Promise<void> {
   importing?.abort();

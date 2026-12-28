@@ -8,6 +8,8 @@ import type { Repertoire } from '@/domain/types';
 import { sideName, useActive, useStore, type Settings as AppSettings } from '@/store';
 import { Button, Dialog, IconButton, inputClass, Segmented } from '@/ui';
 import { choose, useAllowed } from '@/visits';
+import { useAccount } from '@/sync';
+import { Account } from './Account';
 import { Engine } from './Engine';
 import { InstallApp } from './InstallApp';
 import { Themes } from './Themes';
@@ -26,6 +28,7 @@ function readStoredToken(): string {
 export default function Settings() {
   const active = useActive();
   const counted = useAllowed();
+  const synced = useAccount((st) => st.status === 'in');
   const settings = useStore((st) => st.settings);
   const updateSettings = useStore((st) => st.updateSettings);
   const repertoires = useStore((st) => st.repertoires);
@@ -70,13 +73,15 @@ export default function Settings() {
     <div className={s.page}>
       <header className={s.head}>
         <h1>Settings</h1>
-        <p>Changes apply right away and stay in this browser.</p>
+        <p>{synced ? 'Changes apply right away and sync with your account.' : 'Changes apply right away and stay in this browser.'}</p>
       </header>
 
       <aside className={s.preview}>
         <Board label="Board preview" fen={active.nodes[active.rootId]!.fen} orientation={active.color} coordinates={settings.coordinates} />
         <p>{active.name} · {sideName(active.color)}</p>
       </aside>
+
+      <Account />
 
       <Themes />
 

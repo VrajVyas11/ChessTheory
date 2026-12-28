@@ -4,6 +4,7 @@ import { useNavigate } from 'react-router';
 import { basedOn } from '@/domain/own';
 import type { Repertoire } from '@/domain/types';
 import { newId, useStore } from '@/store';
+import { useAccount } from '@/sync';
 import { Button, ButtonLink } from '@/ui';
 import { ImportPgnPanel } from './ImportPgnPanel';
 import {
@@ -23,6 +24,7 @@ export default function Library() {
   const navigate = useNavigate();
   const repertoires = useStore((st) => st.repertoires);
   const activeId = useStore((st) => st.activeId);
+  const synced = useAccount((st) => st.status === 'in');
   const setActive = useStore((st) => st.setActive);
   const putRepertoire = useStore((st) => st.putRepertoire);
   const edit = useStore((st) => st.edit);
@@ -192,7 +194,7 @@ export default function Library() {
         <div className={s.backup}>
           <div className={s.backupText}>
             <h3>Full JSON backup</h3>
-            <p>Everything stays in this browser unless you download a backup.</p>
+            <p>{synced ? 'Your progress is synced with your account. A backup is an extra copy for yourself.' : 'Everything stays in this browser unless you download a backup or log in under Settings.'}</p>
           </div>
           <div className={s.backupActions}>
             <Button onClick={() => void handleDownloadBackup()}>
