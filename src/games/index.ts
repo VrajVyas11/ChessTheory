@@ -15,7 +15,7 @@ export { gameRatings } from './rating';
 export { classesOf, countClasses, decidedBy, isKey, movesOf, needsNewReview, phaseGrades, type Side } from './summary';
 export { annotatedPgn } from './share';
 export { gameLink } from './link';
-export { findGames, readPgnGames, recentGames, type PgnChoice } from './anyGame';
+export { findGames, readPgnGames, RECENT, recentGames, type PgnChoice } from './anyGame';
 export { mistakeTasks, readDrill, type Drill, type MistakeTask } from './tasks';
 export { timesPlayed } from './positions';
 export { NEEDED, suggestByAnswers, suggestOpenings, type Candidate, type Suggestion } from './suggest';

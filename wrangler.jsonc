@@ -1,0 +1,6 @@
+{
+  // Cloudflare Pages. Deploy with scripts/cloudflare.mjs, see docs/DEVELOPMENT.md.
+  "name": "chess-theory",
+  "pages_build_output_dir": "./dist",
+  "compatibility_date": "2026-12-01"
+}

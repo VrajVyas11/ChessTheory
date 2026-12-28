@@ -1,10 +1,11 @@
 <p align="center">
-  <a href="https://chesstheory.vercel.app"><img src="docs/images/banner.webp" alt="Chess Theory: learn chess openings and remember them" width="100%"></a>
+  <a href="https://chess-theory.pages.dev"><img src="docs/images/banner.webp" alt="Chess Theory: learn chess openings and remember them" width="100%"></a>
 </p>
 
 <h1 align="center">Chess Theory: a free chess opening trainer</h1>
-<h3 align="center"><a href="https://chesstheory.vercel.app">Open the app: chesstheory.vercel.app</a></h3>
-<p align="center">In your browser, on computer and phone. No account needed.</p>
+<h3 align="center"><a href="https://chess-theory.pages.dev">Open the app: chess-theory.pages.dev</a></h3>
+<p align="center">In your browser, on computer and phone. No account needed.<br>
+Also at <a href="https://chesstheory.vercel.app">chesstheory.vercel.app</a>, in case the first address doesn't open for you.</p>
 
 <p align="center">
   <a href="https://github.com/VrajVyas11/ChessTheory"><img src="https://img.shields.io/github/stars/VrajVyas11/ChessTheory?style=for-the-badge&label=Stars&color=b5480f&labelColor=2b241d&logo=github&logoColor=white" alt="Stars"></a>
@@ -35,21 +36,21 @@ Chess Theory teaches you chess openings move by move, brings back the moves you 
 
 ## Start in three steps
 
-1. **[Open the app](https://chesstheory.vercel.app/openings)** and add an opening you want to play.
+1. **[Open the app](https://chess-theory.pages.dev/openings)** and add an opening you want to play.
 2. **Learn a line.** The board shows each move, then you play it from memory.
 3. **Come back tomorrow.** *Today* tells you which moves to repeat and what to learn next.
 
 ## Learn an opening
 
-<a href="https://chesstheory.vercel.app"><img src="docs/images/lesson.webp" alt="A lesson in the Italian Game: an arrow shows the next move and the panel explains it" width="100%"></a>
+<a href="https://chess-theory.pages.dev"><img src="docs/images/lesson.webp" alt="A lesson in the Italian Game: an arrow shows the next move and the panel explains it" width="100%"></a>
 
 Every line starts from the first move. See each move with the reason behind it, then play the whole line without help.
 
-<a href="https://chesstheory.vercel.app"><img src="docs/images/openings.webp" alt="The list of openings, each with a board, its first moves and a short description" width="100%"></a>
+<a href="https://chess-theory.pages.dev"><img src="docs/images/openings.webp" alt="The list of openings, each with a board, its first moves and a short description" width="100%"></a>
 
 From the Italian Game and the London System to the Najdorf and the Nimzo-Indian. Search by name or by moves, and filter by style.
 
-<a href="https://chesstheory.vercel.app"><img src="docs/images/tree.webp" alt="The Italian Game as a tree: every reply Black can play, how often it is played, and your answer" width="100%"></a>
+<a href="https://chess-theory.pages.dev"><img src="docs/images/tree.webp" alt="The Italian Game as a tree: every reply Black can play, how often it is played, and your answer" width="100%"></a>
 
 *Your repertoire* draws the whole opening as a tree: what your opponent can play, how often they do, and your answer. Marks show what you have learned and what you missed before. Zoom out, fold branches, or train any of them from there.
 
@@ -72,7 +73,7 @@ From the Italian Game and the London System to the Najdorf and the Nimzo-Indian.
 
 Moves you miss come back soon. Moves you know come back less and less often.
 
-<a href="https://chesstheory.vercel.app"><img src="docs/images/practice.webp" alt="The practice page with a practice game, rated games, new lines, puzzles, master games and endgames" width="100%"></a>
+<a href="https://chess-theory.pages.dev"><img src="docs/images/practice.webp" alt="The practice page with a practice game, rated games, new lines, puzzles, master games and endgames" width="100%"></a>
 
 <table>
   <tr>
@@ -89,7 +90,7 @@ Moves you miss come back soon. Moves you know come back less and less often.
   </tr>
 </table>
 
-<a href="https://chesstheory.vercel.app"><img src="docs/images/weak.webp" alt="A weak spots session: the coach asks for a move and a note says how many club players go wrong there" width="100%"></a>
+<a href="https://chess-theory.pages.dev"><img src="docs/images/weak.webp" alt="A weak spots session: the coach asks for a move and a note says how many club players go wrong there" width="100%"></a>
 
 - **Weak spots** asks up to ten moves at a time: the ones you missed, the ones you needed a hint for, and the places where many club players go wrong. Each one says why it is asked, and it goes straight to the next, so you don't replay whole lines.
 - **Punish mistakes** starts right after your opponent has gone wrong. Find the best answer.
@@ -99,7 +100,7 @@ Moves you miss come back soon. Moves you know come back less and less often.
 
 ## Pick your coach
 
-<p align="center"><a href="https://chesstheory.vercel.app/settings"><img src="docs/images/coaches.webp" alt="The eight coaches to choose from, each with a picture and a sentence about them" width="560"></a></p>
+<p align="center"><a href="https://chess-theory.pages.dev/settings"><img src="docs/images/coaches.webp" alt="The eight coaches to choose from, each with a picture and a sentence about them" width="560"></a></p>
 
 Eight coaches, each with their own character and voice. Anubis weighs your moves, Gilgamesh expects better from you, and Clara keeps you calm. Their picture changes when you play a brilliant move or a blunder. Press the small speaker next to the coach to hear them.
 
@@ -107,7 +108,7 @@ Eight coaches, each with their own character and voice. Anubis weighs your moves
 
 Import your games from **Chess.com** or **Lichess** with just your username, or paste any PGN. Every move gets a rating, from brilliant to blunder, and an explanation in plain words.
 
-<a href="https://chesstheory.vercel.app"><img src="docs/images/move.webp" alt="Byrne against Fischer, 1956: the review marks 11...Na4 as brilliant and explains why" width="100%"></a>
+<a href="https://chess-theory.pages.dev"><img src="docs/images/move.webp" alt="Byrne against Fischer, 1956: the review marks 11...Na4 as brilliant and explains why" width="100%"></a>
 
 <table>
   <tr>
@@ -115,16 +116,18 @@ Import your games from **Chess.com** or **Lichess** with just your username, or 
     <td width="50%" valign="top"><img src="docs/images/insights.webp" alt="Insights with patterns found across fourteen games" width="100%"><br><b>Your habits</b><br>What keeps costing you points across all your games, with examples and advice.</td>
   </tr>
   <tr>
-    <td width="50%" valign="top"><img src="docs/images/games.webp" alt="The list of games with result, opening and accuracy" width="100%"><br><b>All your games together</b><br>Filter them by site, colour, speed or rated games, and see where you left your opening.</td>
+    <td width="50%" valign="top"><img src="docs/images/games.webp" alt="The list of games with result, opening and accuracy" width="100%"><br><b>All your games together</b><br>Filter them by site, colour, speed or rated games, and see where you left your opening. New games come in by themselves when you open the page.</td>
     <td width="50%" valign="top"><img src="docs/images/mistakes.webp" alt="A position from an own game where a better move has to be found" width="100%"><br><b>Try your mistakes again</b><br>Get the same position back and find the better move. Mistakes you make again and again get a round of their own.</td>
   </tr>
 </table>
 
 <sub>The pictures use historic games of Bobby Fischer as an example.</sub>
 
+Want to look at somebody else's game? **Review any game** finds the games of any Chess.com or Lichess player by their username.
+
 ## Explore any position
 
-<a href="https://chesstheory.vercel.app"><img src="docs/images/explore.webp" alt="The explorer in the Italian Game with Stockfish's best lines and the most popular replies" width="100%"></a>
+<a href="https://chess-theory.pages.dev"><img src="docs/images/explore.webp" alt="The explorer in the Italian Game with Stockfish's best lines and the most popular replies" width="100%"></a>
 
 Stockfish's best lines sit next to what club players, strong players and masters really play. Add a note to any move, or train from the position you are looking at.
 
@@ -143,7 +146,7 @@ Open **Settings** in the app and pick one of nine themes, or choose three colour
 
 ## On your phone
 
-<a href="https://chesstheory.vercel.app"><img src="docs/images/phone.webp" alt="Chess Theory on a phone: today's session, the openings, a puzzle and a game review" width="100%"></a>
+<a href="https://chess-theory.pages.dev"><img src="docs/images/phone.webp" alt="Chess Theory on a phone: today's session, the openings, a puzzle and a game review" width="100%"></a>
 
 The same app and the same features, made to fit a small screen: board, coach and buttons stay in view together while you train. Install it from <i>Settings</i> and it also opens without a connection.
 
@@ -162,9 +165,15 @@ In your own browser, on your own device. Nobody else can see it. If you clear th
 </details>
 
 <details>
+<summary><b>There are two addresses. Which one should I use?</b></summary>
+<br>
+<a href="https://chess-theory.pages.dev">chess-theory.pages.dev</a> is the main one. <a href="https://chesstheory.vercel.app">chesstheory.vercel.app</a> is the same app. Stay with one of them, because each address keeps its own progress. To move from one to the other, download a backup under <i>Library</i> and load it at the other address.
+</details>
+
+<details>
 <summary><b>Do you track me?</b></summary>
 <br>
-Visits are counted with Google Analytics and Vercel Web Analytics, to see how people find the app and which pages help them. Vercel Speed Insights measures how fast the pages load. Your username, games and progress are never sent. In Europe nothing is counted until you say yes, and everyone can switch it off in <i>Settings</i>. The <a href="https://chesstheory.vercel.app/privacy">privacy page</a> has the details.
+Visits are counted with Google Analytics, to see how people find the app and which pages help them. The copy of the app on vercel.app also uses Vercel Web Analytics and Speed Insights, which measures how fast the pages load. Your username, games and progress are never sent. In Europe nothing is counted until you say yes, and everyone can switch it off in <i>Settings</i>. The <a href="https://chess-theory.pages.dev/privacy">privacy page</a> has the details.
 </details>
 
 <details>

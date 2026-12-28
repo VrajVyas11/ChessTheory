@@ -6,6 +6,9 @@ dist
 /public/engine
 /tools/content
 /tools/voices
+/functions
+/wrangler.jsonc
+.wrangler
 test-results
 playwright-report
 coverage

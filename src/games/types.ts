@@ -6,7 +6,11 @@ export type Site = 'chesscom' | 'lichess';
 /** Where a game came from: an account on a site, or a PGN someone pasted. */
 export type GameSource = Site | 'pgn';
 export const SITE_NAME: Record<GameSource, string> = { chesscom: 'Chess.com', lichess: 'Lichess', pgn: 'PGN' };
-export interface Account { site: Site; username: string; lastSync: number | null; games: number }
+export interface Account {
+  site: Site; username: string; lastSync: number | null; games: number;
+  /** Every game from the oldest one here up to this time has been fetched. Missing until a sync got through to its end. */
+  completeTo?: number;
+}
 
 export type Speed = 'bullet' | 'blitz' | 'rapid' | 'classical' | 'daily';
 export interface Game {
@@ -184,6 +188,8 @@ export interface GamesState {
   addAccount: (site: Site, username: string, max?: number) => Promise<void>;
   removeAccount: (site: Site, username: string) => Promise<void>;
   syncAll: () => Promise<void>;
+  /** Looks for new games by itself when the last look was a while ago. */
+  freshen: () => Promise<void>;
   /** Reviews games one after the other in the background. Without ids: the newest unreviewed ones. */
   analyse: (ids?: string[], limit?: number) => Promise<void>;
   stop: () => void;

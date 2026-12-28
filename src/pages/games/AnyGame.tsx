@@ -2,13 +2,13 @@ import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { useNavigate } from 'react-router';
 import { FileUp } from 'lucide-react';
 import type { Color } from '@/domain/types';
-import { findGames, readPgnGames, recentGames, SITE_NAME, useGames, type Game, type PgnChoice, type Site } from '@/games';
+import { findGames, readPgnGames, RECENT, recentGames, SITE_NAME, useGames, type Game, type PgnChoice, type Site } from '@/games';
 import { Button, Dialog, Field, inputClass, Segmented } from '@/ui';
 import { countGames, date, gameUrl, resultLine } from './shared';
 import s from './games.module.css';
 
 type Way = 'paste' | 'player';
-type Found = { kind: 'pgn'; games: PgnChoice[]; problems: string[] } | { kind: 'player'; name: string; games: Game[] };
+type Found = { kind: 'pgn'; games: PgnChoice[]; problems: string[] } | { kind: 'player'; site: Site; name: string; games: Game[]; more: boolean };
 /** More than this would be hard to go through here, and take long to review. */
 const MOST = 200;
 
@@ -29,7 +29,8 @@ export function AnyGame({ onClose }: { onClose: () => void }) {
   const asking = useRef<AbortController | null>(null);
   useEffect(() => () => asking.current?.abort(), []);
 
-  const show = (next: Found) => { setFound(next); setPicked(new Set(next.games.length ? [0] : [])); setSide('white'); };
+  const show = (next: Found) => { setFound(next); setSide('white'); if (!found) setPicked(new Set(next.games.length ? [0] : [])); };
+  const player = (from: Site, name: string, max: number) => run(async (ask) => ({ kind: 'player', site: from, ...(await recentGames(from, name, ask, max)) }));
   const run = async (job: (ask: { signal: AbortSignal; onWait: (n: number) => void }) => Promise<Found>) => {
     asking.current?.abort();
     const control = (asking.current = new AbortController());
@@ -83,7 +84,7 @@ export function AnyGame({ onClose }: { onClose: () => void }) {
           <Button type="submit" variant="primary" disabled={!text.trim() || busy}>{busy ? 'Reading' : 'Continue'}</Button>
           <Button onClick={() => file.current?.click()} disabled={busy}><FileUp size={14} aria-hidden="true" />Upload a .pgn file</Button>
         </div>
-      </form> : <form className={s.any} onSubmit={(e) => { e.preventDefault(); void run(async (ask) => ({ kind: 'player', ...(await recentGames(site, username, ask)) })); }}>
+      </form> : <form className={s.any} onSubmit={(e) => { e.preventDefault(); void player(site, username, RECENT); }}>
         <Segmented<Site> label="Chess site" value={site} onChange={setSite} options={[{ value: 'chesscom', label: 'Chess.com' }, { value: 'lichess', label: 'Lichess' }]} />
         <Field label={`${SITE_NAME[site]} username`} hint="Anyone’s public games. The account is not connected.">
           <input className={inputClass} value={username} onChange={(e) => setUsername(e.target.value)} autoComplete="off" autoCapitalize="off" spellCheck={false} />
@@ -94,6 +95,7 @@ export function AnyGame({ onClose }: { onClose: () => void }) {
       {single ? <p><strong>{rows[0]!.title}</strong><br />{rows[0]!.detail}</p> : <>
         <p>{found.kind === 'player' ? `The latest games of ${found.name}` : countGames(found.games.length)}. Pick the ones to review.</p>
         <ul className={s.pick}>{rows.map((r, i) => <li key={i}><label><input type="checkbox" checked={picked.has(i)} onChange={() => toggle(i)} /><span><strong>{r.title}</strong><small>{r.detail}</small></span></label></li>)}</ul>
+        {found.kind === 'player' && found.more && found.games.length < MOST && <div><Button size="sm" disabled={busy} onClick={() => void player(found.site, found.name, found.games.length + 2 * RECENT)}>{busy ? 'Looking for games' : 'Show more games'}</Button></div>}
         {found.kind === 'pgn' && found.games.length > MOST && <p>Only the first {MOST} games are listed.</p>}
       </>}
       {found.kind === 'pgn' && <div className={s.any}><span id="any-side">Look from the side of</span>

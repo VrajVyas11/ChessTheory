@@ -4,7 +4,7 @@ import { Photo } from '@/art';
 import { SITE_NAME, useGames, type Account, type Site } from '@/games';
 import { Button, Dialog, Field, IconButton, Segmented, inputClass } from '@/ui';
 import { note } from '@/visits';
-import { countGames, date } from './shared';
+import { countGames, when } from './shared';
 import s from './games.module.css';
 
 const AMOUNTS = [100, 300, 1000];
@@ -68,7 +68,8 @@ export function Accounts() {
       {!!accounts.length && <Button onClick={() => setShow(false)}>Cancel</Button>}
     </div>
   </form>;
-  const status = sync && <p role="status">Syncing {sync.username} on {SITE_NAME[sync.site]} · {sync.found} games found</p>;
+  const syncing = (a: Account) => sync?.site === a.site && sync.username === a.username;
+  const status = sync && !accounts.some(syncing) && <p role="status">Syncing {sync.username} on {SITE_NAME[sync.site]} · {sync.found} games found</p>;
   if (!accounts.length) return <section className={s.welcome}>
     <div className={s.photo}><Photo name="game" eager /></div><div>{connect}{status}</div>
   </section>;
@@ -76,7 +77,7 @@ export function Accounts() {
     <section className={s.accountRow}>
       {accounts.map(a => <div className={s.account} key={a.site + a.username}>
         <div><strong>{a.username}</strong> · {SITE_NAME[a.site]}
-          <p>{countGames(a.games)}{a.lastSync ? ' · Synced ' + date(a.lastSync) : ''}</p></div>
+          <p aria-live="polite">{countGames(a.games)}{syncing(a) ? ' · Checking now' : a.lastSync ? ' · Checked ' + when(a.lastSync) : ''}</p></div>
         <IconButton size="sm" disabled={!!sync} label={'Disconnect ' + a.username + ' from ' + SITE_NAME[a.site]} onClick={() => setDisconnect(a)}><X size={14} /></IconButton>
       </div>)}
       <div className={s.inline}>

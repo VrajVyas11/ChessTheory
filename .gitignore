@@ -5,8 +5,9 @@ dist
 .env*
 !.env.example
 .vercel
+.wrangler
 
-# The opening content is private: it goes to Vercel with the CLI, never to GitHub
+# The opening content is private: it goes online from this computer, never to GitHub
 /src/content/openings/
 /src/content/catalogue.json
 /tools/content/
@@ -20,7 +21,7 @@ dist
 /src/coaches/lines/
 /src/coaches/people.ts
 
-# The recordings of the coaches and the tools that make them. The recordings are uploaded with the rest by the Vercel CLI
+# The recordings of the coaches and the tools that make them. The recordings are uploaded with the rest of the site
 /public/voice/
 /tools/voices/
 

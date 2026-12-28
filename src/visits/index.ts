@@ -7,7 +7,7 @@ import { useSyncExternalStore } from 'react';
 /** The property on analytics.google.com. It is public, every visitor's browser sees it. Empty turns counting off. */
 export const PROPERTY = 'G-Q133TD9FGM';
 /** Only the real site counts, so neither development nor test copies end up in the numbers. */
-const SITE = 'chesstheory.vercel.app';
+const SITES = ['chess-theory.pages.dev', 'chesstheory.vercel.app'];
 const KEY = 'chess-theory:visits';
 
 type Choice = 'yes' | 'no' | null;
@@ -30,7 +30,9 @@ export function mustAsk(zone = Intl.DateTimeFormat().resolvedOptions().timeZone)
 const refused = () => (navigator as { globalPrivacyControl?: boolean }).globalPrivacyControl === true;
 
 export const allowed = (): boolean => (choice ? choice === 'yes' : !mustAsk() && !refused());
-export const counts = (): boolean => !!PROPERTY && location.hostname === SITE;
+export const counts = (): boolean => !!PROPERTY && SITES.includes(location.hostname);
+/** Vercel's own counting only works where Vercel hosts the site. */
+export const onVercel = (): boolean => location.hostname.endsWith('.vercel.app');
 const open = (): boolean => counts() && !choice && mustAsk() && !refused();
 
 const subscribe = (run: () => void) => { listeners.add(run); return () => { listeners.delete(run); }; };
@@ -58,7 +60,7 @@ function forget(): void {
 export function publicAddress(pathname: string, search = ''): string {
   const path = pathname.replace(/^\/games\/(?!practice$).+/, '/games/review').replace(/^\/learn\/.+/, '/learn/chapter');
   const kept = [...new URLSearchParams(search)].filter(([name]) => /^(utm_\w+|gclid)$/.test(name));
-  return `https://${SITE}${path}${kept.length ? `?${new URLSearchParams(kept)}` : ''}`;
+  return `https://${location.hostname}${path}${kept.length ? `?${new URLSearchParams(kept)}` : ''}`;
 }
 
 function send(...args: unknown[]): void {

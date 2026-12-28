@@ -1,6 +1,6 @@
 import { Analytics } from '@vercel/analytics/react';
 import { SpeedInsights } from '@vercel/speed-insights/react';
-import { allowed, counts, publicAddress, useAllowed } from './index';
+import { allowed, counts, onVercel, publicAddress, useAllowed } from './index';
 
 /** Checked for every page, because Vercel's scripts stay loaded after the visitor switches counting off. */
 export function checked<E extends { url: string }>(event: E): E | null {
@@ -12,7 +12,7 @@ export function checked<E extends { url: string }>(event: E): E | null {
 
 /** Counts page views and measures how fast pages open, for Vercel's dashboard: without cookies and under the same choice as Google Analytics. */
 export function VercelCount() {
-  return useAllowed() && counts() ? <>
+  return useAllowed() && counts() && onVercel() ? <>
     <Analytics mode="production" beforeSend={checked} />
     <SpeedInsights scriptSrc="/_vercel/speed-insights/script.js" beforeSend={checked} />
   </> : null;

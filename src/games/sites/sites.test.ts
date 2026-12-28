@@ -112,7 +112,7 @@ describe('talking to the sites', () => {
   });
   it('says so when the site can\'t be reached or has trouble', async () => {
     answer({ 'api/user': json({}, { status: 503 }) });
-    await expect(findChesscom('hikaru', {})).rejects.toThrow('Chess.com can\'t be reached. Check your connection and try again.');
+    await expect(findChesscom('hikaru', {})).rejects.toThrow('Chess.com can\'t be reached. Check your connection');
     await expect(findLichess('someone', {})).rejects.toThrow('(error 503)');
   });
   it('waits when asked to slow down, says so, and carries on', async () => {

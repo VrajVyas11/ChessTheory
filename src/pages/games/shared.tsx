@@ -1,4 +1,4 @@
-import { useMemo, useState, type ReactNode } from 'react';
+import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import { useSearchParams } from 'react-router';
 import { Photo, type PhotoName } from '@/art';
 import { isMistake, reviewSeconds, useGames, type Game, type GameFilter, type GameReview, type MoveReview, type BookCheck } from '@/games';
@@ -12,6 +12,18 @@ export const drillUrl = (id: string, ply: number) => '/games/practice?game=' + e
 export const countGames = (n: number) => n + (n === 1 ? ' game' : ' games');
 export const percent = (n: number) => Math.round(n) + '%';
 export const date = (time: number) => new Date(time).toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' });
+/** The time for something that happened today, and the day for anything before. */
+export const when = (time: number) => (new Date(time).toDateString() === new Date().toDateString()
+  ? new Date(time).toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' }) : date(time));
+/** Brings in new games when the page opens, and when the user comes back to it after playing. */
+export function useFreshGames() {
+  useEffect(() => {
+    const look = () => { if (document.visibilityState === 'visible') void useGames.getState().freshen(); };
+    look();
+    document.addEventListener('visibilitychange', look);
+    return () => document.removeEventListener('visibilitychange', look);
+  }, []);
+}
 export const mistake = (m: MoveReview) => isMistake(m.judgement);
 export function biggest(review?: GameReview) {
   return review?.moves.filter(mistake).sort((a,b) => b.loss - a.loss)[0];

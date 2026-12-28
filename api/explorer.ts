@@ -1,7 +1,7 @@
 /**
  * Opening statistics from Lichess, which needs a token for them. The token stays here: visitors send only a position
  * and one of the databases below, the address is put together from those, and only the numbers go back.
- * Runs as a Vercel Function, and in the dev server through vite.config.ts.
+ * Runs as a Vercel Function, on Cloudflare through functions/api/explorer.ts, and in the dev server through vite.config.ts.
  */
 const EXPLORER = 'https://explorer.lichess.ovh';
 const PLAYERS = 'lichess?variant=standard&speeds=blitz,rapid,classical&recentGames=0&topGames=0&ratings=';
@@ -31,10 +31,16 @@ const text = (t: unknown): string => (typeof t === 'string' ? t.slice(0, 200) : 
 type Raw = Record<string, unknown>;
 const results = (r: Raw) => ({ white: count(r.white), draws: count(r.draws), black: count(r.black) });
 
-export async function GET(request: Request): Promise<Response> {
-  // Browsers say where a request comes from. Other websites can't use this one's allowance.
+export const GET = (request: Request): Promise<Response> => answer(request, process.env.LICHESS_TOKEN);
+
+/** Browsers say where a request comes from. Other websites can't use this one's allowance. */
+export function fromElsewhere(request: Request): boolean {
   const from = request.headers.get('sec-fetch-site');
-  if (from && from !== 'same-origin' && from !== 'none') return refuse(403, 'Only this site can use this address.');
+  return !!from && from !== 'same-origin' && from !== 'none';
+}
+
+export async function answer(request: Request, secret: string | undefined): Promise<Response> {
+  if (fromElsewhere(request)) return refuse(403, 'Only this site can use this address.');
 
   const { searchParams } = new URL(request.url);
   const path = SOURCES.get(searchParams.get('source') ?? '');
@@ -46,10 +52,11 @@ export async function GET(request: Request): Promise<Response> {
   if (wait > 0) return refuse(429, 'Lichess asked for a pause.', { 'Retry-After': String(Math.ceil(wait / 1000)) });
 
   try {
-    const token = process.env.LICHESS_TOKEN?.trim();
+    const token = secret?.trim();
     const res = await fetch(`${EXPLORER}/${path}&fen=${encodeURIComponent(`${fen} 0 1`)}`, {
       headers: { Accept: 'application/json', ...(token && { Authorization: `Bearer ${token}` }) },
-      redirect: 'error', signal: AbortSignal.timeout(8000),
+      // Followed nowhere: the token is for Lichess only. A redirect counts as no answer below.
+      redirect: 'manual', signal: AbortSignal.timeout(8000),
     });
     if (res.status === 429) {
       pausedUntil = Date.now() + PAUSE_MS;

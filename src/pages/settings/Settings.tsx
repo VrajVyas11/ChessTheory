@@ -253,7 +253,7 @@ export default function Settings() {
           <div className={s.row}>
             <div className={s.labelCol}>
               <strong>Count my visits</strong>
-              <span>Google and Vercel Analytics show us how people find the app. Your games and progress are never sent. <Link to="/privacy">Read more</Link></span>
+              <span>Google Analytics shows us how people find the app. Your games and progress are never sent. <Link to="/privacy">Read more</Link></span>
             </div>
             <label className={s.toggle}>
               <input type="checkbox" checked={counted} onChange={(e) => choose(e.target.checked)} aria-label="Count my visits" />

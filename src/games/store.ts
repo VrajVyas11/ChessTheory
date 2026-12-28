@@ -14,7 +14,7 @@ const DEFAULT_IMPORT = 100;
 const DEFAULT_REVIEWS = 20;
 /** Most games one later sync brings in. */
 const SYNC_LIMIT = 1000;
-/** Lichess lists games by when they started, so look back a little for ones that were still running. */
+/** A game can turn up late: Lichess lists games by when they started, and Chess.com publishes them with a delay. So look back a little. */
 const OVERLAP_MS = 3 * 24 * 3600 * 1000;
 
 const same = (a: string, b: string): boolean => a.toLowerCase() === b.toLowerCase();
@@ -26,6 +26,9 @@ const messageOf = (e: unknown, fallback: string): string => (e instanceof Error 
 const IDLE: GamesState['analysis'] = { running: false, done: 0, total: 0, gameId: null };
 let loading: Promise<void> | null = null;
 let importing: AbortController | null = null;
+/** When this page last looked for new games by itself. */
+let lookedAt = 0;
+const LOOK_EVERY = 2 * 60 * 1000;
 let reviewing: AbortController | null = null;
 let queue: string[] = [];
 let starting: Promise<void> | null = null;
@@ -137,6 +140,7 @@ export const useGames = create<GamesState>()((set, get) => {
     }
   }
 
+  const accountOf = (site: Site, username: string) => get().accounts.find((a) => a.site === site && a.username === username);
   const held = (site: Site, username: string) => get().games.filter(ownedBy(site, username));
 
   async function keepGames(batch: Game[], ask: Ask) {
@@ -157,9 +161,9 @@ export const useGames = create<GamesState>()((set, get) => {
     return fresh.length;
   }
 
-  async function keepAccount(site: Site, username: string, ask: Ask, lastSync: number | null) {
+  async function keepAccount(site: Site, username: string, ask: Ask, lastSync: number | null, completeTo = accountOf(site, username)?.completeTo) {
     ask.signal?.throwIfAborted();
-    const account: Account = { site, username, lastSync, games: held(site, username).length };
+    const account: Account = { site, username, lastSync, games: held(site, username).length, ...(completeTo && { completeTo }) };
     await db.accounts.put(account);
     set((s) => {
       const at = s.accounts.findIndex((a) => a.site === site && a.username === username);
@@ -167,28 +171,40 @@ export const useGames = create<GamesState>()((set, get) => {
     });
   }
 
-  /** Brings in everything newer than what we hold, then older games until there are `target`. */
-  async function collect(site: Site, username: string, target: number, ask: Ask) {
+  /**
+   * Brings in everything new, then older games until there are `target`. Games arrive newest first, so a sync that was cut short
+   * leaves a gap behind the ones it got. Until one gets through, everything since the oldest game is looked at again.
+   * The answer is the time up to which nothing is missing.
+   */
+  async function collect(site: Site, username: string, target: number, ask: Ask): Promise<number | undefined> {
+    const begun = Date.now();
+    const before = accountOf(site, username)?.completeTo;
     const mine = held(site, username);
-    const newest = mine[0]?.playedAt;
+    const [newest, first] = [mine[0]?.playedAt, mine.at(-1)?.playedAt];
+    const since = newest === undefined || first === undefined ? Infinity : before ? Math.max(first, Math.min(newest, before) - OVERLAP_MS) : first;
     if (site === 'chesscom') {
       let room = SYNC_LIMIT;
-      const months = fetchChesscom(username, ask, ({ end }) => held(site, username).length < target || (!!newest && end > newest && room > 0));
+      const known = new Set(mine.map((g) => g.id));
+      const months = fetchChesscom(username, ask, ({ end }) => known.size < target || (end > since && room > 0),
+        (id, playedAt) => !known.has(id) && (playedAt >= since ? room > 0 : known.size < target));
       for await (const batch of months) {
-        const now = held(site, username);
-        const known = new Set(now.map((g) => g.id));
-        const unknown = batch.filter((g) => !known.has(g.id));
-        const newer = unknown.filter((g) => newest && g.playedAt > newest).slice(0, room);
-        const older = unknown.filter((g) => !newest || g.playedAt <= newest).slice(0, Math.max(0, target - now.length - newer.length));
+        const newer = batch.filter((g) => g.playedAt >= since).slice(0, room);
+        const older = batch.filter((g) => g.playedAt < since).slice(0, Math.max(0, target - known.size - newer.length));
         room -= newer.length;
+        [...newer, ...older].forEach((g) => known.add(g.id));
         await keepGames([...newer, ...older], ask);
       }
-      return;
+      return room > 0 ? begun : before;
     }
-    if (newest) for await (const batch of fetchLichess(username, ask, { max: SYNC_LIMIT, since: newest - OVERLAP_MS })) await keepGames(batch, ask);
+    let seen = 0;
+    if (newest) for await (const batch of fetchLichess(username, ask, { max: SYNC_LIMIT, since })) {
+      seen += batch.length;
+      await keepGames(batch, ask);
+    }
     const missing = target - held(site, username).length;
     const oldest = held(site, username).at(-1)?.playedAt;
     if (missing > 0) for await (const batch of fetchLichess(username, ask, { max: missing, until: oldest && oldest - 1 })) await keepGames(batch, ask);
+    return seen < SYNC_LIMIT ? begun : before;
   }
 
   async function work(control: AbortController) {
@@ -284,13 +300,14 @@ export const useGames = create<GamesState>()((set, get) => {
         const name = known?.username ?? username;
         set({ sync: { site, username: name, found: 0 } });
         await keepAccount(site, name, ask, known?.lastSync ?? null);
+        let completeTo: number | undefined;
         try {
-          await collect(site, name, max, ask);
+          completeTo = await collect(site, name, max, ask);
         } catch (e) {
           if (!ask.signal?.aborted) await keepAccount(site, name, ask, known?.lastSync ?? null);
           throw e;
         }
-        await keepAccount(site, name, ask, Date.now());
+        await keepAccount(site, name, ask, Date.now(), completeTo);
         if (!held(site, name).length) throw new SiteError(`${name} has no games of standard chess on ${SITE_NAME[site]} yet. The account is saved, so you can sync after your next game.`);
       });
     },
@@ -329,14 +346,22 @@ export const useGames = create<GamesState>()((set, get) => {
       const failed: string[] = [];
       for (const { site, username } of get().accounts) {
         const ok = await run(site, username, async (ask) => {
-          await collect(site, username, held(site, username).length ? 0 : DEFAULT_IMPORT, ask);
-          await keepAccount(site, username, ask, Date.now());
+          const completeTo = await collect(site, username, held(site, username).length ? 0 : DEFAULT_IMPORT, ask);
+          await keepAccount(site, username, ask, Date.now(), completeTo);
         });
         if (!ok && get().error) failed.push(get().error!);
         if (!importing) return;
       }
       // A later account that went well must not hide an earlier problem.
       if (failed.length) set({ error: [...new Set(failed)].join(' ') });
+    },
+
+    async freshen() {
+      await get().hydrate();
+      const now = Date.now();
+      if (get().sync || !navigator.onLine || now - lookedAt < LOOK_EVERY || !get().accounts.some((a) => now - (a.lastSync ?? 0) > LOOK_EVERY)) return;
+      lookedAt = now;
+      await get().syncAll();
     },
 
     async analyse(ids, limit = DEFAULT_REVIEWS) {
@@ -422,5 +447,6 @@ export async function reloadGames(): Promise<void> {
   started.clear();
   useGames.setState({ ready: false, sync: null, error: null });
   loading = null;
+  lookedAt = 0;
   await useGames.getState().hydrate();
 }

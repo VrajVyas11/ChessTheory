@@ -135,16 +135,16 @@ function choiceOf(game: Game): PgnChoice {
   };
 }
 
-const RECENT = 20;
+export const RECENT = 20;
 /** A player's latest games, newest first, without connecting the account. */
-export async function recentGames(site: Site, typed: string, ask: Ask): Promise<{ name: string; games: Game[] }> {
+export async function recentGames(site: Site, typed: string, ask: Ask, max = RECENT): Promise<{ name: string; games: Game[]; more: boolean }> {
   const name = await (site === 'chesscom' ? findChesscom : findLichess)(typed, ask);
   const games: Game[] = [];
-  const batches = site === 'chesscom' ? fetchChesscom(name, ask, () => games.length < RECENT) : fetchLichess(name, ask, { max: RECENT });
+  const batches = site === 'chesscom' ? fetchChesscom(name, ask, () => games.length < max) : fetchLichess(name, ask, { max });
   for await (const batch of batches) {
     games.push(...batch);
-    if (games.length >= RECENT) break;
+    if (games.length >= max) break;
   }
   if (!games.length) throw new SiteError(`${name} has no games of standard chess here yet.`);
-  return { name, games: games.slice(0, RECENT).map((g) => ({ ...g, foreign: true })) };
+  return { name, more: games.length >= max, games: games.slice(0, max).map((g) => ({ ...g, foreign: true })) };
 }

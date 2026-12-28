@@ -17,6 +17,8 @@ const ENDINGS: Record<string, string> = {
 const DRAWS = new Set(['agreed', 'repetition', 'stalemate', 'insufficient', '50move', 'timevsinsufficient']);
 const SPEEDS = new Set(['bullet', 'blitz', 'rapid', 'daily']);
 
+const idOf = (raw: ChesscomGame): string => `chesscom:${raw.url.split('/').pop()}`;
+
 /** Null for variants, other starting positions and games too short to say anything about. */
 export function parseChesscom(raw: ChesscomGame, username: string): Game | null {
   if (raw.rules !== 'chess' || !raw.pgn || !SPEEDS.has(raw.time_class)) return null;
@@ -30,7 +32,7 @@ export function parseChesscom(raw: ChesscomGame, username: string): Game | null 
   const [start, increment] = raw.time_control.split('+').map(Number);
   const result = me.result === 'win' ? 'win' : DRAWS.has(me.result) ? 'draw' : 'loss';
   return {
-    id: `chesscom:${raw.url.split('/').pop()}`, site: 'chesscom', url: raw.url, playedAt: raw.end_time * 1000, rated: raw.rated, color,
+    id: idOf(raw), site: 'chesscom', url: raw.url, playedAt: raw.end_time * 1000, rated: raw.rated, color,
     me: { name: me.username, rating: me.rating ?? null }, opponent: { name: opponent.username, rating: opponent.rating ?? null },
     result, ending: ENDINGS[result === 'win' ? opponent.result : me.result] ?? 'unknown',
     speed: raw.time_class as Speed, clock: raw.time_class !== 'daily' && start ? { start, increment: increment ?? 0 } : null,
@@ -69,8 +71,8 @@ export function openingName(url = ''): string {
 
 const API = 'https://api.chess.com/pub/player';
 
-/** Newest first, one batch per month, until `wanted` says stop. */
-export async function* fetchChesscom(username: string, ask: Ask, wanted: (month: { end: number }) => boolean): AsyncGenerator<Game[]> {
+/** Newest first, month by month, until `wanted` says stop. Games that `pick` turns down are not read, which is the slow part. */
+export async function* fetchChesscom(username: string, ask: Ask, wanted: (month: { end: number }) => boolean, pick: (id: string, playedAt: number) => boolean = () => true): AsyncGenerator<Game[]> {
   const archives = await get('chesscom', `${API}/${username.toLowerCase()}/games/archives`, ask);
   if (!archives) throw unknownPlayer('chesscom', username);
   const months = ((await archives.json()) as { archives?: string[] }).archives ?? [];
@@ -80,7 +82,7 @@ export async function* fetchChesscom(username: string, ask: Ask, wanted: (month:
     if (!wanted({ end: Date.UTC(year, month, 1) })) return;
     const res = await get('chesscom', url, ask);
     const games = res ? ((await res.json()) as { games?: ChesscomGame[] }).games ?? [] : [];
-    yield* inBatches(games.reverse(), (raw) => parseChesscom(raw, username));
+    yield* inBatches(games.reverse(), (raw) => (pick(idOf(raw), raw.end_time * 1000) ? parseChesscom(raw, username) : null));
   }
 }
 

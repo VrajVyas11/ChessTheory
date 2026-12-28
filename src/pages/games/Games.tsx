@@ -12,7 +12,7 @@ import { AnyGame } from './AnyGame';
 import { ClassIcon } from './ClassIcon';
 import { PickBar } from './Pick';
 import { ReviewBar, RowProgress } from './ReviewBar';
-import { AnalysisControl, biggest, countGames, date, departure, GameError, gameUrl, percent, playersOf, resultLine, useFilters } from './shared';
+import { AnalysisControl, biggest, countGames, date, departure, GameError, gameUrl, percent, playersOf, resultLine, useFilters, useFreshGames } from './shared';
 import s from './games.module.css';
 
 /** The classes worth showing in a row, where they happened at all. */
@@ -76,6 +76,7 @@ export default function Games() {
   const waiting = useGames(st => st.waiting);
   const { filter, fields, result, reviewed, sort, sorter } = useFilters(true);
   const [any, setAny] = useState(false);
+  useFreshGames();
   const [search, setSearch] = useState('');
   const [whose, setWhose] = useState<'all' | 'mine' | 'others'>('all');
   const foreign = games.some(g => g.foreign);

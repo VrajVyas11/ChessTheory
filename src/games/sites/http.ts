@@ -29,7 +29,7 @@ export async function get(site: Site, url: string, { signal, onWait }: Ask, acce
       res = await fetch(url, { signal, headers: { Accept: accept }, credentials: 'omit', referrerPolicy: 'no-referrer' });
     } catch (e) {
       if (signal?.aborted) throw e;
-      throw new SiteError(`${name} can't be reached. Check your connection and try again.`);
+      throw new SiteError(`${name} can't be reached. Check your connection, and turn off a VPN or ad blocker if you use one. Then try again.`);
     }
     if (res.ok) return res;
     if (res.status === 404 || res.status === 410) return null;

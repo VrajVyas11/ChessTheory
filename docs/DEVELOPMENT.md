@@ -37,12 +37,23 @@ The engine is Stockfish 19, under GPL-3.0. `scripts/copy-engine.mjs` puts it int
 
 ## Put it online
 
-The site runs on Vercel: static files, and one function (`api/explorer.ts`) that asks Lichess for opening statistics.
+The site is static files and one function that asks Lichess for opening statistics. It runs on Cloudflare Pages (chess-theory.pages.dev) and on Vercel (chesstheory.vercel.app). Each address keeps its own progress in the visitor's browser.
 
-The openings are private and not on GitHub, so the site is deployed from the computer that has them, with the Vercel CLI (Node 24):
+The openings are private and not on GitHub, so the site is deployed from the computer that has them (Node 24). Don't connect the GitHub repository to either host: a build from GitHub lacks the openings and fails.
 
-1. Make a new token on [Lichess](https://lichess.org/account/oauth/token/create) without ticking any permission.
-2. `npm i -g vercel`, `vercel login`, then `vercel` for a first test deployment. If it offers to connect the GitHub repository, say no: a build from GitHub lacks the openings and fails.
+### Cloudflare Pages
+
+1. `npm i -g wrangler`, then `wrangler login`.
+2. Once: `wrangler pages project create chess-theory --production-branch main`, then `wrangler pages secret put LICHESS_TOKEN --project-name chess-theory` and paste a Lichess token (see below).
+3. `node scripts/cloudflare.mjs` builds the site and writes its headers and addresses from `vercel.json`.
+4. `wrangler pages deploy --branch main` puts it online. Do steps 3 and 4 again after every change.
+
+The function is `functions/api/explorer.ts`; it shares its code with `api/explorer.ts`. Everything here is on the free plan: files have no request limit, and the function stops for the day after 100,000 requests instead of costing money. Cloudflare takes files up to 25 MB. For another address set `SITE_URL` in step 3.
+
+### Vercel
+
+1. Make a token on [Lichess](https://lichess.org/account/oauth/token/create) without ticking any permission.
+2. `npm i -g vercel`, `vercel login`, then `vercel` for a first test deployment.
 3. `vercel env add LICHESS_TOKEN production` and paste the token. Mark it as sensitive.
 4. `vercel --prod` puts the site online. Do this again after every change; pushing to GitHub doesn't update the site.
 5. When you use a domain of your own, add `SITE_URL` (for example `https://example.com`) for Production, so that search engines get the right address. Without it the build takes the project's domain from Vercel.
@@ -68,8 +79,8 @@ The pictures in the README are screenshots of the live site, in `docs/images`.
 
 ## Counting visits
 
-`src/visits` counts visits with Google Analytics, only on chesstheory.vercel.app, so development and test copies never count. `PROPERTY` is the ID of the property; it is public. A copy of the site on another address needs its own `PROPERTY` and `SITE`, or an empty `PROPERTY` to count nothing.
+`src/visits` counts visits with Google Analytics, only on the addresses in `SITES`, so development and test copies never count. `PROPERTY` is the ID of the property; it is public. A copy of the site on another address needs its own `PROPERTY` and `SITES`, or an empty `PROPERTY` to count nothing.
 
-Vercel Web Analytics and Speed Insights are counted there too, under the same rules.
+Vercel Web Analytics and Speed Insights count on the Vercel address too, under the same rules.
 
 Nothing of the visitor's own work may be sent: `publicAddress` takes the IDs of games and chapters out of the address. Google's script only loads outside Europe or after a yes, see `mustAsk`. If you count something new, add it to the privacy page (`src/pages/privacy`) as well. In Analytics, "Page changes based on browser history events" has to stay off, because the app reports its pages itself.

@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { db } from '@/store/db';
 import type { Game } from './types';
+import chesscom from './fixtures/chesscom.json';
 import { makeGame, makeReview, times } from './testkit';
 
 const site = vi.hoisted(() => ({ games: [] as Game[], asked: [] as unknown[], fail: null as Error | null }));
@@ -66,6 +67,69 @@ describe('accounts and games', () => {
     expect(S().accounts).toHaveLength(1);
     expect(S().games).toHaveLength(7);
     expect(S().accounts[0]!.games).toBe(7);
+  });
+  it('looks for new games by itself, but not again right away', async () => {
+    site.games = played(3);
+    await S().addAccount('lichess', 'me');
+    site.games.push(...played(1, 3));
+    site.asked = [];
+    await S().freshen();
+    expect(site.asked).toEqual([]); // imported a moment ago
+    useGames.setState((s) => ({ accounts: s.accounts.map((a) => ({ ...a, lastSync: Date.now() - DAY })) }));
+    await S().freshen();
+    expect(S().games).toHaveLength(4);
+    site.asked = [];
+    useGames.setState((s) => ({ accounts: s.accounts.map((a) => ({ ...a, lastSync: Date.now() - DAY })) }));
+    await S().freshen();
+    expect(site.asked).toEqual([]);
+  });
+  describe('on Chess.com', () => {
+    const START = Date.UTC(2026, 10, 1) / 1000;
+    const raw = (n: number) => ({ ...chesscom.games.find((g) => g.rules === 'chess')!, url: `https://www.chess.com/game/live/${n}`, end_time: START + n * 6 * 3600 });
+    let list: ReturnType<typeof raw>[] = [];
+    let limit = Infinity;
+    const name = raw(0).white.username;
+    beforeEach(() => {
+      [list, limit] = [times(200, raw), Infinity]; // 50 days: November and December
+      vi.stubGlobal('fetch', async (url: string) => {
+        if (limit-- <= 0) throw new TypeError('Failed to fetch');
+        const month = /games\/2026\/(\d+)$/.exec(url)?.[1];
+        if (month) return Response.json({ games: list.filter((g) => new Date(g.end_time * 1000).getUTCMonth() + 1 === Number(month)) });
+        return Response.json(url.endsWith('/archives') ? { archives: ['11', '12'].map((m) => `https://api.chess.com/pub/player/${name.toLowerCase()}/games/2026/${m}`) } : { username: name });
+      });
+      return () => { vi.unstubAllGlobals(); vi.useRealTimers(); };
+    });
+    const ids = () => S().games.map((g) => Number(g.id.split(':')[1]));
+    it('gets the latest games, then only what is new, across months', async () => {
+      await S().addAccount('chesscom', name, 100);
+      expect(ids()).toEqual(times(100, (i) => 199 - i));
+      list = times(203, raw);
+      await S().syncAll();
+      expect(ids()).toEqual(times(103, (i) => 202 - i));
+      await S().addAccount('chesscom', name, 150);
+      expect(ids()).toEqual(times(150, (i) => 202 - i));
+    });
+    it('gets a game that was published late', async () => {
+      list = times(200, raw).filter((_, n) => n !== 197);
+      await S().addAccount('chesscom', name, 50);
+      list = times(201, raw);
+      await S().syncAll();
+      expect(ids().slice(0, 5)).toEqual([200, 199, 198, 197, 196]);
+    });
+    it('fills the gap a broken sync left', async () => {
+      list = times(60, raw);
+      vi.useFakeTimers({ toFake: ['Date'], now: (list.at(-1)!.end_time + 60) * 1000 });
+      await S().addAccount('chesscom', name, 20);
+      list = times(200, raw);
+      vi.setSystemTime((list.at(-1)!.end_time + 60) * 1000);
+      limit = 2; // the list of months and December, but not November
+      await S().syncAll();
+      expect(S().error).toContain('can\'t be reached');
+      expect(ids().length).toBeLessThan(160);
+      limit = Infinity;
+      await S().syncAll();
+      expect(ids()).toEqual(times(160, (i) => 199 - i));
+    });
   });
   it('says when an account is empty, and keeps it for later', async () => {
     await S().addAccount('lichess', 'me');

@@ -23,7 +23,7 @@ describe('api/explorer', () => {
     const [url, init] = lichess.mock.calls[0]!;
     expect(new URL(String(url)).origin).toBe('https://explorer.lichess.ovh');
     expect(new URL(String(url)).searchParams.get('fen')).toBe(`${FEN} 0 1`);
-    expect(init).toMatchObject({ redirect: 'error', headers: { Authorization: `Bearer ${TOKEN}` } });
+    expect(init).toMatchObject({ redirect: 'manual', headers: { Authorization: `Bearer ${TOKEN}` } });
     expect(JSON.stringify(init)).not.toContain('secret');
     const body = await res.text();
     expect(JSON.parse(body)).toEqual({ white: 3, draws: 2, black: 1, moves: [{ uci: 'e2e4', san: 'e4', white: 3, draws: 2, black: 1 }], opening: null });
@@ -74,7 +74,7 @@ describe('what gets published', () => {
   const files = (dir: string): string[] => readdirSync(dir, { withFileTypes: true }).flatMap((f) => (f.isDirectory() ? files(`${dir}/${f.name}`) : [`${dir}/${f.name}`]));
 
   it('has no token in it, and no browser code that reads one', () => {
-    const texts = [...files('src'), ...files('public'), ...files('api'), 'index.html', 'vercel.json', '.env.example'].filter((f) => /\.(ts|tsx|js|json|html|css|example)$/.test(f) && !f.includes('.test.'));
+    const texts = [...files('src'), ...files('public'), ...files('api'), ...files('functions'), 'wrangler.jsonc', 'index.html', 'vercel.json', '.env.example'].filter((f) => /\.(ts|tsx|js|json|html|css|example)$/.test(f) && !f.includes('.test.'));
     for (const f of texts) {
       const body = readFileSync(f, 'utf8');
       expect(/lip_[A-Za-z0-9]{8,}/.test(body), f).toBe(false);
