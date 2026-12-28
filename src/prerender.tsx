@@ -9,7 +9,7 @@ import { loadPage } from './app/pages';
 import { Screens } from './app/Screens';
 import { BUNDLED_ID, CATALOGUE, loadShipped, type ShippedOpening } from './content';
 import { Shell } from './app/Shell';
-import { headOf, NAME, PATHS } from './site';
+import { headOf, NAME, PATHS, searchName, SITE } from './site';
 import { useStore } from './store';
 
 // The app asks the browser for these while it draws. The answers only matter once it runs.
@@ -43,7 +43,7 @@ const intro = (path: string) => {
   return it && <Shell><div className="intro"><h1>{it.title}</h1>{it.text.map((p) => <p key={p}>{p}</p>)}</div></Shell>;
 };
 
-export { PATHS };
+export { PATHS, SITE };
 
 /** `site` is the address the pages are served from, without a slash at the end. */
 export async function draw(path: string, site: string): Promise<{ head: string; body: string; title: string; description: string; listed: boolean }> {
@@ -73,7 +73,7 @@ export async function draw(path: string, site: string): Promise<{ head: string; 
 
 /** What the page is, in the words of schema.org. */
 function facts(path: string, site: string, opening: ShippedOpening | undefined) {
-  const home = { '@type': 'WebSite', '@id': `${site}/#site`, name: NAME, url: `${site}/`, inLanguage: 'en', publisher: { '@type': 'Organization', name: NAME, url: `${site}/`, logo: `${site}/icon-512.png` } };
+  const home = { '@type': 'WebSite', '@id': `${site}/#site`, name: NAME, alternateName: ['ChessTheory', 'Chess Theory app'], url: `${site}/`, inLanguage: 'en', publisher: { '@type': 'Organization', name: NAME, url: `${site}/`, logo: `${site}/icon-512.png` } };
   const { title, description } = headOf(path);
   const crumbs = (...steps: [string, string][]) => ({
     '@type': 'BreadcrumbList', itemListElement: steps.map(([name, to], i) => ({ '@type': 'ListItem', position: i + 1, name, item: site + to })),
@@ -84,8 +84,8 @@ function facts(path: string, site: string, opening: ShippedOpening | undefined) 
   });
   else if (opening) graph.push(
     {
-      '@type': 'LearningResource', name: opening.name, headline: title, description, url: site + path, image: `${site}/og/${opening.id}.jpg`, inLanguage: 'en',
-      learningResourceType: 'Interactive lesson', teaches: `The ${opening.name} for ${opening.color === 'white' ? 'White' : 'Black'}`, isPartOf: { '@id': `${site}/#site` },
+      '@type': 'LearningResource', name: searchName(opening.name), ...(searchName(opening.name) !== opening.name && { alternateName: opening.name }), headline: title, description, url: site + path, image: `${site}/og/${opening.id}.jpg`, inLanguage: 'en',
+      learningResourceType: 'Interactive lesson', teaches: `The ${searchName(opening.name)} for ${opening.color === 'white' ? 'White' : 'Black'}`, isPartOf: { '@id': `${site}/#site` },
     },
     crumbs(['Chess openings', '/openings'], [opening.name, path]),
   );

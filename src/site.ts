@@ -1,7 +1,10 @@
 import { CATALOGUE } from '@/content';
+import { numbered } from '@/pages/openings/groups';
 
 /** The product's name. docs/DEVELOPMENT.md says where else it stands. */
 export const NAME = 'Chess Theory';
+/** The main address. The same app on another one, such as Vercel, names this as the original, so that search engines don't see two rivals. */
+export const SITE = 'https://chess-theory.pages.dev';
 
 export interface Head { title: string; description: string; /** Whether search engines should list the page. The rest show only the visitor's own work. */ listed: boolean }
 
@@ -39,10 +42,20 @@ const PARTS: Record<string, string> = { learn: 'Chapter', games: 'Game review', 
 /** Every address that has a file of its own on the site. The build draws them, see scripts/prerender.mjs. */
 export const PATHS = ['/', '/openings', ...CATALOGUE.map((o) => `/openings/${o.id}`), ...Object.keys(TOOLS)];
 
+/** Openings people look for under another name than the one that reads well in the app's lists. */
+const KNOWN_AS: Record<string, string> = {
+  "Pirc and King's Indian": "Pirc Defense and King's Indian", 'Sicilian: Classical': 'Classical Sicilian', 'Sicilian: Accelerated Dragon': 'Accelerated Dragon',
+  'Dutch Defence: Leningrad': 'Leningrad Dutch', 'Dutch Defence: Stonewall': 'Stonewall Dutch', "Queen's Gambit: Ragozin Defence": 'Ragozin Defense',
+  'Caro-Kann: Classical': 'Caro-Kann Classical Variation', 'Open Games: 1...e5': '1.e4 e5 for Black',
+};
+/** The name as people type it: "French Defense Advance Variation", not "French: Advance Variation". */
+export const searchName = (name: string): string => KNOWN_AS[name] ?? name.replace(/^French: /, 'French Defense ').replace(': ', ' ').replace(/([Dd])efence/g, '$1efense');
+
 /** Search results cut titles off after about 60 characters, so long names get a shorter ending. */
 function titled(name: string): string {
-  const full = `${name}: moves, plans and main lines | ${NAME}`;
-  return full.length <= 62 ? full : `${name}: plans and lines | ${NAME}`;
+  const endings = ['theory, main lines and plans', 'theory and main lines', 'theory'];
+  const all = endings.map((end) => `${searchName(name)}: ${end} | ${NAME}`);
+  return all.find((title) => title.length <= 62) ?? all.at(-1)!;
 }
 
 /** The first sentences that fit in a search result. */
@@ -56,10 +69,10 @@ function brief(text: string, max = 158): string {
   return out;
 }
 
-function about({ name, color, lines, about: text, tagline }: (typeof CATALOGUE)[number]): string {
+function about({ name, color, lines, moves, about: text, tagline }: (typeof CATALOGUE)[number]): string {
   const side = color === 'white' ? 'White' : 'Black';
   // Some are sets of answers rather than one opening, such as "Against 1.c4 and 1.Nf3".
-  const lead = /^(\d|Against)/.test(name) ? `${name}: ${lines} lines for ${side} with plans.` : `Learn the ${name} for ${side}: ${lines} lines with plans.`;
+  const lead = /^(\d|Against)/.test(name) ? `${searchName(name)}: ${lines} lines for ${side} with plans.` : `Learn the ${searchName(name)}${moves.length <= 6 ? ` (${numbered(moves)})` : ''} for ${side}: ${lines} lines with plans.`;
   const out = brief(`${lead} ${text}`);
   return out.length < 115 ? `${out} ${tagline}.` : out;
 }

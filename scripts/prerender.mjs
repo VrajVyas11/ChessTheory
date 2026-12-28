@@ -1,5 +1,5 @@
 // Runs after `vite build`: writes an HTML file for each page with its own title and description, the sitemap and
-// robots.txt. The address comes from SITE_URL, or on Vercel from the project's own domain.
+// robots.txt. Wherever it is served, the pages name the main address as the original: SITE in src/site.ts, or SITE_URL.
 import { mkdirSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
@@ -7,11 +7,10 @@ import { build } from 'vite';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const dist = join(root, 'dist'), tool = join(root, 'node_modules', '.prerender');
-const domain = process.env.VERCEL_PROJECT_PRODUCTION_URL;
-const site = (process.env.SITE_URL || (domain ? `https://${domain}` : 'http://localhost:5181')).replace(/\/+$/, '');
 
 await build({ root, logLevel: 'warn', build: { ssr: 'src/prerender.tsx', outDir: tool, emptyOutDir: true, copyPublicDir: false } });
-const { draw, PATHS } = await import(pathToFileURL(join(tool, 'prerender.js')).href);
+const { draw, PATHS, SITE } = await import(pathToFileURL(join(tool, 'prerender.js')).href);
+const site = (process.env.SITE_URL || SITE).replace(/\/+$/, '');
 
 // The code and styles of a page that index.html does not load by itself. Without them a drawn page would first show unstyled.
 const manifest = JSON.parse(readFileSync(join(dist, '.vite', 'manifest.json'), 'utf8'));

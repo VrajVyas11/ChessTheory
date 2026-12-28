@@ -9,6 +9,7 @@ import { chapterLines, LevelPicker, noteFor, ProgressMeter, ScoreSheet, squaresO
 import { dayKey, getLines, streak, useActive, useLevel, useStore } from '@/store';
 import { progressOf, type StudyCard } from '@/train';
 import { ButtonLink, Empty, IconButton } from '@/ui';
+import { AboutTheory } from './AboutTheory';
 import { ReadyLine } from './ReadyLine';
 import { DailyPuzzle } from './DailyPuzzle';
 import { count, dateKey, session } from './session';
@@ -21,6 +22,7 @@ export default function Today() {
   const rep = useActive();
   const level = useLevel(rep);
   const cards = useStore(st => st.cards);
+  const newcomer = useStore(st => !Object.keys(st.cards).length && !Object.keys(st.days).length);
   const { newPerSession, reviewsPerSession } = useStore(st => st.settings);
   const lines = getLines(rep, level);
   const plan = useMemo(() => session(rep, lines, cards, newPerSession, reviewsPerSession),
@@ -36,9 +38,9 @@ export default function Today() {
   const chapter = chapterOf(rep, line.id);
   const opening = rep.openings.find(o => o.id === chapter?.opening);
   const game = !now.run;
-  return (
+  return <>
     <div className={s.page}>
-      <header className={s.row}><h1>Today’s session</h1><LevelPicker rep={rep} /></header>
+      <header className={s.row}><h1>{newcomer ? 'Learn chess openings, line by line' : 'Today’s session'}</h1><LevelPicker rep={rep} /></header>
       <section aria-label="Session steps">
         <div className={s.photo}>
           <Photo name={game ? 'game' : now.run?.guided ? 'hero' : 'review'} eager />
@@ -86,7 +88,8 @@ export default function Today() {
         <Journey rep={rep} lines={lines} next={next} />
       </section>
     </div>
-  );
+    {newcomer && <AboutTheory />}
+  </>;
 }
 
 function Preview({ rep, line, start }: { rep: Repertoire; line: Line; start?: number }) {

@@ -56,7 +56,7 @@ The function is `functions/api/explorer.ts`; it shares its code with `api/explor
 2. `npm i -g vercel`, `vercel login`, then `vercel` for a first test deployment.
 3. `vercel env add LICHESS_TOKEN production` and paste the token. Mark it as sensitive.
 4. `vercel --prod` puts the site online. Do this again after every change; pushing to GitHub doesn't update the site.
-5. When you use a domain of your own, add `SITE_URL` (for example `https://example.com`) for Production, so that search engines get the right address. Without it the build takes the project's domain from Vercel.
+5. Wherever the app is served, its pages name one address as the original, so that search engines don't treat two copies as rivals: `SITE` in `src/site.ts`. When you use a domain of your own, change it there.
 6. Add the site to [Google Search Console](https://search.google.com/search-console) and send it `sitemap.xml`.
 
 `vercel.json` has the build settings and the security headers. Its headers for `/assets`, `/voice` and `/engine` keep other websites from loading those files and name the site's address, so change them with it. `.vercelignore` lists what is not uploaded.
@@ -82,7 +82,7 @@ People can log in with Google to keep their devices the same (`src/sync`). The b
 
 ## Search engines
 
-`npm run build` also makes an HTML file for every page (`scripts/prerender.mjs`), each with its own title, description and share picture, and writes a sitemap and `robots.txt`. The start page, the openings, Practice, Puzzles, Endgames, Master games, Games and Explore are offered to search engines; pages that only show a visitor's own work, such as Insights and Settings, are left out of search results. Titles and descriptions are in `src/site.ts`. After adding an opening run `node scripts/share-pictures.mjs` while the dev server is up: it draws the picture that shows when somebody shares a link.
+`npm run build` also makes an HTML file for every page (`scripts/prerender.mjs`), each with its own title, description and share picture, and writes a sitemap and `robots.txt`. The start page, the openings, Practice, Puzzles, Endgames, Master games, Games and Explore are offered to search engines; pages that only show a visitor's own work, such as Insights and Settings, are left out of search results. Titles and descriptions are in `src/site.ts`; `searchName` turns the names in the app into the ones people type, such as "French Defense Advance Variation". After a deployment `node scripts/indexnow.mjs` tells Bing, DuckDuckGo and others about the pages; Google reads the sitemap. After adding an opening run `node scripts/share-pictures.mjs` while the dev server is up: it draws the picture that shows when somebody shares a link.
 
 To rename the product, change `NAME` in `src/site.ts`, `index.html`, `public/site.webmanifest` and `public/404.html`, then draw the share pictures again. Leave the names that start with `chess-theory` in the code alone: visitors' browsers keep their progress under them.
 

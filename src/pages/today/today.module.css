@@ -119,3 +119,12 @@ a.step:hover, .path a:hover { background: var(--surf-2); }
   .caption strong { font-size: .95rem; }
   .now { font-size: .8rem; }
 }
+
+.theory { max-width: 1060px; margin: 44px auto 0; padding-top: 28px; border-top: 1px solid var(--border-subtle); display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 32px 48px; }
+.theory p { color: var(--text-1); line-height: 1.6; max-width: 62ch; margin-top: 8px; }
+.theory h3 { margin-top: 22px; font-size: 1rem; }
+.theory ul { margin: 14px 0 18px; padding: 0; list-style: none; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(150px, 100%), 1fr)); gap: 11px 22px; }
+.theory a { color: var(--text-1); text-decoration: none; }
+.theory a:hover { color: var(--secondary-text); text-decoration: underline; text-underline-offset: 3px; }
+.theory nav > a { color: var(--secondary-text); font-weight: 600; }
+@media (max-width: 760px) { .theory { grid-template-columns: minmax(0, 1fr); } }
