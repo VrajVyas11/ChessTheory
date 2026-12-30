@@ -212,7 +212,7 @@ Start with the [developer guide](docs/DEVELOPMENT.md) and [how the code is organ
 
 ## Author
 
-Built by [Vraj Vyas](https://vrajvyasportfolio.vercel.app), full stack software developer. See more projects on the [portfolio](https://vrajvyasportfolio.vercel.app) or connect on [LinkedIn](https://www.linkedin.com/in/vraj-vyas-983249297).
+Built by [Vraj Vyas](https://vrajvyas.vercel.app), full stack software developer. See more projects on the [portfolio](https://vrajvyas.vercel.app) or connect on [LinkedIn](https://www.linkedin.com/in/vraj-vyas-983249297).
 
 ## Licences and thanks
 
